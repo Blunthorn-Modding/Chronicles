@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import com.google.gson.*;
 import io.github.chronicle.core.authoring.*;
 import io.github.chronicle.core.books.BookConfig;
@@ -59,8 +61,8 @@ public final class TreatyRuntime {
                 refresh(source.getServer(),r);return SiteSubtypes.Change.APPLIED;
             }
         }));
-        ServerLifecycleEvents.SERVER_STARTED.register(server->{if(CouncilRuntime.active())start(server);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(server->{if(CouncilRuntime.active())start(server);});
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.END_SERVER_TICK.register(TreatyRuntime::tick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{var r=WORLDS.get(server);if(r!=null){r.sessions.remove(handler.player.getUuid());refresh(server,r);}});
         ServerPlayNetworking.registerGlobalReceiver(Request.ID,(request,context)->context.server().execute(()->receive(context.player(),request)));

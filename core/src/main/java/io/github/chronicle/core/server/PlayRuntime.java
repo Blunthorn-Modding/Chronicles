@@ -12,7 +12,6 @@ import io.github.chronicle.core.play.PlayService;
 import io.github.chronicle.core.play.PlayState;
 import io.github.chronicle.core.play.PlayStore;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -49,10 +48,10 @@ public final class PlayRuntime {
     private PlayRuntime() { }
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(PlayRuntime::start);
+        CampaignRuntimeLifecycle.onLoad(PlayRuntime::start);
         ServerTickEvents.END_SERVER_TICK.register(PlayRuntime::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(PlayRuntime::stopping);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onCheckpoint(PlayRuntime::stopping);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     private static void start(MinecraftServer server) {

@@ -4,7 +4,6 @@ import io.github.chronicle.core.ChronicleCore;
 import io.github.chronicle.core.campaign.CampaignState;
 import io.github.chronicle.core.play.*;
 import io.github.chronicle.core.progression.SourceLedger;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
 import java.io.IOException;
@@ -17,12 +16,12 @@ public final class EventProgressRuntime {
     private EventProgressRuntime() { }
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(server -> {
             var store = new EventProgressStore(server.getSavePath(WorldSavePath.ROOT).resolve("chronicle/event-progress.json"));
             try { WORLDS.put(server,new Runtime(store,store.load())); }
             catch (IOException failure) { WORLDS.put(server,new Runtime(store,EventProgressState.empty())); fail(server,failure); }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     public static boolean interested(MinecraftServer server, EventSource source) {

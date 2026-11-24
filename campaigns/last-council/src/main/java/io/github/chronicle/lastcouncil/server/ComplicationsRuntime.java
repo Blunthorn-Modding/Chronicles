@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.menu.CoreMenuModel.Fact;
 import io.github.chronicle.core.eventpool.EventPoolDefinition;
 import io.github.chronicle.core.play.*;
@@ -62,15 +64,15 @@ public final class ComplicationsRuntime {
                 ComplicationSettings.decode(java.nio.file.Files.readAllBytes(file));
             }
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(ComplicationsRuntime::start);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(ComplicationsRuntime::start);
+        CampaignRuntimeLifecycle.onCheckpoint(server -> {
             var r=WORLDS.get(server);if(r==null)return;
             try { ready(r);if(!finished(r))observe(server,r,true); }
             catch(IOException|RuntimeException unavailable) {
                 RuntimeHolds.hold(server,HOLD,"Council complication clock could not be checkpointed; retained records were preserved.");
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.END_SERVER_TICK.register(ComplicationsRuntime::tick);
         ServerPlayNetworking.registerGlobalReceiver(Request.ID,(q,c)->c.server().execute(()->request(c.player(),q)));
         if(PackagedScenarios.mechanicsFor(LastCouncil.SCENARIO,LastCouncil.MECHANICS))GameSetupTools.register(new GameSetupTools.Tool(

@@ -166,6 +166,21 @@ public final class CoreMenuServer {
     private static void requireAreaOperator(ServerPlayerEntity player){if(!player.getCommandSource().hasPermissionLevel(2)||(!ChronicleRuntime.service(player.getEntityWorld().getServer()).state().phase().name().equals("ACTIVE")&&!AuthoringRuntime.isAuthor(player)))throw new IllegalStateException("Enable Editing, or apply during active play.");}
     private static boolean publicAction(Action action){return switch(action){case OPEN,REOPEN,REFRESH,CARD_OPEN,PARTICIPANT_ADD,PARTICIPANT_REMOVE,LEAVE,ROLE_CHOICE_OPEN,ROLE_CHOOSE->true;default->false;};}
     private static void invalidate(Context c){c.accessPoints=Map.of();c.accessRegion="";c.token=0;c.observation=null;c.eventReview=null;c.reviewId="";c.reviewFrame=null;c.reviewTime=0;c.sourceReview=null;c.sourceReviewEvent="";c.encounterReview=null;c.encounterReviewEvent="";c.encounterReviewAt=0;c.scenarioPinned=null;clearGive(c);c.pendingRole="";c.roleReview=null;}
+
+    static void replayChanged(MinecraftServer server) {
+        var sessions = WORLDS.get(server);
+        if (sessions == null) return;
+        for (Context context : sessions.values()) {
+            invalidate(context);
+            context.roleDraft = null;
+            context.departureDraft = null;
+            context.eventEditor = null;
+            context.encounterEditor = null;
+            context.expectedEvent = null;
+            context.eventSelection = "";
+            if (context.page == Page.SESSION && context.selected.equals("replay")) context.selected = "play";
+        }
+    }
     private static void clearGive(Context c){c.giveBook="";c.giveTarget="";c.giveDefinition=null;c.giveAt=0;}
 
     private static String sourceRecoveryDescription(MinecraftServer server,io.github.chronicle.core.progression.SourceLedger.Receipt receipt)throws IOException {
@@ -681,7 +696,7 @@ public final class CoreMenuServer {
                 if (id.equals("replay") && CampaignReplays.available()) {
                     title = "Prepare replay";
                     String reason = CampaignReplays.problem(server);
-                    description = CampaignReplays.scheduled(server) ? reason
+                    description = CampaignReplays.needsRecovery(server) ? reason
                             : "Carry forward terrain, builds, chests, map bindings, scenario content and character cards. Archive sessions, flags, Event outcomes, assignments, papers and political records.";
                     controls.add(control(Action.SESSION_PREPARE_REPLAY, "Review reset", reason.isEmpty(), reason, true, ""));
                     break;
@@ -706,9 +721,9 @@ public final class CoreMenuServer {
                     facts.add(new Fact("Session boundaries","Discoveries and game progress are kept. Configured session-start loot refills run when a new play window starts."));
                     switch(campaign.phase()) {
                         case INACTIVE,ENDED -> {
-                            boolean scheduled = CampaignReplays.scheduled(server);
+                            boolean scheduled = CampaignReplays.needsRecovery(server);
                             controls.add(control(Action.SESSION_START,"Start play",!scheduled,
-                                    scheduled ? "Restart the world to apply the scheduled replay." : "",true,""));
+                                    scheduled ? "Restart the world to recover the campaign." : "",true,""));
                         }
                         case PAUSED -> controls.add(control(Action.SESSION_RESUME,"Resume play",true,"",false,""));
                         case ACTIVE -> controls.add(control(Action.SESSION_PAUSE,"Pause play",true,"",false,""));

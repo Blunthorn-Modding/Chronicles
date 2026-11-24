@@ -19,7 +19,7 @@ public final class AuthorSelectionTools {
     private AuthorSelectionTools(){}
     public static void register(){
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,newPlayer,alive)->{for(var lease:java.util.List.copyOf(ACTIVE.getOrDefault(oldPlayer,java.util.Set.of()))){release(newPlayer,lease);release(oldPlayer,lease);}RegionAuthoringWorkflow.resumeTool(newPlayer);AreaChanges.resumeTool(newPlayer);});
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server->{for(var player:server.getPlayerManager().getPlayerList())for(var lease:java.util.List.copyOf(ACTIVE.getOrDefault(player,java.util.Set.of())))release(player,lease);});
+        CampaignRuntimeLifecycle.onCheckpoint(server->{for(var player:server.getPlayerManager().getPlayerList())for(var lease:java.util.List.copyOf(ACTIVE.getOrDefault(player,java.util.Set.of())))release(player,lease);});
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity,source,amount)->{if(entity instanceof ServerPlayerEntity player)for(var lease:java.util.List.copyOf(ACTIVE.getOrDefault(player,java.util.Set.of())))release(player,lease);return true;});
     }
     static Lease issue(ServerPlayerEntity player,UUID token,String tag,String name){

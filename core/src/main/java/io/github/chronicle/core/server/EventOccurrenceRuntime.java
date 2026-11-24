@@ -3,7 +3,6 @@ package io.github.chronicle.core.server;
 import io.github.chronicle.core.ChronicleCore;
 import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.play.*;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
@@ -19,9 +18,9 @@ public final class EventOccurrenceRuntime {
     private EventOccurrenceRuntime() { }
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(EventOccurrenceRuntime::start);
+        CampaignRuntimeLifecycle.onLoad(EventOccurrenceRuntime::start);
         ServerTickEvents.END_SERVER_TICK.register(EventOccurrenceRuntime::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     private static void start(MinecraftServer server) {

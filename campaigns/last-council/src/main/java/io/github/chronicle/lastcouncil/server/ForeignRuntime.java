@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.persistence.AtomicDataFile;
 import io.github.chronicle.core.server.*;
 import io.github.chronicle.lastcouncil.council.*;
@@ -49,7 +51,7 @@ public final class ForeignRuntime {
                 List.of(new GameSetupTools.Verb("open","Open foreign realms",GameSetupTools.Guard.READ_ONLY,false)),
                 source->new GameSetupTools.Status(runtime(source.getServer()).realms.revision(),List.of(),Map.of()),
                 (source,verb)->{open(source.getPlayerOrThrow(),true);return "";}));
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerDisconnects.register((handler,server)->{var r=WORLDS.get(server);if(r!=null){r.sessions.remove(handler.player.getUuid());r.limits.remove(handler.player.getUuid());}});
         ServerPlayNetworking.registerGlobalReceiver(Request.ID,(q,c)->c.server().execute(()->receive(c.player(),q)));
         ServerTickEvents.END_SERVER_TICK.register(server->{var r=WORLDS.get(server);if(r==null||server.getTicks()%10!=0)return;

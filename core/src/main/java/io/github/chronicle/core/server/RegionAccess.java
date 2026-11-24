@@ -88,8 +88,8 @@ public final class RegionAccess {
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> frozen = true);
-        ServerLifecycleEvents.SERVER_STARTED.register(RegionAccess::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(RegionAccess::start);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.START_SERVER_TICK.register(RegionAccess::tick);
         ServerTickEvents.END_SERVER_TICK.register(RegionAccess::tick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> reconcile(handler.player));

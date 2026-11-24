@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import com.google.gson.*;
 import io.github.chronicle.lastcouncil.content.*;
 import io.github.chronicle.lastcouncil.network.CataloguePayloads.Category;
@@ -11,7 +13,6 @@ import java.security.MessageDigest;
 import java.util.*;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 /** Source-only editor. All transfers and mutations are authenticated on the server thread. */
@@ -21,7 +22,7 @@ public final class CouncilContentEditorRuntime {
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private CouncilContentEditorRuntime() {}
     private static final class Session { final ServerPlayerEntity player;long touched;CouncilContent snapshot;String digest;Category loaded;String id;boolean creating;UUID uploadId;EditorTransfer upload;Session(ServerPlayerEntity p){player=p;touched=System.nanoTime();} }
-    public static void register(){ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->SESSIONS.computeIfPresent(handler.player.getUuid(),(id,session)->session.player==handler.player?null:session));ServerLifecycleEvents.SERVER_STOPPED.register(server->SESSIONS.entrySet().removeIf(e->e.getValue().player.getEntityWorld().getServer()==server));ServerPlayNetworking.registerGlobalReceiver(Request.ID,(r,c)->c.server().execute(()->handle(c.player(),r)));ServerPlayNetworking.registerGlobalReceiver(Upload.ID,(r,c)->c.server().execute(()->upload(c.player(),r)));}
+    public static void register(){ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->SESSIONS.computeIfPresent(handler.player.getUuid(),(id,session)->session.player==handler.player?null:session));CampaignRuntimeLifecycle.onClose(server->SESSIONS.entrySet().removeIf(e->e.getValue().player.getEntityWorld().getServer()==server));ServerPlayNetworking.registerGlobalReceiver(Request.ID,(r,c)->c.server().execute(()->handle(c.player(),r)));ServerPlayNetworking.registerGlobalReceiver(Upload.ID,(r,c)->c.server().execute(()->upload(c.player(),r)));}
     public static void open(ServerPlayerEntity p){handle(p,new Request(new UUID(0,0),Action.OPEN,Category.HOUSES,"",0,0,0,""));}
     private static boolean authorized(ServerPlayerEntity p){var s=p.getEntityWorld().getServer();return s.isOnThread()&&s.getPlayerManager().getPlayer(p.getUuid())==p&&p.getCommandSource().hasPermissionLevel(2)&&ServerPlayNetworking.canSend(p,View.ID)&&ServerPlayNetworking.canSend(p,Chunk.ID);}
     private static String digest(CouncilContent c)throws Exception{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(CouncilContentJson.encode(c)));}

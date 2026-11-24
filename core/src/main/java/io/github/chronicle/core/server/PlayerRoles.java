@@ -8,7 +8,6 @@ import io.github.chronicle.core.content.InventorySnapshot;
 import io.github.chronicle.core.menu.CoreMenuModel.*;
 import io.github.chronicle.core.roles.*;
 import io.github.chronicle.core.spawn.SpawnBinding;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
@@ -25,7 +24,7 @@ public final class PlayerRoles {
     private PlayerRoles() { }
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(server -> {
             try {
                 var loaded = PlayerRoleWorldConfig.load(server.getSavePath(WorldSavePath.ROOT), FabricLoader.getInstance().getConfigDir().resolve("chronicle/player-roles.yaml"), ChronicleCore.playerRoles().roles());
                 var config = loaded.config(); var roles = loaded.roles();
@@ -42,7 +41,7 @@ public final class PlayerRoles {
                 RuntimeHolds.hold(server, HOLD, "Player roles unavailable. Correct player-roles.yaml or the world role ledger and reload roles.");
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     public static boolean ready(MinecraftServer server) { return WORLDS.containsKey(server); }

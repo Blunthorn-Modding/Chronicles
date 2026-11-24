@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.persistence.AtomicDataFile;
 import io.github.chronicle.core.play.EventSource;
@@ -64,8 +66,8 @@ public final class ConflictRuntime {
                 return r.service.publicViews().stream().map(ConflictService.PublicView::record).filter(c->c.id().equals(conflict)).flatMap(c->c.history().stream()).anyMatch(e->e.recordRevision()==rev&&activity(e.action()).equals(receipt.activity())&&e.actor().owner().equals(receipt.actor())&&receipt.type().equals(SOURCE)&&receipt.target().equals("*"));
             });
         }
-        ServerLifecycleEvents.SERVER_STARTED.register(s->{if(CouncilRuntime.active())start(s,false);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(s->{if(CouncilRuntime.active())start(s,false);});
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerPlayConnectionEvents.DISCONNECT.register((h,s)->{var r=WORLDS.get(s);if(r!=null){r.sessions.remove(h.player.getUuid());r.sessions.values().removeIf(v->v.target==h.player);}});
         ServerTickEvents.END_SERVER_TICK.register(s->{if(s.getTicks()%10==0){var r=WORLDS.get(s);if(r!=null)for(var session:List.copyOf(r.sessions.values()))try{if(session.target!=null&&s.getTicks()>session.expires)session.target=null;send(s,r,session,ConflictPayloads.NONE,false,"");}catch(Exception e){r.sessions.remove(session.player.getUuid());}}});
         ServerPlayNetworking.registerGlobalReceiver(Request.ID,(q,c)->c.server().execute(()->receive(c.player(),q)));

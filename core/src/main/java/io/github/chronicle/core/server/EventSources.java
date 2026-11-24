@@ -87,8 +87,8 @@ public final class EventSources {
         registerProvider(PREFIX+"forge_completed","Forge enchantment completed","A valid recipe actually changed the enchantments; scraps and unchanged capped equipment do not count.",
                 EventSources::forgeChoices,List.of());
         ServerLifecycleEvents.SERVER_STARTING.register(server->frozen=true);
-        ServerLifecycleEvents.SERVER_STARTED.register(EventSources::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(EventSources::start);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.END_SERVER_TICK.register(EventSources::tick);
     }
     private static void start(MinecraftServer server) {

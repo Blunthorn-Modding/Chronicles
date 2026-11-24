@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.authoring.AuthoringSite;
 import io.github.chronicle.core.persistence.AtomicDataFile;
 import io.github.chronicle.core.server.*;
@@ -54,7 +56,7 @@ public final class RebellionRuntime {
             public String refusal(MinecraftServer s,AuthoringSite site,boolean enabling){if(!CouncilRuntime.active())return "This access rule requires The Last Council mechanics.";return RegionAccess.editRefusal(s,POLICY);}
             public SiteSubtypes.Change change(net.minecraft.server.command.ServerCommandSource source,AuthoringSite site,boolean enable)throws Exception{if(enable)RegionAccess.enable(source,site.id(),POLICY);else RegionAccess.disable(source,site.id());return SiteSubtypes.Change.APPLIED;}
         }));
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->reconcileOutsideVisit(handler.player));
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old,p,alive)->reconcileOutsideVisit(p));
         ServerDisconnects.register((handler,s)->{var r=WORLDS.get(s);if(r!=null){r.sessions.remove(handler.player.getUuid());r.rates.remove(handler.player.getUuid());}});

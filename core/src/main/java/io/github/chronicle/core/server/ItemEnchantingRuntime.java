@@ -51,9 +51,9 @@ public final class ItemEnchantingRuntime {
     public static void register(){
         ItemEnchantingPayloads.register();ItemEnchantingScreenHandler.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server->CATALOG.freeze());
-        ServerLifecycleEvents.SERVER_STARTED.register(ItemEnchantingRuntime::start);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server->{var r=SERVERS.get(server);if(r!=null)for(var b:List.copyOf(r.open.values()))settle(b);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(SERVERS::remove);
+        CampaignRuntimeLifecycle.onLoad(ItemEnchantingRuntime::start);
+        CampaignRuntimeLifecycle.onCheckpoint(server->{var r=SERVERS.get(server);if(r!=null)for(var b:List.copyOf(r.open.values()))settle(b);});
+        CampaignRuntimeLifecycle.onClose(SERVERS::remove);
         ServerDisconnects.register((connection,server)->{var r=SERVERS.get(server);if(r!=null){var b=r.open.get(connection.player.getUuid());if(b!=null&&b.connection==connection)settle(b);}});
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var r=SERVERS.get(server);if(r==null||r.open.isEmpty())return;

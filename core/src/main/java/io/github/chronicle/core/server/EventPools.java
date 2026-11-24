@@ -5,7 +5,6 @@ import io.github.chronicle.core.play.*;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.*;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
 
@@ -16,7 +15,7 @@ public final class EventPools {
     private static final SecureRandom RANDOM=new SecureRandom();
     public enum Status { RESERVED, PREPARING, RUNNING, COMPLETE, MEDIA_UNCERTAIN, CONFLICT }
     private EventPools() { }
-    public static void register() { ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove); }
+    public static void register() { CampaignRuntimeLifecycle.onClose(WORLDS::remove); }
 
     /** The producer supplies a stable occurrence key; retrying it never chooses different content. */
     public static EventPoolDraw draw(MinecraftServer server,EventPoolDefinition pool,String key)throws IOException {

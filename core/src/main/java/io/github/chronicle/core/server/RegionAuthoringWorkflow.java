@@ -3,7 +3,6 @@ package io.github.chronicle.core.server;
 import io.github.chronicle.core.areas.AreaState;
 import io.github.chronicle.core.authoring.BlockPosition;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -32,8 +31,8 @@ public final class RegionAuthoringWorkflow {
         UseBlockCallback.EVENT.register((p,w,h,hit)->p instanceof ServerPlayerEntity player&&selectPacket(player,h,hit.getBlockPos(),2)?ActionResult.SUCCESS:ActionResult.PASS);
         ServerTickEvents.END_SERVER_TICK.register(server->{var leases=WORLDS.get(server);if(leases!=null)for(UUID id:List.copyOf(leases.keySet())){var player=server.getPlayerManager().getPlayer(id);if(player!=null&&!AuthoringRuntime.isAuthor(player))cancelOrdinary(player,false);}});
         ServerDisconnects.register((handler,server)->cancelOrdinary(handler.player,false));
-        ServerLifecycleEvents.SERVER_STOPPING.register(server->{for(var p:server.getPlayerManager().getPlayerList())cancelOrdinary(p,false);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onCheckpoint(server->{for(var p:server.getPlayerManager().getPlayerList())cancelOrdinary(p,false);});
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
     public static String begin(ServerCommandSource source,String name,AreaState initial)throws Exception{
         var player=editor(source);if(name==null||name.isBlank()||name.length()>96)throw new IllegalArgumentException("Enter a Region name of at most 96 characters.");

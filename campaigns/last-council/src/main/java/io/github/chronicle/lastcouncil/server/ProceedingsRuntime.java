@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.authoring.*;
 import io.github.chronicle.core.ballots.*;
 import io.github.chronicle.core.campaign.SessionPhase;
@@ -49,8 +51,8 @@ public final class ProceedingsRuntime {
                 }catch(RuntimeException invalid){return false;}
             });
         }
-        ServerLifecycleEvents.SERVER_STARTED.register(server->{if(CouncilRuntime.active())start(server);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(server->{if(CouncilRuntime.active())start(server);});
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.END_SERVER_TICK.register(ProceedingsRuntime::tick);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)-> {
             Runtime r=WORLDS.get(server);if(r!=null&&(captured(r,handler.player)||chancellor(handler.player)))signal(handler.player,r.service.state().activeBallot(),r);

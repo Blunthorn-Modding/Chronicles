@@ -5,7 +5,6 @@ import io.github.chronicle.core.offering.*;
 import io.github.chronicle.core.stats.FoodCapacity;
 import io.github.chronicle.core.stats.OfferingAttributes;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -38,8 +37,8 @@ public final class OfferingStats {
 
     public static void register() {
         OfferingAttributes.initialize();
-        ServerLifecycleEvents.SERVER_STARTED.register(OfferingStats::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(OfferingStats::start);
+        CampaignRuntimeLifecycle.onClose(server -> {
             State state = SERVERS.remove(server);
             if (state != null && state.service != null) try { state.service.close(); }
             catch (IOException error) { ChronicleCore.LOGGER.error("Could not release offering ledger lock", error); }

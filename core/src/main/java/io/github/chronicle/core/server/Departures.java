@@ -86,9 +86,9 @@ public final class Departures {
     public static void register() {
         DeparturePayloads.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> defaultsFrozen = true);
-        ServerLifecycleEvents.SERVER_STARTED.register(Departures::start);
-        ServerLifecycleEvents.SERVER_STOPPING.register(Departures::stop);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(Departures::start);
+        CampaignRuntimeLifecycle.onCheckpoint(Departures::stop);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.END_SERVER_TICK.register(Departures::tick);
         ServerPlayNetworking.registerGlobalReceiver(DeparturePayloads.Action.ID,
                 (payload, context) -> context.server().execute(() -> act(context.player(), payload)));

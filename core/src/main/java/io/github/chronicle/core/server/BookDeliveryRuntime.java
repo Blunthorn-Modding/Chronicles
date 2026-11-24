@@ -7,7 +7,6 @@ import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.content.*;
 import io.github.chronicle.core.loot.LootType;
 import io.github.chronicle.core.menu.CoreMenuModel.*;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
@@ -26,7 +25,7 @@ public final class BookDeliveryRuntime {
     public static void register(){
         ServerTickEvents.END_SERVER_TICK.register(BookDeliveryRuntime::discover);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->observeInventory(handler.player));
-        ServerLifecycleEvents.SERVER_STOPPED.register(s->{PROBLEMS.remove(s);CURSORS.remove(s);});
+        CampaignRuntimeLifecycle.onClose(s->{PROBLEMS.remove(s);CURSORS.remove(s);});
     }
     private static String now(){return Instant.now().toString();}
     public static String ruleFingerprint(BookDefinition book){return book.rule().name();}

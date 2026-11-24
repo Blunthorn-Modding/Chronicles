@@ -70,6 +70,7 @@ public final class ChronicleCore implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> AuthoringCommands.register(dispatcher));
         ProfilePayloads.register();
         io.github.chronicle.core.network.SessionStatePayload.register();
+        io.github.chronicle.core.network.CampaignReplayPayload.register();
         CoreMenuPayloads.register();
         CoreMenuServer.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> CoreMenuCommands.register(dispatcher));
@@ -101,9 +102,9 @@ public final class ChronicleCore implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> OBSERVATIONS.freeze());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> MANAGED_BLOCKS.freeze());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> GameSetupTools.freeze());
-        ServerLifecycleEvents.SERVER_STARTED.register(ChronicleRuntime::start);
+        io.github.chronicle.core.server.CampaignRuntimeLifecycle.onLoad(ChronicleRuntime::start);
         ServerLifecycleEvents.SERVER_STARTED.register(Profiles::start);
-        ServerLifecycleEvents.SERVER_STARTED.register(AuthoringRuntime::start);
+        io.github.chronicle.core.server.CampaignRuntimeLifecycle.onLoad(AuthoringRuntime::start);
         io.github.chronicle.core.server.RegionAccess.register();
         io.github.chronicle.core.server.VoiceRooms.register();
         ServerLifecycleEvents.SERVER_STARTED.register(MapSiteAssignments::start);
@@ -148,15 +149,15 @@ public final class ChronicleCore implements ModInitializer {
         io.github.chronicle.core.server.EventHistoryScheduler.register();
         io.github.chronicle.core.server.ActionConfirmations.register();
         io.github.chronicle.core.server.ItemEnchantingRuntime.register();
-        ServerLifecycleEvents.SERVER_STARTED.register(SessionPresentation::changed);
+        io.github.chronicle.core.server.CampaignRuntimeLifecycle.onLoad(SessionPresentation::changed);
         ServerTickEvents.START_SERVER_TICK.register(SessionPresentation::tick);
         ServerTickEvents.END_SERVER_TICK.register(AuthoringRuntime::tick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> SessionPresentation.joined(handler.player));
         io.github.chronicle.core.server.ServerDisconnects.register((handler, server) -> Profiles.disconnected(handler.player));
         io.github.chronicle.core.server.ServerDisconnects.register((handler, server) -> AuthoringRuntime.disconnected(handler.player));
-        ServerLifecycleEvents.SERVER_STOPPED.register(ChronicleRuntime::stop);
+        io.github.chronicle.core.server.CampaignRuntimeLifecycle.onClose(ChronicleRuntime::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(Profiles::stop);
-        ServerLifecycleEvents.SERVER_STOPPED.register(AuthoringRuntime::stop);
+        io.github.chronicle.core.server.CampaignRuntimeLifecycle.onClose(AuthoringRuntime::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(MapSiteAssignments::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(RuntimeHolds::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(SessionPresentation::stop);

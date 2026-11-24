@@ -23,7 +23,7 @@
 </section>
 <dialog id="confirm">
 <h2>Prepare a fresh run?</h2>
-<p>On the next open, Chronicle will archive the completed run and clear its assignments and progress. You can then assign the next cast.</p>
+<p>Chronicle will archive the completed run and clear its assignments and progress now. Players can stay connected while you assign the next cast.</p>
 <form method="dialog" class="actions"><button value="cancel">Cancel</button><button value="prepare">Prepare replay</button></form>
 </dialog>
 </main>
@@ -34,7 +34,7 @@ document.getElementById('review').addEventListener('click', () => modal.showModa
 modal.addEventListener('close', () => {
   if (modal.returnValue !== 'prepare') return;
   feedback.hidden = false;
-  feedback.textContent = 'Preview: Close and reopen this world to apply the reset and assign the next cast.';
+  feedback.textContent = 'Preview: New campaign ready. Assign the next cast and start session one.';
 });
 </script>
 </body>

@@ -18,7 +18,7 @@ public final class CouncilReplays {
 
     public static void register() {
         CampaignReplays.enable(new CampaignReplays.Plan(CouncilRuntime::active, ProceedingsRuntime::effectsReady,
-                CouncilReplays::prepare));
+                CouncilReplays::prepare, server -> server.getPlayerManager().getPlayerList().forEach(CouncilRuntime::sendCapability)));
     }
 
     static Set<UUID> prepare(Path previous, Path next) throws IOException {

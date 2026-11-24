@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.server.*;
 import io.github.chronicle.lastcouncil.council.*;
@@ -25,7 +27,7 @@ public final class ElectionRuntime {
     }
     private ElectionRuntime() { }
     public static void register(){
-        ServerLifecycleEvents.SERVER_STOPPED.register(s->{SESSIONS.remove(s);LIMITS.remove(s);});
+        CampaignRuntimeLifecycle.onClose(s->{SESSIONS.remove(s);LIMITS.remove(s);});
         ServerDisconnects.register((handler,s)->{var sessions=SESSIONS.get(s);if(sessions!=null)sessions.remove(handler.player.getUuid());var limits=LIMITS.get(s);if(limits!=null)limits.remove(handler.player.getUuid());});
         ServerPlayNetworking.registerGlobalReceiver(Request.ID,(q,c)->c.server().execute(()->receive(c.player(),q)));
         ServerTickEvents.END_SERVER_TICK.register(ElectionRuntime::tick);

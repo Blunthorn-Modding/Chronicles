@@ -8,7 +8,6 @@ import io.github.chronicle.core.authoring.*;
 import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.content.*;
 import io.github.chronicle.core.managed.*;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -41,9 +40,9 @@ public final class WorldAreaOperations {
     private WorldAreaOperations(){}
     public record Prepared(AreaOperation operation){}
     public static void register(){
-        ServerLifecycleEvents.SERVER_STARTED.register(WorldAreaOperations::start);
+        CampaignRuntimeLifecycle.onLoad(WorldAreaOperations::start);
         ServerTickEvents.END_SERVER_TICK.register(WorldAreaOperations::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
     private static void start(MinecraftServer server){
         Runtime r=new Runtime();WORLDS.put(server,r);

@@ -8,7 +8,6 @@ import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.content.InventorySnapshot;
 import io.github.chronicle.core.copies.CopyJournal;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.inventory.SimpleInventory;
@@ -33,8 +32,8 @@ public final class PersonalCopies {
     private PersonalCopies() { }
     public static synchronized void register() {
         if (registered) return; registered = true;
-        ServerLifecycleEvents.SERVER_STARTED.register(PersonalCopies::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(PersonalCopies::start);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.END_SERVER_TICK.register(PersonalCopies::recoverOnline);
         io.github.chronicle.core.server.testing.PersonalCopyTrial.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(literal("chronicle")

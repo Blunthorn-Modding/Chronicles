@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.io.IOException;
 import java.util.*;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 
@@ -26,13 +25,13 @@ public final class EventPoolCatalogRuntime {
     }
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(EventPoolEditorPayloads.Request.ID, (payload, context) -> context.server().execute(() -> receive(context.player(), payload)));
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(server -> {
             try {
                 Collection<EventPoolDefinition> defaults = ScenarioAuthoringProfiles.active().isPresent() ? List.of() : List.copyOf(DEFAULTS.values());
                 WORLDS.put(server, new EventPoolCatalog(new EventPoolCatalogStore(ScenarioAuthoringProfiles.contentFile("event-pools.json")), defaults));
             } catch (IOException | RuntimeException failure) { throw new IllegalStateException("Cannot load event pool catalogue; existing data was preserved", failure); }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { WORLDS.remove(server); SESSIONS.clear(); });
+        CampaignRuntimeLifecycle.onClose(server -> { WORLDS.remove(server); SESSIONS.clear(); });
     }
     private static EventPoolCatalog catalog(MinecraftServer server) { var catalog = WORLDS.get(server); if (catalog == null) throw new IllegalStateException("Event pool catalogue unavailable"); return catalog; }
     public static Map<String, EventPoolDefinition> definitions(MinecraftServer server) { return catalog(server).definitions(); }

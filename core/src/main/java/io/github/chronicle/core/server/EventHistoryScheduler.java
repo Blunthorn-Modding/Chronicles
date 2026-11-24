@@ -6,7 +6,6 @@ import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.history.EventHistoryMaintenanceConfig;
 import io.github.chronicle.core.history.EventHistoryMaintenancePolicy;
 import io.github.chronicle.core.offering.temporary.TemporaryOfferingLedger;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
@@ -27,9 +26,9 @@ public final class EventHistoryScheduler {
     public static synchronized void register() {
         if (registered) return;
         registered = true;
-        ServerLifecycleEvents.SERVER_STARTED.register(EventHistoryScheduler::start);
+        CampaignRuntimeLifecycle.onLoad(EventHistoryScheduler::start);
         ServerTickEvents.END_SERVER_TICK.register(EventHistoryScheduler::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(SERVERS::remove);
+        CampaignRuntimeLifecycle.onClose(SERVERS::remove);
     }
 
     /** Explicit reload clears failure state and all quiet/attempt credit, without touching Event evidence. */

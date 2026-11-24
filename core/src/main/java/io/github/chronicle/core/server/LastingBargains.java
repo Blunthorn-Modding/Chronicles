@@ -95,7 +95,7 @@ public final class LastingBargains {
     public static void register() {
         OfferingPayloads.register();OfferingScreenHandler.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server->frozen=true);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{OFFERS.remove(server);CURSORS.remove(server);});
+        CampaignRuntimeLifecycle.onClose(server->{OFFERS.remove(server);CURSORS.remove(server);});
         ServerDisconnects.register((handler,server)->{
             var offers=OFFERS.get(server);if(offers!=null){Offer offer=offers.get(handler.player.getUuid());
                 if(offer!=null&&OfferIdentity.sameConnection(offer.connection,handler))offers.remove(handler.player.getUuid(),offer);}

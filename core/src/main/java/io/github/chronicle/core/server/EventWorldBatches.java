@@ -6,7 +6,6 @@ import io.github.chronicle.core.authoring.*;
 import io.github.chronicle.core.content.*;
 import io.github.chronicle.core.managed.*;
 import io.github.chronicle.core.play.EventRegionChange;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.server.MinecraftServer;
@@ -35,9 +34,9 @@ public final class EventWorldBatches {
 
     public static synchronized void register(){
         if(registered)return;registered=true;
-        ServerLifecycleEvents.SERVER_STARTED.register(EventWorldBatches::start);
+        CampaignRuntimeLifecycle.onLoad(EventWorldBatches::start);
         ServerTickEvents.END_SERVER_TICK.register(EventWorldBatches::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     public static void preflight(MinecraftServer server,UUID batchId,UUID actor,List<EventRegionChange> changes,

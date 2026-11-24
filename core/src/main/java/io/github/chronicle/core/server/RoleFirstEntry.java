@@ -15,7 +15,6 @@ import io.github.chronicle.core.roles.PlayerRole;
 import io.github.chronicle.core.spawn.AutomaticSpawnState;
 import io.github.chronicle.core.spawn.SpawnBinding;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.inventory.SimpleInventory;
@@ -57,8 +56,8 @@ public final class RoleFirstEntry {
                         .requires(source -> source.hasPermissionLevel(2))
                         .then(argument("player", EntityArgumentType.player()).executes(context -> recoverCommand(
                                 context.getSource(), EntityArgumentType.getPlayer(context, "player")))))))));
-        ServerLifecycleEvents.SERVER_STARTED.register(RoleFirstEntry::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> WORLDS.remove(server));
+        CampaignRuntimeLifecycle.onLoad(RoleFirstEntry::start);
+        CampaignRuntimeLifecycle.onClose(server -> WORLDS.remove(server));
         ServerTickEvents.END_SERVER_TICK.register(RoleFirstEntry::tick);
     }
 

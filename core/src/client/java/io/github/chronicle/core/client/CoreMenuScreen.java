@@ -1476,7 +1476,7 @@ public final class CoreMenuScreen extends Screen {
             case CONDITION_SET -> "Turn this flag " + ("true".equals(argument)?"On":"Off") + ". Turning it On can trigger Events that require it.";
             case SESSION_START -> "Start a play window and unfreeze world simulation. Bound loot chests receive their configured session fill, replacing contents.";
             case SESSION_END -> "Finish the current play window and freeze world simulation. Campaign progress remains saved.";
-            case SESSION_PREPARE_REPLAY -> "When you reopen this world, Chronicle archives the completed run and clears its assignments and progress. The current terrain, chests, authored setup and character cards carry forward. You can then assign the next cast.";
+            case SESSION_PREPARE_REPLAY -> "Chronicle will archive this run and clear its assignments and progress now. The current terrain, chests, authored setup and character cards carry forward. Players can stay connected while you prepare the next cast.";
             case SITE_DELETE -> "Delete this saved site. Systems pinned to it will require a new assignment.";
             case REGION_SAVE -> "Replace the bounds of this region under the same ID. References to its previous revision must be reviewed." + (state.detail().area() == null ? "" : " Saved states become unavailable and must be recaptured." + (state.detail().area().consumers().isEmpty() ? "" : " Consumers: " + String.join(", ", state.detail().area().consumers())));
             case REGION_NEW -> "Start a new draft named " + argument + ", replacing your current draft. Save any bounds you want to keep before continuing.";

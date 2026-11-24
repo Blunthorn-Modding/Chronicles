@@ -6,7 +6,6 @@ import io.github.chronicle.core.authoring.*;
 import io.github.chronicle.core.campaign.*;
 import io.github.chronicle.core.menu.EventEditorForm;
 import io.github.chronicle.core.play.*;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -29,9 +28,9 @@ public final class EventRuntime {
     private EventRuntime(){}
 
     public static void register(){
-        ServerLifecycleEvents.SERVER_STARTED.register(EventRuntime::start);
+        CampaignRuntimeLifecycle.onLoad(EventRuntime::start);
         ServerTickEvents.END_SERVER_TICK.register(EventRuntime::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     public static Map<String,EventConfiguration> configurations(MinecraftServer server){

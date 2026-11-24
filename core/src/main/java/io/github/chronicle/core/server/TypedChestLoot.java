@@ -15,7 +15,6 @@ import io.github.chronicle.core.loot.LootCatalog;
 import io.github.chronicle.core.loot.LootRoller;
 import io.github.chronicle.core.loot.LootType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.item.ItemStack;
@@ -71,7 +70,7 @@ public final class TypedChestLoot {
                     .then(literal("loot-tables").then(literal("reload").requires(source -> source.hasPermissionLevel(2))
                             .executes(context -> reload(context.getSource())))));
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(server -> {
             try { load(server); }
             catch (IOException | IllegalArgumentException | IllegalStateException exception) {
                 RuntimeHolds.hold(server, HOLD, "Loot configuration is unavailable; inspect config/chronicle/chest-loot.json and reload in Editing.");
@@ -79,12 +78,12 @@ public final class TypedChestLoot {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(TypedChestLoot::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        CampaignRuntimeLifecycle.onCheckpoint(server -> {
             Runtime runtime = WORLDS.get(server);
             if (runtime != null) try { ChestAuthoring.service(server).saveSchedule(runtime.schedule); }
             catch (IOException | IllegalStateException exception) { ChronicleCore.LOGGER.error("Unable to checkpoint loot refill clock at shutdown", exception); }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     private static Path configPath() { return ScenarioAuthoringProfiles.contentFile("chest-loot.json"); }

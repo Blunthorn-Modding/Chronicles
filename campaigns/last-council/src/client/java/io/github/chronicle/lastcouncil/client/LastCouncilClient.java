@@ -22,6 +22,7 @@ public final class LastCouncilClient implements ClientModInitializer {
         BanquetClient.register();
         BanquetSmoke.register();
         CouncilSmoke.register();
+        CouncilReplaySmoke.register();
         CouncilBallotsSmoke.register();
         CouncilSuccessionSmoke.register();
         TreatySmoke.register();
@@ -34,8 +35,12 @@ public final class LastCouncilClient implements ClientModInitializer {
             else client.setScreen(new PersonalScreen(card));
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{active=false;chancellor=false;});
+        ClientPlayNetworking.registerGlobalReceiver(io.github.chronicle.core.network.CampaignReplayPayload.ID,
+                (replay, context) -> context.client().execute(() -> {
+                    if (context.client().currentScreen instanceof CouncilScreen) context.client().setScreen(null);
+                }));
         ClientPlayNetworking.registerGlobalReceiver(CouncilPayloads.Capability.ID,(view,context)->context.client().execute(()->{active=view.active();chancellor=view.chancellor();}));
-        ClientPlayNetworking.registerGlobalReceiver(CouncilPayloads.PersonalView.ID,(view,context)->context.client().execute(()->{CouncilSmoke.personal(view);CouncilBallotsSmoke.personal(view);PaperCopiesSmoke.personal(view);if(context.client().currentScreen instanceof PersonalScreen screen)screen.accept(view);}));
+        ClientPlayNetworking.registerGlobalReceiver(CouncilPayloads.PersonalView.ID,(view,context)->context.client().execute(()->{CouncilSmoke.personal(view);CouncilReplaySmoke.accept(view);CouncilBallotsSmoke.personal(view);PaperCopiesSmoke.personal(view);if(context.client().currentScreen instanceof PersonalScreen screen)screen.accept(view);}));
         ClientPlayNetworking.registerGlobalReceiver(CouncilPayloads.AdminView.ID,(view,context)->context.client().execute(()->{
             CouncilSmoke.admin(view);CouncilBallotsSmoke.admin(view);CouncilSuccessionSmoke.admin(view);CouncilEditorSmoke.admin(view);PaperCopiesSmoke.admin(view);var client=context.client();if(view.opening())client.setScreen(new HouseSetupScreen(view));else if(client.currentScreen instanceof HouseSetupScreen screen)screen.accept(view);
         }));

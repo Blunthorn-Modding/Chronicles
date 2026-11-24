@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.content.InventorySnapshot;
 import io.github.chronicle.core.server.*;
 import io.github.chronicle.lastcouncil.LastCouncil;
@@ -56,9 +58,9 @@ public final class BanquetRuntime {
             public void initialize(Path directory,String initial,boolean legacy)throws IOException{BanquetProfiles.initialize(directory,initial,legacy);}
             public void verify(Path directory)throws IOException{BanquetProfiles.verify(directory);}
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(BanquetRuntime::start);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server->{var r=WORLDS.get(server);if(r!=null&&r.journal.pending()==null)try{flush(r);}catch(Exception e){hold(server,"Banquet clock checkpoint failed; preserve its records.");}});
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{WORLDS.remove(server);REQUESTS.keySet().removeIf(p->p.getEntityWorld().getServer()==server);});
+        CampaignRuntimeLifecycle.onLoad(BanquetRuntime::start);
+        CampaignRuntimeLifecycle.onCheckpoint(server->{var r=WORLDS.get(server);if(r!=null&&r.journal.pending()==null)try{flush(r);}catch(Exception e){hold(server,"Banquet clock checkpoint failed; preserve its records.");}});
+        CampaignRuntimeLifecycle.onClose(server->{WORLDS.remove(server);REQUESTS.keySet().removeIf(p->p.getEntityWorld().getServer()==server);});
         ServerTickEvents.END_SERVER_TICK.register(BanquetRuntime::tick);
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayerEntity player) poisonedDeath(player);

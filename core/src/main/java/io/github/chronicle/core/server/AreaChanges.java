@@ -105,8 +105,8 @@ public final class AreaChanges {
 
     public static void register(){
         ServerLifecycleEvents.SERVER_STARTING.register(server->adaptersFrozen=true);
-        ServerLifecycleEvents.SERVER_STARTED.register(AreaChanges::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->WORLDS.remove(server));
+        CampaignRuntimeLifecycle.onLoad(AreaChanges::start);
+        CampaignRuntimeLifecycle.onClose(server->WORLDS.remove(server));
         ServerTickEvents.END_SERVER_TICK.register(AreaChanges::tick);
         ServerDisconnects.register((handler,server)->disconnected(handler.player));
         AttackBlockCallback.EVENT.register((player,world,hand,pos,direction)->selectWithTool(player,world,hand,pos,1));

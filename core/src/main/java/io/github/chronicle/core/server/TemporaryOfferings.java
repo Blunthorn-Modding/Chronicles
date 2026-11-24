@@ -43,8 +43,8 @@ public final class TemporaryOfferings {
     public static synchronized void register(){
         if(registered)return;registered=true;OfferingAttributes.initialize();
         EventSources.registerAuthority("temporaryoffer:",TemporaryOfferings::verifySource,true);
-        ServerLifecycleEvents.SERVER_STARTING.register(server->frozen=true);ServerLifecycleEvents.SERVER_STARTED.register(TemporaryOfferings::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{State state=SERVERS.remove(server);if(state!=null&&state.store!=null)try{state.store.close();}catch(IOException error){ChronicleCore.LOGGER.error("Could not release temporary offering lock",error);}RuntimeHolds.release(server,OWNER);});
+        ServerLifecycleEvents.SERVER_STARTING.register(server->frozen=true);CampaignRuntimeLifecycle.onLoad(TemporaryOfferings::start);
+        CampaignRuntimeLifecycle.onClose(server->{State state=SERVERS.remove(server);if(state!=null&&state.store!=null)try{state.store.close();}catch(IOException error){ChronicleCore.LOGGER.error("Could not release temporary offering lock",error);}RuntimeHolds.release(server,OWNER);});
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->reconcileSafely(handler.player));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,player,alive)->{State state=SERVERS.get(player.getEntityWorld().getServer());if(state==null||state.ledger==null||state.failure!=null)copyOwned(oldPlayer,player);else try{assertAuthority(oldPlayer,state.ledger);reconcile(player,state.ledger);}catch(Exception error){fail(player.getEntityWorld().getServer(),state,error);copyOwned(oldPlayer,player);}});
         ServerTickEvents.END_SERVER_TICK.register(TemporaryOfferings::tick);

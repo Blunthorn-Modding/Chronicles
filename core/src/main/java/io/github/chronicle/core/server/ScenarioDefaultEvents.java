@@ -6,7 +6,6 @@ import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.play.EventConfiguration;
 import io.github.chronicle.core.scenario.EventTemplate;
 import io.github.chronicle.core.scenario.ScenarioEventTemplates;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import java.util.*;
@@ -19,7 +18,7 @@ public final class ScenarioDefaultEvents {
     private ScenarioDefaultEvents(){}
     public static void register(){
         ServerTickEvents.START_SERVER_TICK.register(ScenarioDefaultEvents::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{INITIALIZED.remove(server);FAILED.remove(server);});
+        CampaignRuntimeLifecycle.onClose(server->{INITIALIZED.remove(server);FAILED.remove(server);});
     }
     private static void tick(MinecraftServer server){
         if(FAILED.contains(server)||RuntimeHolds.reason(server)!=null)return;

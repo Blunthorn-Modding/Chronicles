@@ -4,7 +4,6 @@ import io.github.chronicle.core.authoring.AuthoringSite;
 import io.github.chronicle.core.campaign.SessionPhase;
 import io.github.chronicle.core.spawn.SpawnBinding;
 import io.github.chronicle.core.spawn.SpawnDestinationValidator;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
@@ -34,7 +33,7 @@ public final class MenuPlayerDestinations {
     public static synchronized void register() {
         if (registered) return;
         registered = true;
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         io.github.chronicle.core.server.ServerDisconnects.register((handler, server) -> {
             Runtime runtime = WORLDS.get(server);
             if (runtime != null) runtime.reviews.entrySet().removeIf(entry -> entry.getKey().equals(handler.player.getUuid())

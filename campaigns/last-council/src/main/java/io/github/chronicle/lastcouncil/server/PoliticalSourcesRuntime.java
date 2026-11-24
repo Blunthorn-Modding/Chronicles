@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.play.EventSource;
 import io.github.chronicle.core.progression.SourceLedger;
 import io.github.chronicle.core.server.*;
@@ -25,8 +27,8 @@ public final class PoliticalSourcesRuntime {
                 EventSources.registerAuthority(prefix,PoliticalSourcesRuntime::resolve,true);
         }
         // Run after parent startup/recovery: upgrading must not backfill old political history.
-        ServerLifecycleEvents.SERVER_STARTED.register(s->{if(CouncilRuntime.active())STARTED.add(s);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(STARTED::remove);
+        CampaignRuntimeLifecycle.onLoad(s->{if(CouncilRuntime.active())STARTED.add(s);});
+        CampaignRuntimeLifecycle.onClose(STARTED::remove);
     }
     private static EventSources.Choice choice(String id,String title){return new EventSources.Choice(id,title,"Recorded public activity");}
     private static void provider(String suffix,String title,String description,List<EventSources.Choice> targets,String... activities){

@@ -17,7 +17,6 @@ import io.github.chronicle.core.content.InventorySnapshot;
 import io.github.chronicle.core.content.PendingChestOperation;
 import io.github.chronicle.core.content.RecoveryDecision;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -72,8 +71,8 @@ public final class ChestAuthoring {
     /** Called exactly once by Chronicle Core during mod initialization. */
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
-        ServerLifecycleEvents.SERVER_STARTED.register(ChestAuthoring::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> WORLDS.remove(server));
+        CampaignRuntimeLifecycle.onLoad(ChestAuthoring::start);
+        CampaignRuntimeLifecycle.onClose(server -> WORLDS.remove(server));
         io.github.chronicle.core.server.ServerDisconnects.register((handler, server) -> {
             Runtime runtime = WORLDS.get(server);
             if (runtime != null) runtime.previews.remove(handler.player.getUuid());

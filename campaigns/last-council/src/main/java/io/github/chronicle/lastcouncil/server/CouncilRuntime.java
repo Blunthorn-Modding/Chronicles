@@ -1,5 +1,7 @@
 package io.github.chronicle.lastcouncil.server;
 
+import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
+
 import io.github.chronicle.core.network.ProfilePayloads;
 import io.github.chronicle.core.persistence.AtomicDataFile;
 import io.github.chronicle.core.server.*;
@@ -16,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.*;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
@@ -43,8 +44,8 @@ public final class CouncilRuntime {
             public void initialize(java.nio.file.Path directory,String initial,boolean legacy) throws IOException { CouncilContentProfiles.initialize(directory,initial,legacy); }
             public void verify(java.nio.file.Path directory) throws IOException { CouncilContentProfiles.verify(directory); }
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(server->{if(active())start(server);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(server->{if(active())start(server);});
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerTickEvents.START_SERVER_TICK.register(CouncilRuntime::issueAtFirstPlay);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
             sendCapability(handler.player);
@@ -58,7 +59,7 @@ public final class CouncilRuntime {
             .then(literal("characters").requires(s->s.hasPermissionLevel(2)).executes(c->{var player=c.getSource().getPlayer();if(player==null)return 0;openAdmin(player,player.getUuid());return 1;})))));
     }
     public static boolean isChancellor(MinecraftServer server,UUID player){State state=WORLDS.get(server);return state!=null&&player.equals(state.office.snapshot().chancellor());}
-    private static void sendCapability(ServerPlayerEntity player){if(ServerPlayNetworking.canSend(player,Capability.ID))ServerPlayNetworking.send(player,new Capability(active(),isChancellor(player.getEntityWorld().getServer(),player.getUuid())));}
+    static void sendCapability(ServerPlayerEntity player){if(ServerPlayNetworking.canSend(player,Capability.ID))ServerPlayNetworking.send(player,new Capability(active(),isChancellor(player.getEntityWorld().getServer(),player.getUuid())));}
     public static HouseRoster roster(MinecraftServer server) {
         if(!server.isOnThread()||!WORLDS.containsKey(server))throw new IllegalStateException("House assignments unavailable.");
         return RebellionRuntime.project(server,WORLDS.get(server).rosterSnapshot());

@@ -156,7 +156,7 @@ public final class ChronicleCommands {
             String message = confirm ? CampaignReplays.prepare(source) : CampaignReplays.problem(source.getServer());
             if (message.isEmpty()) {
                 message = "Replay keeps the map and authored setup, archives this run and clears its progress. "
-                        + "Use /chronicle session replay confirm, then restart the world.";
+                        + "Use /chronicle session replay confirm to begin a fresh run.";
             }
             String output = message;
             source.sendFeedback(() -> Text.literal(output), false);

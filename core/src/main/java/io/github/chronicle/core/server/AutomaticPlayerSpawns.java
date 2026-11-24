@@ -11,7 +11,6 @@ import io.github.chronicle.core.spawn.AutomaticArrivalEvents;
 import io.github.chronicle.core.spawn.SpawnBinding;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -36,7 +35,7 @@ public final class AutomaticPlayerSpawns {
     private AutomaticPlayerSpawns() { }
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        CampaignRuntimeLifecycle.onLoad(server -> {
             var path = server.getSavePath(WorldSavePath.ROOT).resolve("chronicle/automatic-spawns.json");
             try {
                 WORLDS.put(server, new Runtime(new AutomaticSpawnService(new AutomaticSpawnStore(path))));
@@ -44,7 +43,7 @@ public final class AutomaticPlayerSpawns {
             }
             catch (IOException | IllegalArgumentException exception) { ChronicleCore.LOGGER.error("Automatic player spawns disabled; existing data preserved at {}", path, exception); }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             var runtime = WORLDS.get(server); if (runtime != null) runtime.events.joined(handler.player.getUuid());
         });

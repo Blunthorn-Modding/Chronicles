@@ -1,7 +1,6 @@
 package io.github.chronicle.core.server;
 
 import io.github.chronicle.core.network.ActionConfirmationPayloads;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -32,7 +31,7 @@ public final class ActionConfirmations {
         io.github.chronicle.core.server.ServerDisconnects.register((handler,server)->{
             Map<UUID,Offer> offers=OFFERS.get(server);if(offers!=null){Offer offer=offers.get(handler.player.getUuid());if(offer!=null&&OfferIdentity.sameConnection(offer.connection(),handler))offers.remove(handler.player.getUuid());}
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(OFFERS::remove);
+        CampaignRuntimeLifecycle.onClose(OFFERS::remove);
     }
 
     public static void open(ServerPlayerEntity player, String title, String details, String acceptLabel, Gate gate, Action action) {

@@ -6,7 +6,6 @@ import io.github.chronicle.core.encounters.*;
 import io.github.chronicle.core.history.ImmutableHistoryArchive;
 import io.github.chronicle.core.play.EventEncounterAction;
 import io.github.chronicle.core.play.EventExecution;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -56,8 +55,8 @@ public final class Encounters {
     }
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(Encounters::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);
+        CampaignRuntimeLifecycle.onLoad(Encounters::start);
+        CampaignRuntimeLifecycle.onClose(WORLDS::remove);
     }
 
     /** Scenario mods register portable defaults during initialization, before a server starts. */
