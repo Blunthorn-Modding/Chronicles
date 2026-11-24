@@ -156,8 +156,16 @@ public final class CouncilContentJson {
     private static CouncilContent.DrawRules drawRules(JsonObject root) {
         var mode = CouncilContent.SecretDrawMode.valueOf(string(root.get("secretDrawMode")));
         JsonObject settings = object(root.get("optionalNeeds"));
-        exact(settings,"enabled","chancePercent");
-        var policy = new OptionalNeeds.Settings(bool(settings.get("enabled")), integer(settings.get("chancePercent")));
+        if (settings.has("chancePercent")) {
+            // The dev.21 source format saved a separate roll. Accept it on import and apply current rules.
+            exact(settings, "enabled", "chancePercent");
+            if (integer(settings.get("chancePercent")) > 100) {
+                throw new IllegalArgumentException("invalid legacy optional need chance");
+            }
+        } else {
+            exact(settings, "enabled");
+        }
+        var policy = new OptionalNeeds.Settings(bool(settings.get("enabled")));
         var resourceEntries = object(root.get("resources"));
         if (resourceEntries.size() > CouncilContent.MAX_RESOURCES) throw new IllegalArgumentException("too many resources");
         Map<String, String> resources = new LinkedHashMap<>();
@@ -183,7 +191,6 @@ public final class CouncilContentJson {
         root.addProperty("secretDrawMode", rules.secretDrawMode().name());
         JsonObject settings = new JsonObject();
         settings.addProperty("enabled", rules.optionalNeeds().enabled());
-        settings.addProperty("chancePercent", rules.optionalNeeds().chancePercent());
         root.add("optionalNeeds", settings);
         JsonObject resources = new JsonObject();
         new TreeMap<>(rules.resources()).forEach(resources::addProperty);

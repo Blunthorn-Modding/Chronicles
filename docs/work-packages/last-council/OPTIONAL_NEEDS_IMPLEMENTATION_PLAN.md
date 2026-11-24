@@ -1,7 +1,7 @@
 # Automatic optional needs
 
 **24 November 2026.** The automatic draw, source editor and revised default
-content are implemented for the dev.21 multiplayer review. The sections
+content are implemented for the dev.22 multiplayer review. The sections
 below record the design and integration steps.
 
 [Authoring prototype](../../design/last-council-needs.html) · [UI design](OPTIONAL_NEEDS_UI_DESIGN.md)
@@ -68,9 +68,10 @@ stream keep results reproducible without changing the secrets, goals or
 knowledge draw. Repeated resource needs are allowed; this is not allocation
 of exclusive physical stock.
 
-The proposed author control for the chance of an extra need is configurable.
-The fresh profile starts at **50%**. The selector uses the chance configured
-by the author.
+When optional needs are enabled, one need is drawn whenever at least one
+candidate qualifies. Candidate weights determine which need is drawn.
+Older source files may still contain a chance field. The importer accepts
+it and exports the current rules.
 
 Run:
 
@@ -79,7 +80,7 @@ Run:
 ```
 
 Test minimum severity, None/empty allowances, actual providers, self-supply
-exclusion, applicability, compatibility, disabled/zero/full chance, no
+exclusion, applicability, compatibility, disabled/eligible issuance, no
 candidates, malformed definitions, immutable inputs and deterministic
 selection under reordered inputs.
 
@@ -97,7 +98,7 @@ After that review, introduce a versioned source schema with:
 - An extra-need ceiling on each secret, defaulting to None for old content.
 - Named resource offers and selected-secret additions or exclusions.
 - Need text, severity, applicable Houses, resource and compatibility data.
-- Enabled/chance settings, using the existing goal-count control.
+- An enable switch, using the existing goal-count control.
 
 All source editing paths must preserve the new fields, including editing
 an unrelated title. Export/import must retain definitions without exporting

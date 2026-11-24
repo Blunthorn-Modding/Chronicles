@@ -36,7 +36,6 @@ public final class CouncilContentEditor {
         out.addProperty("secretDrawMode", rules.secretDrawMode().name());
         JsonObject optional = new JsonObject();
         optional.addProperty("enabled", rules.optionalNeeds().enabled());
-        optional.addProperty("chancePercent", rules.optionalNeeds().chancePercent());
         out.add("optionalNeeds", optional);
         JsonObject resources = new JsonObject(); new TreeMap<>(rules.resources()).forEach(resources::addProperty); out.add("resources", resources);
         JsonObject offers = new JsonObject(); new TreeMap<>(rules.houseOffers()).forEach((house, ids) -> offers.add(house, strings(ids))); out.add("houseOffers", offers);
@@ -68,7 +67,6 @@ public final class CouncilContentEditor {
         JsonObject out = new JsonObject(); COUNTS.forEach(key -> out.add(key, source.get(key)));
         out.add("secretDrawMode", source.get("secretDrawMode"));
         out.add("optionalNeedsEnabled", source.getAsJsonObject("optionalNeeds").get("enabled"));
-        out.add("needChancePercent", source.getAsJsonObject("optionalNeeds").get("chancePercent"));
         return out;
     }
     public static Map<String,JsonObject> documents(CouncilContent content, Category category) throws IOException {
@@ -117,13 +115,12 @@ public final class CouncilContentEditor {
         catch (java.nio.charset.CharacterCodingException failure) { throw new IOException("Invalid UTF-8.", failure); }
         JsonObject item = BookConfig.strictObject(text), source = root(content);
         if (category == Category.KNOWLEDGE) {
-            Set<String> oldKeys = Set.copyOf(COUNTS), newKeys = Set.of("secretsPerHouse","goalsPerHouse","knowledgeChancePercent","secretDrawMode","optionalNeedsEnabled","needChancePercent");
+            Set<String> oldKeys = Set.copyOf(COUNTS), newKeys = Set.of("secretsPerHouse","goalsPerHouse","knowledgeChancePercent","secretDrawMode","optionalNeedsEnabled");
             if (!item.keySet().equals(oldKeys) && !item.keySet().equals(newKeys)) throw new IllegalArgumentException("Invalid rules.");
             COUNTS.forEach(key -> source.add(key, item.get(key)));
             if (item.has("secretDrawMode")) {
                 source.add("secretDrawMode", item.get("secretDrawMode"));
                 source.getAsJsonObject("optionalNeeds").add("enabled", item.get("optionalNeedsEnabled"));
-                source.getAsJsonObject("optionalNeeds").add("chancePercent", item.get("needChancePercent"));
             }
         } else {
             if (category == Category.HOUSES && oldId == null && (!item.has("id") || item.get("id").isJsonPrimitive() && item.get("id").getAsJsonPrimitive().isString() && item.get("id").getAsString().isBlank())) item.addProperty("id", newHouseId());

@@ -30,7 +30,7 @@ class OptionalNeedsTest {
     private static final String CONSUMER = "council:consumer";
     private static final String SUPPLIER = "council:supplier";
     private static final String OTHER_HOUSE = "council:other";
-    private static final Settings ALWAYS = new Settings(true, 100);
+    private static final Settings ENABLED = new Settings(true);
     private static final Rule ALLOW_SEVERE = new Rule(SEVERE, Set.of());
     private static final Map<String, Set<String>> GRAIN_OFFER = Map.of(SUPPLIER, Set.of("grain"));
     private static final NeedTemplate LIGHT_NEED = new NeedTemplate("grain", 1, "Winter grain is needed.",
@@ -63,11 +63,11 @@ class OptionalNeedsTest {
         var selector = new OptionalNeeds(List.of(LIGHT_NEED));
         var rules = List.of(ALLOW_SEVERE);
 
-        assertTrue(selector.select(CONSUMER, rules, Map.of(), Set.of(), ALWAYS, 23).isEmpty());
-        assertTrue(selector.select(CONSUMER, rules, Map.of(SUPPLIER, Set.of()), Set.of(), ALWAYS, 23).isEmpty());
-        assertTrue(selector.select(CONSUMER, rules, Map.of(SUPPLIER, Set.of("timber")), Set.of(), ALWAYS, 23).isEmpty());
-        assertTrue(selector.select(CONSUMER, rules, Map.of(CONSUMER, Set.of("grain")), Set.of(), ALWAYS, 23).isEmpty());
-        assertEquals(Optional.of(LIGHT_NEED), selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), ALWAYS, 23));
+        assertTrue(selector.select(CONSUMER, rules, Map.of(), Set.of(), ENABLED, 23).isEmpty());
+        assertTrue(selector.select(CONSUMER, rules, Map.of(SUPPLIER, Set.of()), Set.of(), ENABLED, 23).isEmpty());
+        assertTrue(selector.select(CONSUMER, rules, Map.of(SUPPLIER, Set.of("timber")), Set.of(), ENABLED, 23).isEmpty());
+        assertTrue(selector.select(CONSUMER, rules, Map.of(CONSUMER, Set.of("grain")), Set.of(), ENABLED, 23).isEmpty());
+        assertEquals(Optional.of(LIGHT_NEED), selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), ENABLED, 23));
     }
 
     @Test
@@ -78,7 +78,7 @@ class OptionalNeedsTest {
         assertTrue(select(List.of(otherHouseOnly), List.of(ALLOW_SEVERE)).isEmpty());
         var selector = new OptionalNeeds(List.of(otherHouseOnly));
         assertEquals(Optional.of(otherHouseOnly),
-                selector.select(OTHER_HOUSE, List.of(ALLOW_SEVERE), GRAIN_OFFER, Set.of(), ALWAYS, 23));
+                selector.select(OTHER_HOUSE, List.of(ALLOW_SEVERE), GRAIN_OFFER, Set.of(), ENABLED, 23));
     }
 
     @Test
@@ -92,28 +92,30 @@ class OptionalNeedsTest {
 
         for (NeedTemplate blockedNeed : blockedNeeds) {
             var selector = new OptionalNeeds(List.of(blockedNeed));
-            assertTrue(selector.select(CONSUMER, rules, GRAIN_OFFER, goalTags, ALWAYS, 23).isEmpty());
+            assertTrue(selector.select(CONSUMER, rules, GRAIN_OFFER, goalTags, ENABLED, 23).isEmpty());
             assertEquals(Optional.of(blockedNeed),
-                    selector.select(CONSUMER, List.of(ALLOW_SEVERE), GRAIN_OFFER, Set.of(), ALWAYS, 23));
+                    selector.select(CONSUMER, List.of(ALLOW_SEVERE), GRAIN_OFFER, Set.of(), ENABLED, 23));
         }
         var selector = new OptionalNeeds(List.of(blockedNeeds.get(0), LIGHT_NEED));
-        assertEquals(Optional.of(LIGHT_NEED), selector.select(CONSUMER, rules, GRAIN_OFFER, goalTags, ALWAYS, 23));
+        assertEquals(Optional.of(LIGHT_NEED), selector.select(CONSUMER, rules, GRAIN_OFFER, goalTags, ENABLED, 23));
     }
 
     @Test
-    void respectsDisabledAndChanceSettings() {
-        var selector = new OptionalNeeds(List.of(LIGHT_NEED));
-        var rules = List.of(ALLOW_SEVERE);
-
-        assertTrue(selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), new Settings(false, 100), 23).isEmpty());
-        assertTrue(selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), new Settings(true, 0), 23).isEmpty());
-        assertEquals(Optional.of(LIGHT_NEED), selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), ALWAYS, 23));
-
-        var halfChance = new Settings(true, 50);
-        long draws = IntStream.range(0, 100).filter(seed ->
-                selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), halfChance, seed).isPresent()).count();
-        assertTrue(draws > 0);
-        assertTrue(draws < 100);
+    void issuesOneNeedForEveryEligibleSeedUsingAllThreeSecretLimits() {
+        var medium = new NeedTemplate("medium", 7, "Medium grain need.",
+                MEDIUM, "grain", Set.of(CONSUMER), Set.of());
+        var severe = new NeedTemplate("severe", 1_000_000, "Severe grain need.",
+                SEVERE, "grain", Set.of(CONSUMER), Set.of());
+        var selector = new OptionalNeeds(List.of(LIGHT_NEED, medium, severe));
+        var rules = List.of(ALLOW_SEVERE, new Rule(MEDIUM, Set.of()), ALLOW_SEVERE);
+        var drawn = new HashSet<NeedTemplate>();
+        for (long seed = 0; seed < 128; seed++) {
+            drawn.add(selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), ENABLED, seed).orElseThrow());
+        }
+        assertEquals(Set.of(LIGHT_NEED, medium), drawn);
+        assertTrue(selector.select(CONSUMER, rules, GRAIN_OFFER, Set.of(), new Settings(false), 23).isEmpty());
+        assertTrue(selector.select(CONSUMER, List.of(rules.getFirst(), rules.get(1), new Rule(NONE, Set.of())),
+                GRAIN_OFFER, Set.of(), ENABLED, 23).isEmpty());
     }
 
     @Test
@@ -129,11 +131,10 @@ class OptionalNeedsTest {
         reversedOffers.put(OTHER_HOUSE, Set.of("timber"));
         reversedOffers.put(SUPPLIER, Set.of("grain"));
         var mediumCap = new Rule(MEDIUM, Set.of("blocked"));
-        var chance = new Settings(true, 73);
 
         for (long seed = 0; seed < 100; seed++) {
-            assertEquals(first.select(CONSUMER, List.of(ALLOW_SEVERE, mediumCap), offers, Set.of(), chance, seed),
-                    second.select(CONSUMER, List.of(mediumCap, ALLOW_SEVERE), reversedOffers, Set.of(), chance, seed));
+            assertEquals(first.select(CONSUMER, List.of(ALLOW_SEVERE, mediumCap), offers, Set.of(), ENABLED, seed),
+                    second.select(CONSUMER, List.of(mediumCap, ALLOW_SEVERE), reversedOffers, Set.of(), ENABLED, seed));
         }
     }
 
@@ -165,8 +166,8 @@ class OptionalNeedsTest {
         var offers = new LinkedHashMap<String, Set<String>>();
         offers.put(SUPPLIER, new HashSet<>(Set.of("grain")));
         var goalTags = new HashSet<>(Set.of("shipbuilding"));
-        assertEquals(Optional.of(template), selector.select(CONSUMER, rules, offers, goalTags, ALWAYS, 23));
-        assertEquals(Optional.of(template), selector.select(OTHER_HOUSE, rules, offers, goalTags, ALWAYS, 23));
+        assertEquals(Optional.of(template), selector.select(CONSUMER, rules, offers, goalTags, ENABLED, 23));
+        assertEquals(Optional.of(template), selector.select(OTHER_HOUSE, rules, offers, goalTags, ENABLED, 23));
         assertEquals(GRAIN_OFFER, offers);
         assertEquals(List.of(rule), rules);
         assertEquals(Set.of("shipbuilding"), goalTags);
@@ -206,9 +207,7 @@ class OptionalNeedsTest {
     }
 
     @Test
-    void malformedSettingsOrOffersFailWithBounds() {
-        assertThrows(IllegalArgumentException.class, () -> new Settings(false, -1));
-        assertThrows(IllegalArgumentException.class, () -> new Settings(true, 101));
+    void malformedRulesOrOffersFailWithBounds() {
         assertThrows(IllegalArgumentException.class, () -> new Rule(MEDIUM, Set.of("not a tag")));
 
         var selector = new OptionalNeeds(List.of(LIGHT_NEED));
@@ -219,11 +218,11 @@ class OptionalNeedsTest {
         }
         var tooManyOffers = new LinkedHashMap<>(offers);
         tooManyOffers.put(OTHER_HOUSE, Set.of("grain"));
-        assertFalse(selector.select(CONSUMER, List.of(ALLOW_SEVERE), offers, Set.of(), ALWAYS, 23).isEmpty());
+        assertFalse(selector.select(CONSUMER, List.of(ALLOW_SEVERE), offers, Set.of(), ENABLED, 23).isEmpty());
         assertThrows(IllegalArgumentException.class, () -> new NeedTemplate("grain", 1, "Need", LIGHT,
                 "grain", tooManyOffers.keySet(), Set.of()));
         assertThrows(IllegalArgumentException.class, () -> selector.select(CONSUMER, List.of(ALLOW_SEVERE),
-                tooManyOffers, Set.of(), ALWAYS, 23));
+                tooManyOffers, Set.of(), ENABLED, 23));
     }
 
     private static NeedTemplate taggedNeed(String tag) {
@@ -231,6 +230,6 @@ class OptionalNeedsTest {
     }
 
     private static Optional<NeedTemplate> select(List<NeedTemplate> templates, List<Rule> rules) {
-        return new OptionalNeeds(templates).select(CONSUMER, rules, GRAIN_OFFER, Set.of(), ALWAYS, 23);
+        return new OptionalNeeds(templates).select(CONSUMER, rules, GRAIN_OFFER, Set.of(), ENABLED, 23);
     }
 }

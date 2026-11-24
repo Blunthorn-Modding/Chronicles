@@ -99,7 +99,7 @@ for name,resource,severity,text in need_rows:
     applicable=[hid for hid in ids if resource not in house_offers[hid]]
     assert 30 <= len(text.split()) <= 45, (name,len(text.split()))
     needs.append(dict(id="last_council:need/"+name,weight=1,text=text,severity=severity,resourceId=resource,applicableHouseIds=applicable,incompatibilityTags=["need."+resource]))
-output=dict(schema=3,note="Draft Last Council worldbuilding for fresh profiles.",houses=houses,secrets=secret_entries,goals=goals,secretsPerHouse=2,goalsPerHouse=2,knowledgeChancePercent=30,secretDrawMode="HOUSE_AND_GENERAL",optionalNeeds=dict(enabled=True,chancePercent=50),resources=resources,houseOffers=house_offers,needs=needs)
+output=dict(schema=3,note="Draft Last Council worldbuilding for fresh profiles.",houses=houses,secrets=secret_entries,goals=goals,secretsPerHouse=2,goalsPerHouse=2,knowledgeChancePercent=30,secretDrawMode="HOUSE_AND_GENERAL",optionalNeeds=dict(enabled=True),resources=resources,houseOffers=house_offers,needs=needs)
 assert len(set(x["id"] for x in secret_entries)) == 130 and len(set(x["id"] for x in needs)) == len(needs)
 OUT.write_text(json.dumps(output,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 lines=["# Optional needs content", "", "Fresh-profile draft. A cap is the maximum **additional** need severity allowed by a selected secret; it does not rate the secret itself. Resource overrides and incompatibilities are explicit author choices. Existing installed profiles are not migrated by this content file.", "", "## Resources and public offers", "", "| Resource ID | Label | Public suppliers |", "|---|---|---|"]

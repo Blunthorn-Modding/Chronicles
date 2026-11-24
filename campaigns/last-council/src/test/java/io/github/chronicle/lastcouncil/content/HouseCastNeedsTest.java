@@ -80,7 +80,7 @@ class HouseCastNeedsTest {
         var legacy = HouseCastTest.content(100);
         var cast = HouseCastGenerator.generate(legacy, pair(), 13);
         var enabled = new CouncilContent(legacy.houses(), legacy.secrets(), legacy.goals(), 1, 1, 100,
-                new DrawRules(SecretDrawMode.MIXED, new OptionalNeeds.Settings(true, 100),
+                new DrawRules(SecretDrawMode.MIXED, new OptionalNeeds.Settings(true),
                         Map.of(GRAIN, "Grain"), Map.of(B_HOUSE, Set.of(GRAIN)), List.of(NEED)));
         var compared = HouseCastGenerator.generate(enabled, pair(), 13);
         assertTrue(cast.papers().values().stream().allMatch(p -> p.secrets().size() == 1));
@@ -125,6 +125,23 @@ class HouseCastNeedsTest {
         root.getAsJsonObject("optionalNeeds").remove("automaticPenalty");
         root.getAsJsonArray("needs").get(0).getAsJsonObject().addProperty("resourceId", "unknown");
         assertThrows(IOException.class, () -> CouncilContentJson.decode(root.toString().getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test void migratesOldChanceOnImportAndIssuesNeedsUsingOnlyEligibility() throws IOException {
+        var content = content(standardSecrets(Set.of(GRAIN), Set.of()), Map.of(), true);
+        var root = JsonParser.parseString(new String(CouncilContentJson.encode(content), StandardCharsets.UTF_8)).getAsJsonObject();
+        var policy = root.getAsJsonObject("optionalNeeds");
+        policy.addProperty("chancePercent", 0);
+        var imported = CouncilContentJson.decode(root.toString().getBytes(StandardCharsets.UTF_8));
+        assertEquals(content, imported);
+        for (long seed = 0; seed < 100; seed++) {
+            assertEquals(NEED.text(), HouseCastGenerator.generate(imported, pair(), seed).assignedNeeds().get(A).text());
+        }
+        var exported = JsonParser.parseString(new String(CouncilContentJson.encode(imported), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(Set.of("enabled"), exported.getAsJsonObject("optionalNeeds").keySet());
+        policy.addProperty("enabled", false);
+        var disabled = CouncilContentJson.decode(root.toString().getBytes(StandardCharsets.UTF_8));
+        assertTrue(HouseCastGenerator.generate(disabled, pair(), 0).assignedNeeds().isEmpty());
     }
 
     @Test void appendUsesSavedOffersAcrossSourceChangesAndCastsRestart(@TempDir Path dir) throws IOException {
@@ -189,7 +206,7 @@ class HouseCastNeedsTest {
 
     static CouncilContent content(List<SecretTemplate> secrets, Map<String, Set<String>> offers, boolean enabled) {
         var houses = HouseCastTest.content(100).houses();
-        var rules = new DrawRules(SecretDrawMode.HOUSE_AND_GENERAL, new OptionalNeeds.Settings(enabled, 100),
+        var rules = new DrawRules(SecretDrawMode.HOUSE_AND_GENERAL, new OptionalNeeds.Settings(enabled),
                 Map.of(GRAIN, "Grain"), offers, List.of(NEED));
         return new CouncilContent(houses, secrets, List.of(new GoalTemplate("goal", 1, "Help ${house.other}", ALL_HOUSES)),
                 0, 1, 100, rules);

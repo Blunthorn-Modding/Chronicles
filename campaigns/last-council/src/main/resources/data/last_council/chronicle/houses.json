@@ -4393,8 +4393,7 @@
   "knowledgeChancePercent": 30,
   "secretDrawMode": "HOUSE_AND_GENERAL",
   "optionalNeeds": {
-    "enabled": true,
-    "chancePercent": 50
+    "enabled": true
   },
   "resources": {
     "grain": "Grain",

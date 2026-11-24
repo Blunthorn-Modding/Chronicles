@@ -23,13 +23,7 @@ public final class OptionalNeeds {
         NONE, LIGHT, MEDIUM, SEVERE
     }
 
-    public record Settings(boolean enabled, int chancePercent) {
-        public Settings {
-            if (chancePercent < 0 || chancePercent > 100) {
-                throw new IllegalArgumentException("optional need chance must be between 0 and 100");
-            }
-        }
-    }
+    public record Settings(boolean enabled) {}
 
     /** A cap and blocking tags from one selected secret. */
     public record Rule(Severity maximumExtraNeed, Set<String> incompatibleTags) {
@@ -81,7 +75,7 @@ public final class OptionalNeeds {
     }
 
     /**
-     * Selects at most one need for a participating House using a seed dedicated to this draw.
+     * Selects one weighted need whenever a candidate qualifies and optional needs are enabled.
      * Supply one rule per selected secret, using a NONE rule for a secret without opt-in metadata.
      * Effective offers contain only participating Houses' resources after their chosen private facts
      * have been applied. The map may omit Houses with no offers. No offer is reserved or consumed.
@@ -94,7 +88,7 @@ public final class OptionalNeeds {
         var blockedTags = new HashSet<>(checkedIds(goalBlockedTags, ID, "goal incompatibility tag"));
         var offeredResources = collectOtherOffers(consumerHouseId, effectiveOffers);
         Objects.requireNonNull(settings, "optional need settings");
-        if (!settings.enabled() || settings.chancePercent() == 0 || rules.isEmpty()) {
+        if (!settings.enabled() || rules.isEmpty()) {
             return Optional.empty();
         }
 
@@ -117,11 +111,10 @@ public final class OptionalNeeds {
                 .filter(template -> Collections.disjoint(template.incompatibilityTags(), blockedTags))
                 .map(template -> new WeightedDraw.Entry<>(template.id(), template.weight(), template))
                 .toList();
-        var random = new Random(seed);
-        if (candidates.isEmpty() || random.nextInt(100) >= settings.chancePercent()) {
+        if (candidates.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(WeightedDraw.draw(candidates, 1, random).getFirst().value());
+        return Optional.of(WeightedDraw.draw(candidates, 1, new Random(seed)).getFirst().value());
     }
 
     private static Set<String> collectOtherOffers(String consumerHouseId, Map<String, Set<String>> effectiveOffers) {

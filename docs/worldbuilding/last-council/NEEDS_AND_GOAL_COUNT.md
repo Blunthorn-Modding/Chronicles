@@ -2,9 +2,8 @@
 
 [Workbook](README.md) · [Houses](HOUSES.md) · [Goals](GOALS.md) · [Rough map](MAP.md)
 
-> **Direction confirmed · 23 November 2026.** Automatic optional needs are
-> requested. The earlier comparison below remains the design rationale;
-> live-draw integration and the new authoring controls are not finished.
+> **Implemented for review.** The earlier comparison below records the
+> reasoning behind the automatic draw.
 
 ## The chosen background draw
 
@@ -19,12 +18,11 @@ at most one suitable need, respecting the receiving House and conflicting
 facts. It never changes a secret to manufacture a supplier.
 
 The player receives one private paragraph in House information, with no
-manual dealing, new menu, score or resource counter. A skipped or unsuitable
-draw adds nothing. Alternative ways to address a need remain open.
+manual dealing, new menu, score or resource counter. An unsuitable draw adds nothing. Alternative ways to address a need remain open.
 
-The chance of an extra need is configurable and starts at 50% in the new
-Last Council defaults. These metadata fields are separate from
-Chronicle gameplay Flags and Events.
+When enabled, every eligible House receives one matching need. Candidate
+weights determine which one is selected. These metadata fields belong to the
+House draw. Chronicle gameplay Flags and Events are configured separately.
 
 See the [implementation slices](../../work-packages/last-council/OPTIONAL_NEEDS_IMPLEMENTATION_PLAN.md)
 and [authoring prototype](../../design/last-council-needs.html).

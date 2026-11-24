@@ -66,7 +66,7 @@ final class CouncilContentEditor extends CouncilScreen {
             if(!uncertain)for(var child:children())if(child instanceof net.minecraft.client.gui.widget.ClickableWidget widget)widget.active=false;
             body(uncertain?"Save outcome uncertain. Close and reopen the source catalogue to check and resume the draft.":"Saving. Please wait for the server response.",x,y,w,55);message(uncertain?"Save outcome uncertain.":"Saving...");return;
         }
-        Category category=view.category();int pages=category==Category.HOUSES?6:category==Category.KNOWLEDGE?6:category==Category.SECRETS?6:category==Category.NEEDS?5:4;
+        Category category=view.category();int pages=category==Category.HOUSES?6:category==Category.KNOWLEDGE?5:category==Category.SECRETS?6:category==Category.NEEDS?5:4;
         page=Math.clamp(page,0,pages-1);
         if(category==Category.HOUSES){switch(page){
             case 0 -> field("House name","title",x,y,w,true,false);
@@ -82,7 +82,6 @@ final class CouncilContentEditor extends CouncilScreen {
                 case 2 -> numeric("Knowledge chance (0-100%)","knowledgeChancePercent",x,y,w);
                 case 3 -> cycle("Secret draw mode", "secretDrawMode",new String[]{"MIXED","HOUSE_AND_GENERAL"},new String[]{"Mixed","One House information + one general"},x,y,w);
                 case 4 -> button("Optional needs: "+(draft.has("optionalNeedsEnabled")&&draft.get("optionalNeedsEnabled").getAsBoolean()?"Enabled":"Disabled"),x,y,w,()->{draft.addProperty("optionalNeedsEnabled",!(draft.has("optionalNeedsEnabled")&&draft.get("optionalNeedsEnabled").getAsBoolean()));clearAndInit();});
-                case 5 -> numeric("Additional need chance (0-100%)","needChancePercent",x,y,w);
             }
         } else if(category==Category.NEEDS){switch(page){
             case 0 -> numeric("Draw weight","weight",x,y,w);

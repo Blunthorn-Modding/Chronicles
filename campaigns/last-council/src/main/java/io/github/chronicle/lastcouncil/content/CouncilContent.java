@@ -63,7 +63,7 @@ public record CouncilContent(Map<String, HouseDefinition> houses, List<SecretTem
                             Map<String, String> resources, Map<String, Set<String>> houseOffers,
                             List<OptionalNeeds.NeedTemplate> needs) {
         private static final DrawRules LEGACY = new DrawRules(SecretDrawMode.MIXED,
-                new OptionalNeeds.Settings(false, 50), Map.of(), Map.of(), List.of());
+                new OptionalNeeds.Settings(false), Map.of(), Map.of(), List.of());
 
         public static DrawRules legacy() {
             return LEGACY;
