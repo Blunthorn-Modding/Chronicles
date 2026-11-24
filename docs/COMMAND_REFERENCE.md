@@ -36,6 +36,8 @@ The UI owns forms, item components, book pages, departure warnings and multi-ste
 /chronicle session pause
 /chronicle session resume
 /chronicle session end
+/chronicle session replay
+/chronicle session replay confirm
 /chronicle session building on
 /chronicle session building off
 /chronicle players join

@@ -9,6 +9,7 @@ public final class LastCouncil implements ModInitializer {
     public static final String SCENARIO="last_council:scenario", MECHANICS="last_council:mechanics";
     @Override public void onInitialize(){
         ScenarioContentRuntime.registerScenario(SCENARIO,"The Last Council",MECHANICS);
+        io.github.chronicle.lastcouncil.server.CouncilReplays.register();
         CouncilPayloads.register();
         io.github.chronicle.lastcouncil.network.RebellionPayloads.register();
         io.github.chronicle.lastcouncil.network.ForeignPayloads.register();

@@ -60,6 +60,7 @@ public final class ChronicleCore implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        io.github.chronicle.core.server.CampaignReplays.register();
         io.github.chronicle.core.server.ScenarioAuthoringProfiles.register();
         io.github.chronicle.core.server.PackagedScenarios.register();
         AUTHORING.register(new AuthoringCatalog.Role("chronicle_core:arrival", "Starting position", "An optional oriented starting point; saving it moves no players.", AuthoringCatalog.Kind.LOCATION));

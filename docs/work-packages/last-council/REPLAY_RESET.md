@@ -1,25 +1,29 @@
 # Replaying the same Council world
 
-The requested reset leaves the map as it stands after the game and clears the campaign's progress and assignments. Start play currently opens another session in the same campaign. For a fresh run today, use a copy of the prepared starting save. The dev.23 Host pack includes one.
+Prepare replay lets an operator run The Last Council again on the same save. Start play opens another session in the existing campaign.
 
 [Review the proposed reset screen](../../design/last-council-replay.html).
 
 ## Operator workflow
 
-1. Finish play. Open **Chronicle → Session → Prepare replay**.
-2. Review what the next run starts with. The confirmation lists the map, bindings, and authored content carried forward. It also lists the records archived from this run.
-3. Confirm and close the world or stop the server. When you reopen the same save, Chronicle applies the reset before loading campaign records. Choose the Chancellor, assign House representatives, and start the first session of the new run.
+1. Use **Finish for now**, then open **Chronicle → Session → Prepare replay**. Turn off Building Mode and resolve any pending Chronicle operations first.
+2. Select **Review reset** and confirm. The session stays closed once the request is saved.
+3. Close the world or stop the server. Reopen the same save, choose the Chancellor, assign House representatives, and start session one.
+
+The operator console can preview the action with `/chronicle session replay` and schedule it with `/chronicle session replay confirm`.
 
 ## State boundary
 
 Keep terrain, builds and placed chest contents as they are. Carry forward authored regions, encounter definitions, location and lectern bindings, scenario content, lore and loot definitions, and character cards. When a file stores a binding alongside run history, carry forward the binding alone. The operator's normal Minecraft permissions continue to apply.
 
-Archive the finished run. Clear the campaign phase and counter, outcomes and progression, roster and Chancellor, participation and role assignments, assigned papers, knowledge and needs, election and ballots, motion history and agenda, treaties, conflicts, rebellion and visits, foreign relations, complication draws, banquet claims and run-specific delivery history. Start the new run before session one. Use the authored initial flag values if available. Treat old political papers as mementos and invalidate run-specific gameplay tokens. Review how the scenario releases players made spectators by an elimination or departure without changing unrelated Minecraft player data.
+Each archive lives in `chronicle-replays/<replay ID>/previous-run` inside the save and contains the old run's private papers and political records. The new run starts before session one with an empty roster, Chancellor office, participation, role assignments, papers, election, ballots, agenda, treaties, conflicts, rebellions, realm relations, complications and delivery history. Flags use the scenario's starting values and other defined flags start Off.
+
+Physical books and other player inventory contents carry forward. Old campaign book and banquet tokens have no authority in the new run. Players put in Spectator by poisoning or a Chronicle departure return to their previous play mode on their next join.
 
 Preserve authored templates where the same feature also persists receipts. This includes region changes, events and chest definitions. Inspect pending operations before a reset. A run with unresolved operations needs reconciliation so its archive records the actual world outcome.
 
 ## Implementation and verification
 
-Introduce a reset plan with an explicit manifest of preserved and archived paths. For mixed files, prepare and validate replacement content through the existing codecs. Apply under the stopped save's exclusive lock. Record the planned archive and new run identity before publishing replacements, with recovery for interruption between steps.
+Chronicle applies the request under the Minecraft save lock before the gameplay services open their records. It prepares the new state, archives the old Chronicle directory and publishes the prepared replacement. A restart can complete an interrupted move using the same replay ID.
 
-Verify a finished save containing a cast, ballot, treaty, rebellion, realm status and triggered event. Compare terrain and authoritative authoring content before and after. Check that house assignment, session one and a new draw work in the same save. Test an interrupted reset, a second replay, and a refused reset while the world is running.
+For in-game review, finish a run, confirm replay, and reopen the world. Check a build and chest contents, the council voting Region and both lecterns, and a previously authored Event. Assign a new Chancellor and cast, start session one, and check that the new papers appear. Confirm that an old ballot or treaty remains available in the archive and the new run starts with an empty record.

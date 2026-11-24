@@ -33,6 +33,9 @@ public final class ChronicleCommands {
                         .then(literal("on").executes(context -> building(context.getSource(), true)))
                         .then(literal("off").executes(context -> building(context.getSource(), false))))
                 .then(literal("status").executes(context -> status(context.getSource())))
+                .then(literal("replay").requires(source -> isGm(source) && CampaignReplays.available())
+                        .executes(context -> replay(context.getSource(), false))
+                        .then(literal("confirm").executes(context -> replay(context.getSource(), true))))
                 .then(literal("history").requires(ChronicleCommands::isGm)
                         .executes(context -> history(context.getSource(), 20, false))
                         .then(argument("limit", IntegerArgumentType.integer(1, 50))
@@ -140,11 +143,28 @@ public final class ChronicleCommands {
 
     private static int start(ServerCommandSource source, Integer number) {
         return mutate(source, (service, actor) -> {
+            CampaignReplays.requireNoReplay(source.getServer());
             Departures.requireCampaignOpen(source.getServer());
             EventRuntime.requireNoPending(source.getServer());
             service.start(actor, number);
             return "Started Chronicle session " + service.state().sessionNumber() + ".";
         });
+    }
+
+    private static int replay(ServerCommandSource source, boolean confirm) {
+        try {
+            String message = confirm ? CampaignReplays.prepare(source) : CampaignReplays.problem(source.getServer());
+            if (message.isEmpty()) {
+                message = "Replay keeps the map and authored setup, archives this run and clears its progress. "
+                        + "Use /chronicle session replay confirm, then restart the world.";
+            }
+            String output = message;
+            source.sendFeedback(() -> Text.literal(output), false);
+            return 1;
+        } catch (IllegalStateException | IOException failure) {
+            source.sendError(Text.literal(failure.getMessage()));
+            return 0;
+        }
     }
 
     private static int history(ServerCommandSource source, int limit, boolean eventsOnly) {

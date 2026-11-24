@@ -329,6 +329,10 @@ public final class CoreMenuServer {
                 String verb=switch(request.action()){case SESSION_START->"start";case SESSION_PAUSE->"pause";case SESSION_RESUME->"resume";default->"end";};
                 return command(source,"chronicle session "+verb)+" Continuing world, game conditions and completion history are retained.";
             }
+            case SESSION_PREPARE_REPLAY -> {
+                if (c.page != Page.SESSION || !id.equals("replay")) throw new IllegalArgumentException("Open Session > Prepare replay.");
+                return CampaignReplays.prepare(source);
+            }
             case PARTICIPANT_ADD,PARTICIPANT_REMOVE -> {
                 UUID target=UUID.fromString(id);boolean add=request.action()==Action.PARTICIPANT_ADD;
                 if(source.hasPermissionLevel(2))PlayRuntime.setParticipant(source,target,add);else {if(!target.equals(player.getUuid()))throw new IllegalArgumentException("Only your own participation may be changed.");PlayRuntime.setSelfParticipant(player,add);}
@@ -609,7 +613,12 @@ public final class CoreMenuServer {
         var server=player.getEntityWorld().getServer();
         if(!player.getCommandSource().hasPermissionLevel(2))return List.of(entry(player.getUuidAsString(),player.getName().getString(),"Your participation and public character card","PLAYER","",0));
         return switch(page) {
-            case SESSION -> List.of(entry("play","Play controls","Run or freeze the continuing world","SESSION","",0),entry("activity","Activity","Recent Chronicle activity","HISTORY","",0));
+            case SESSION -> {
+                var session = new ArrayList<>(List.of(entry("play","Play controls","Run or freeze the continuing world","SESSION","",0),
+                        entry("activity","Activity","Recent Chronicle activity","HISTORY","",0)));
+                if (CampaignReplays.available()) session.add(entry("replay","Prepare replay","Begin a new run on this map","SESSION","",0));
+                yield List.copyOf(session);
+            }
             case PLAYERS -> {
                 var players=new TreeMap<String,String>();var play=PlayRuntime.available(server);if(play!=null)play.participants().forEach(id->players.put(id.toString(),id.toString()));
                 var automatic=AutomaticPlayerSpawns.available(server);if(automatic!=null){automatic.policies().keySet().forEach(id->players.put(id.toString(),id.toString()));automatic.arrivals().keySet().forEach(id->players.put(id.toString(),id.toString()));}
@@ -669,6 +678,14 @@ public final class CoreMenuServer {
                 title=id.equals("activity")?"Activity":"Play controls";
                 description="Start, pause or finish a play window. The world and story carry on between meetings.";
                 var campaign=ChronicleRuntime.service(server).state();
+                if (id.equals("replay") && CampaignReplays.available()) {
+                    title = "Prepare replay";
+                    String reason = CampaignReplays.problem(server);
+                    description = CampaignReplays.scheduled(server) ? reason
+                            : "Carry forward terrain, builds, chests, map bindings, scenario content and character cards. Archive sessions, flags, Event outcomes, assignments, papers and political records.";
+                    controls.add(control(Action.SESSION_PREPARE_REPLAY, "Review reset", reason.isEmpty(), reason, true, ""));
+                    break;
+                }
                 if(id.equals("activity")) {
                     campaign.history().stream().skip(Math.max(0,campaign.history().size()-12)).forEach(a->{
                         facts.add(new Fact("Recent activity",a.timestamp()+" - "+a.actor().name()+": "+eventLabel(a.action())));
@@ -688,7 +705,11 @@ public final class CoreMenuServer {
                     facts.add(new Fact("Active play","Debug view shows the play clock. Paused, empty and held time does not count."));
                     facts.add(new Fact("Session boundaries","Discoveries and game progress are kept. Configured session-start loot refills run when a new play window starts."));
                     switch(campaign.phase()) {
-                        case INACTIVE,ENDED -> controls.add(control(Action.SESSION_START,"Start play",true,"",true,""));
+                        case INACTIVE,ENDED -> {
+                            boolean scheduled = CampaignReplays.scheduled(server);
+                            controls.add(control(Action.SESSION_START,"Start play",!scheduled,
+                                    scheduled ? "Restart the world to apply the scheduled replay." : "",true,""));
+                        }
                         case PAUSED -> controls.add(control(Action.SESSION_RESUME,"Resume play",true,"",false,""));
                         case ACTIVE -> controls.add(control(Action.SESSION_PAUSE,"Pause play",true,"",false,""));
                     }
