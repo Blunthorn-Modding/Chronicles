@@ -36,12 +36,13 @@ public final class CouncilPayloads {
         public Id<PersonalRequest> getId(){return ID;}
     }
     public record PersonalView(UUID request,String ownHouse,List<PublicHouse> houses,Section section,int offset,
-                               boolean previous,boolean next,List<String> paragraphs,String message) implements CustomPayload {
+                               boolean previous,boolean next,List<String> paragraphs,String message,
+                               boolean castIssued) implements CustomPayload {
         public PersonalView { houses=List.copyOf(houses);paragraphs=List.copyOf(paragraphs);if(houses.size()>32||paragraphs.size()>8||offset<0||offset>124)throw new IllegalArgumentException("Personal view exceeds bounds"); }
-        public static final Id<PersonalView> ID=id("personal_view");
+        public static final Id<PersonalView> ID=id("personal_view_v2");
         public static final PacketCodec<RegistryByteBuf,PersonalView> CODEC=PacketCodec.ofStatic((b,v)->{
-            b.writeUuid(v.request());b.writeString(v.ownHouse(),128);writeHouses(b,v.houses());b.writeEnumConstant(v.section());b.writeVarInt(v.offset());b.writeBoolean(v.previous());b.writeBoolean(v.next());writeTexts(b,v.paragraphs(),8);b.writeString(v.message(),512);
-        },b->new PersonalView(b.readUuid(),b.readString(128),readHouses(b),b.readEnumConstant(Section.class),b.readVarInt(),b.readBoolean(),b.readBoolean(),readTexts(b,8),b.readString(512)));
+            b.writeUuid(v.request());b.writeString(v.ownHouse(),128);writeHouses(b,v.houses());b.writeEnumConstant(v.section());b.writeVarInt(v.offset());b.writeBoolean(v.previous());b.writeBoolean(v.next());writeTexts(b,v.paragraphs(),8);b.writeString(v.message(),512);b.writeBoolean(v.castIssued());
+        },b->new PersonalView(b.readUuid(),b.readString(128),readHouses(b),b.readEnumConstant(Section.class),b.readVarInt(),b.readBoolean(),b.readBoolean(),readTexts(b,8),b.readString(512),b.readBoolean()));
         public Id<PersonalView> getId(){return ID;}
     }
     public record AdminRequest(UUID request,Operation operation,long revision,UUID target,String houseId,

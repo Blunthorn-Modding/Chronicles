@@ -1,17 +1,29 @@
 package io.github.chronicle.lastcouncil.content;
 
 import io.github.chronicle.lastcouncil.house.*;
+import io.github.chronicle.lastcouncil.foreign.ForeignRealmService;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CuratedCouncilContentTest {
+    @Test void bundlesTheTwoRealmsReferencedByTheScenario() throws Exception {
+        try(var stream=getClass().getResourceAsStream("/data/last_council/chronicle/foreign-realms.json")) {
+            var realms=ForeignRealmService.decode(Objects.requireNonNull(stream).readAllBytes()).realms();
+            assertEquals(List.of("last_council:rheven", "last_council:vask"), realms.stream().map(ForeignRealmService.Realm::id).toList());
+            assertEquals(List.of("Rheven", "Vask"), realms.stream().map(ForeignRealmService.Realm::name).toList());
+        }
+    }
+
     @Test void freshContentDrawsForSmallAndFullCastsWithoutCandidateOrSupplierAssumptions() throws Exception {
         CouncilContent content;
         try(var stream=getClass().getResourceAsStream("/data/last_council/chronicle/houses.json")) {
             content=CouncilContentJson.decode(Objects.requireNonNull(stream).readAllBytes());
         }
         assertEquals(content,CouncilContentJson.decode(CouncilContentJson.encode(content)));
+        assertEquals(Set.of("Harrowmere", "Brackenholt", "Morcant", "Rooke", "Tern", "Marwick", "Keld", "Talvern",
+                "Ormont", "Bellayne", "Veyne", "Avenor", "Caldren", "Durnholt", "Selwyn", "Wrenford"),
+                Set.copyOf(content.houses().values().stream().map(house->house.title().substring("House ".length())).toList()));
         var houses=content.houses().keySet().stream().sorted().toList();
         int needs=0;
         for(int size:List.of(1,2,5,16))for(int seed=0;seed<32;seed++) {

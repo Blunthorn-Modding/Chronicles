@@ -33,7 +33,7 @@ abstract class CouncilScreen extends Screen {
         for(int i=offset;i<Math.min(choices.size(),offset+count);i++){
             Choice c=choices.get(i);String label=(c.id().equals(selected)?"> ":"")+c.label();
             var row=button(textRenderer.trimToWidth(label,w-8),x,y+(i-offset)*22,w,()->select.accept(c.id()));
-            row.active=enabled;
+            row.active=enabled&&c.selectable();
             row.setTooltip(Tooltip.of(Text.literal(c.label())));
         }
         if(max>0){int half=(w-4)/2;button("Up",x,y+h-20,half,()->{listOffsets.put(key,Math.max(0,offset-count));clearAndInit();}).active=offset>0;
@@ -48,7 +48,7 @@ abstract class CouncilScreen extends Screen {
         if(!choices.isEmpty()) {
             Choice c=choices.get(offset);
             var row=button(textRenderer.trimToWidth((c.id().equals(selected)?"> ":"")+c.label(),w-48),x+22,y,w-44,()->select.accept(c.id()));
-            row.active=enabled; row.setTooltip(Tooltip.of(Text.literal(c.label())));
+            row.active=enabled&&c.selectable(); row.setTooltip(Tooltip.of(Text.literal(c.label())));
         }
         button(">",x+w-20,y,20,()->{listOffsets.put(key,Math.min(choices.size()-1,offset+1));rebuildPreservingFocus();}).active=enabled&&offset+1<choices.size();
     }
@@ -135,7 +135,9 @@ abstract class CouncilScreen extends Screen {
     }
     @Override public boolean shouldPause(){return false;}
     @Override public void close(){client.setScreen(client.player!=null&&client.world!=null?parent:null);}
-    protected record Choice(String id,String label) { }
+    protected record Choice(String id,String label,boolean selectable) {
+        protected Choice(String id,String label) { this(id,label,true); }
+    }
     protected void choose(String title,List<Choice> choices,Consumer<String> selected){client.setScreen(new Picker(title,this,choices,selected));}
     private static final class Picker extends CouncilScreen {
         final List<Choice> choices;final Consumer<String> selected;String query="";int offset;TextFieldWidget search;

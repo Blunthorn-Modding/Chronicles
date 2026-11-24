@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "revision": 0,
+  "realms": [
+    {
+      "id": "last_council:rheven",
+      "name": "Rheven",
+      "description": "A trading country across the western sea. Rheven sells grain, provides shipping and lends money. Its merchants do business with ports and Houses across the kingdom."
+    },
+    {
+      "id": "last_council:vask",
+      "name": "Vask",
+      "description": "The kingdom beyond the eastern land border. Traders use Talvern's crossings, and many families have relatives on both sides."
+    }
+  ]
+}

@@ -178,7 +178,7 @@ public final class CouncilRuntime {
                 }
             }
             int offset=Math.min(request.offset(),all.isEmpty()?0:((all.size()-1)/8)*8),end=Math.min(all.size(),offset+8);
-            ServerPlayNetworking.send(player,new PersonalView(request.request(),houseId,publicHouses(player.getEntityWorld().getServer(),state),request.section(),offset,offset>0,end<all.size(),all.subList(offset,end),message));
+            ServerPlayNetworking.send(player,new PersonalView(request.request(),houseId,publicHouses(player.getEntityWorld().getServer(),state),request.section(),offset,offset>0,end<all.size(),all.subList(offset,end),message,state.cast!=null));
         }catch(IOException|RuntimeException failure){notice(player,request.request(),failure);}
     }
     private static int openPersonal(ServerPlayerEntity player){

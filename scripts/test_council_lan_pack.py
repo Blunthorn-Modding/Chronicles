@@ -95,6 +95,10 @@ class CouncilLanPackTest(unittest.TestCase):
                 result = pack.snapshot(root)
             self.assertEqual(result['chronicle/last-council/treaty-lecterns.json'], binding)
             self.assertNotIn('chronicle/last-council/treaties.json', result)
+            proceedings = json.loads(result['chronicle/last-council/proceedings.json'])['state']
+            self.assertEqual(proceedings['motions'], {})
+            self.assertEqual(proceedings['lecterns'], self.fixture(3)['state']['lecterns'])
+            self.assertEqual(json.loads(result['chronicle/last-council/roster.json'])['assignments'], {})
 
 
 if __name__ == '__main__':

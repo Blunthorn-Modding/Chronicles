@@ -68,14 +68,16 @@ def snapshot(root):
             files[rel.as_posix()] = safe.regular(p).read_bytes()
     files['level.dat'] = level_data(safe.regular(source / 'level.dat').read_bytes())
     council = source / 'chronicle/last-council'
-    # Review-only office and placeholder assignments, before automatic papers issue.
-    for name in ('chancellor.json', 'roster.json'):
-        files['chronicle/last-council/' + name] = safe.regular(council / name).read_bytes()
+    # The replay fixture starts with the host office and an empty House roster.
+    files['chronicle/last-council/chancellor.json'] = safe.regular(council / 'chancellor.json').read_bytes()
+    files['chronicle/last-council/roster.json'] = encoded({'schema': 1, 'revision': 0, 'assignments': {}})
     # A ceremony binding is map authoring, unlike the private treaties journal.
     if (council / 'treaty-lecterns.json').exists():
         files['chronicle/last-council/treaty-lecterns.json'] = safe.regular(council / 'treaty-lecterns.json').read_bytes()
     document = json.loads(safe.regular(council / 'proceedings.json').read_text(encoding='utf-8'))
-    files['chronicle/last-council/proceedings.json'] = encoded(review_proceedings(document))
+    proceedings = review_proceedings(document)
+    proceedings['state']['motions'] = {}
+    files['chronicle/last-council/proceedings.json'] = encoded(proceedings)
     return files
 
 
@@ -137,8 +139,8 @@ If the Chancellor is a guest, the host handles operator-only setup.
 
 BEFORE STARTING PLAY: /chronicle editing on; open /chronicle council characters
 and assign each house player an unoccupied house. The Chancellor cannot also
-own a house. Offline placeholders never enter a Regency slate: assign at least
-two real, present house players as candidates to test Regency.
+own a house. Assign at least two present House representatives as candidates
+to test Regency.
 Players join participation with /chronicle players join. Turn Editing off.
 Start play with /chronicle session start. House papers issue automatically.
 I = Chancellor proceedings; R = current ballot; both are rebindable.
@@ -238,8 +240,8 @@ yourself a House; the same person cannot hold both roles.
 
 This is a FRESH REVIEW COPY: session progress, cast, discoveries, ballots,
 player inventories and personal cards were omitted. Terrain, map bindings,
-scenario settings, Chancellor and placeholder setup are retained. The source
-dedicated review world is unchanged. Use a fresh import to repeat setup later.
+scenario settings and Chancellor are retained. Assign the cast before play.
+Use a fresh copy of the starting world for each run.
 
 {voice_notes}
 Only the host pack includes e4mc. The host's game must remain running.

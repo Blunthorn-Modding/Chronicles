@@ -27,7 +27,7 @@ public final class PersonalScreen extends CouncilScreen {
     @Override protected void init(){
         if(cardEditor!=null){card=cardEditor.snapshot();cardEditor=null;}
         frame();int inner=panelWidth-24,tabWidth=(inner-8)/3;
-        String[] labels={"Character","My house","Other houses"};for(int i=0;i<3;i++){final int index=i;button(labels[i],left+12+i*(tabWidth+4),top+35,tabWidth,()->{tab=index;if(index!=1){if(rebellions)RebellionClient.close();if(election)ElectionClient.close();rebellions=false;election=false;}clearAndInit();if(index==1)request();}).active=index!=tab;}
+        String[] labels={"Character","My house","Other houses"};for(int i=0;i<3;i++){final int index=i;button(labels[i],left+12+i*(tabWidth+4),top+35,tabWidth,()->{tab=index;if(index!=1){if(rebellions)RebellionClient.close();if(election)ElectionClient.close();rebellions=false;election=false;}clearAndInit();if(index!=0){offset=index==2?0:offset;request();}}).active=index!=tab;}
         int x=left+12,y=top+65,w=inner,h=panelHeight-112;
         if(tab==0){body(card.name()+"\n"+card.pronouns()+"\n\n"+card.description(),x,y,w,h-28);button("Edit character card…",x,top+panelHeight-44,w,()->{cardEditor=new DossierScreen(card,this);client.setScreen(cardEditor);});}
         else if(view==null)body(pending==null?"Refresh to read your house information.":"Reading house information…",x,y,w,h);
@@ -79,18 +79,29 @@ public final class PersonalScreen extends CouncilScreen {
         choose("Choose a paper to copy",choices,id->PaperCopiesClient.request(this,requested,Integer.parseInt(id)));
     }
     private void otherHouses(int x,int y,int w,int h){
-        var others=view.houses().stream().filter(v->!v.id().equals(view.ownHouse())).toList();
+        var others=view.houses().stream().filter(house->!house.id().equals(view.ownHouse())).toList();
         if(others.isEmpty()){body("No other houses are configured.",x,y,w,h);return;}
-        var selected=others.stream().filter(v->v.id().equals(otherHouse)).findFirst().orElse(others.getFirst());otherHouse=selected.id();
+        var choices=others.stream()
+                .sorted(Comparator.comparing(house->!canReadOtherHouse(house)))
+                .map(house->new Choice(house.id(),house.title(),canReadOtherHouse(house)))
+                .toList();
+        var selected=others.stream().filter(this::canReadOtherHouse)
+                .filter(house->house.id().equals(otherHouse)).findFirst()
+                .or(()->others.stream().filter(this::canReadOtherHouse).findFirst()).orElse(null);
+        otherHouse=selected==null?"":selected.id();
         int list=panelWidth<380?98:142;
-        rows("houses",others.stream().map(v->new Choice(v.id(),v.title())).toList(),otherHouse,x,y,list,h,id->{otherHouse=id;clearAndInit();});
-        sections("house-detail-"+selected.id(),List.of(
-            new SectionCard("House",selected.title()),
-            new SectionCard("Reputation",selected.reputation()),
-            new SectionCard("House information",selected.description()),
-            new SectionCard("Interests",selected.interests()),
-            new SectionCard("Representative",(selected.representative().isBlank()?"Not assigned":selected.representative())+(selected.candidate()?"\nCrown candidate":""))
-        ),x+list+6,y,w-list-6,h);
+        rows("houses",choices,otherHouse,x,y,list,h,id->{otherHouse=id;clearAndInit();});
+        if(selected==null){body("No other Houses are assigned in this game.",x+list+6,y,w-list-6,h);return;}
+        List<SectionCard> cards=new ArrayList<>();
+        cards.add(new SectionCard("House",selected.title()));
+        cards.add(new SectionCard("Reputation",selected.reputation()));
+        cards.add(new SectionCard("House information",selected.description()));
+        if(!selected.interests().isBlank())cards.add(new SectionCard("Interests",selected.interests()));
+        cards.add(new SectionCard("Representative",(selected.representative().isBlank()?"Not assigned":selected.representative())+(selected.candidate()?"\nCrown candidate":"")));
+        sections("house-detail-"+selected.id(),cards,x+list+6,y,w-list-6,h);
+    }
+    private boolean canReadOtherHouse(PublicHouse house){
+        return !view.castIssued() || !house.representative().isBlank();
     }
     private static String sectionName(Section section){return switch(section){case INFORMATION->"House information";case SECRETS->"Secrets";case GOALS->"Goals";case KNOWN_SECRETS->"Other houses' secrets";};}
     @Override public void close(){if(rebellions)RebellionClient.close();if(election)ElectionClient.close();super.close();}

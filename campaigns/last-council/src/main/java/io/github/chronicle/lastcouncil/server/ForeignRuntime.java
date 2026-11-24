@@ -42,8 +42,8 @@ public final class ForeignRuntime {
         ScenarioContentRuntime.registerExtension(HOLD,new ScenarioContentRuntime.ExtensionAdapter(){
             public void validate(String json)throws IOException{ForeignRealmService.decode(json.getBytes(StandardCharsets.UTF_8));}
             public String capture(MinecraftServer server)throws IOException{if(!CouncilRuntime.active())return null;var r=runtime(server);r.realms.verify();return r.realms.exportJson();}
-            public void initialize(Path directory,String initial,boolean legacy)throws IOException{initializeCatalogue(directory,initial,legacy);}
-            public void verify(Path directory)throws IOException{initializeCatalogue(directory,null,true);}
+            public void initialize(Path directory,String initial,boolean legacy)throws IOException{initializeCatalogue(directory,initial,legacy,false);}
+            public void verify(Path directory)throws IOException{initializeCatalogue(directory,null,true,false);}
         });
         if(CouncilRuntime.active())GameSetupTools.register(new GameSetupTools.Tool(HOLD,"Foreign realms","Define external realms used by Council war and peace motions.",
                 List.of(new GameSetupTools.Verb("open","Open foreign realms",GameSetupTools.Guard.READ_ONLY,false)),
@@ -68,7 +68,7 @@ public final class ForeignRuntime {
             ServerPlayNetworking.send(session.player,new View(ForeignPayloads.NONE,false,session.token,session.revision+1,old.realms.revision(),List.of(),null,session.editing,false,"Foreign records reloaded. Reopen the screen.",true));
         try{
             Path directory=ScenarioAuthoringProfiles.chronicleConfig().resolve(ScenarioAuthoringProfiles.active().isPresent()?"profile-content":"");
-            initializeCatalogue(directory,null,true);
+            initializeCatalogue(directory,null,true,PackagedScenarios.defaultsFor(io.github.chronicle.lastcouncil.LastCouncil.SCENARIO));
             Path root=server.getSavePath(WorldSavePath.ROOT).resolve("chronicle/last-council");
             AtomicDataFile marker=new AtomicDataFile(root.resolve("foreign-initialized"),32);byte[] mark=marker.load();
             if(mark!=null&&(!Arrays.equals(mark,new byte[]{'1','\n'})||!Files.isRegularFile(root.resolve("foreign-affairs.json"),LinkOption.NOFOLLOW_LINKS)))
@@ -79,11 +79,17 @@ public final class ForeignRuntime {
             WORLDS.put(server,new Runtime(realms,affairs));RuntimeHolds.release(server,HOLD);
         }catch(IOException|RuntimeException failure){hold(server);throw failure;}
     }
-    private static void initializeCatalogue(Path directory,String initial,boolean legacy)throws IOException{
+    private static void initializeCatalogue(Path directory,String initial,boolean legacy,boolean seedPackagedDefaults)throws IOException{
         var marker=new AtomicDataFile(directory.resolve("last-council-foreign-realms.initialized"),32);byte[] mark=marker.load();
         var file=new AtomicDataFile(directory.resolve("last-council-foreign-realms.json"),512*1024);byte[] existing=file.load();
         if(mark!=null){if(!Arrays.equals(mark,new byte[]{'1','\n'})||existing==null)throw new IOException("Initialized foreign realm catalogue missing; restore it.");ForeignRealmService.decode(existing);return;}
         byte[] desired=initial!=null&&!legacy?initial.getBytes(StandardCharsets.UTF_8):ForeignRealmService.encode(0,List.of());
+        if(existing==null&&seedPackagedDefaults){
+            try(var bundled=ForeignRuntime.class.getResourceAsStream("/data/last_council/chronicle/foreign-realms.json")){
+                if(bundled==null)throw new IOException("Bundled foreign realms are missing.");
+                desired=bundled.readNBytes(512*1024+1);
+            }
+        }
         ForeignRealmService.decode(desired);
         if(existing==null)file.save(desired);else{ForeignRealmService.decode(existing);if(initial!=null&&!legacy&&!Arrays.equals(existing,desired))throw new IOException("Foreign realm catalogue differs from import; preserved.");}
         marker.save(new byte[]{'1','\n'});

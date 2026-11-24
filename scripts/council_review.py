@@ -9,7 +9,6 @@ import subprocess
 import sys
 import threading
 import time
-import uuid
 import zipfile
 import workspace as w
 import scenario_authoring as safe
@@ -53,19 +52,11 @@ def prepare():
                           'position':{'x':0,'y':65,'z':2},'expectedBlock':'minecraft:lectern'})
     authoring.write_text(json.dumps(sites)+'\n',encoding='utf-8')
     (root/'world/chronicle/last-council/treaty-lecterns.json').write_text('{"schema":1,"lecterns":["treaty"]}\n',encoding='utf-8')
-    houses=json.loads((w.REPO/'campaigns/last-council/src/main/resources/data/last_council/chronicle/houses.json').read_text(encoding='utf-8'))['houses']
-    ids=sorted(houses)[:3] if isinstance(houses,dict) else [h['id'] for h in houses][:3]
-    ops=json.loads((root/'ops.json').read_text(encoding='utf-8'));owner=next(o for o in ops if o['name'].lower()=='schinderrenge')['uuid']
-    owners=[str(uuid.uuid5(uuid.NAMESPACE_URL,'chronicle-review:placeholder-1')),str(uuid.uuid5(uuid.NAMESPACE_URL,'chronicle-review:placeholder-2'))]
-    assignments={actor:{'owner':actor,'houseId':house,'councilMember':True,'candidate':True} for actor,house in zip(owners,ids)}
+    ops=json.loads((root/'ops.json').read_text(encoding='utf-8'))
+    owner=next(o for o in ops if o['name'].lower()=='schinderrenge')['uuid']
     chronicle=root/'world/chronicle/last-council'
     (chronicle/'chancellor.json').write_text(json.dumps({'schema':1,'revision':1,'chancellor':owner})+'\n',encoding='utf-8')
-    (chronicle/'roster.json').write_text(json.dumps({'schema':1,'revision':1,'assignments':assignments})+'\n',encoding='utf-8')
-    proceedings=chronicle/'proceedings.json';state=json.loads(proceedings.read_text(encoding='utf-8'));motions={}
-    for title,body,visibility in [('The northern road','Provide aid to the northern villages.','PUBLIC'),('The treasury','Release funds from the treasury.','SECRET')]:
-        identity=str(uuid.uuid4());motions[identity]={'id':identity,'title':title,'text':body,'proposer':owner,'proposerHouse':'','visibility':visibility,
-                'threshold':'MAJORITY','hostPrepared':True,'sponsors':[],'status':'AGENDA','ballots':[],'notes':[]}
-    state['state']['motions']=motions;proceedings.write_text(json.dumps(state)+'\n',encoding='utf-8')
+    (chronicle/'roster.json').write_text(json.dumps({'schema':1,'revision':0,'assignments':{}})+'\n',encoding='utf-8')
     meta={'schema':1,'review':str(root),'version':version,'address':'127.0.0.1:25589','port':25589,'voicePort':24469,
         'mods':{p.name:w.digest(p) for p in (root/'mods').glob('*.jar')}}
     safe.atomic(root/'.chronicle-council-review.json',meta);safe.atomic(LATEST,meta)
