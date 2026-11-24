@@ -41,6 +41,61 @@ class HouseEnrollmentStoreTest {
         var restored=new HouseEnrollmentStore(memory,before,legacy).snapshot();
         assertEquals(after.papers(),restored.cast().papers());assertNull(restored.cast().usedSecretIds());
     }
+    @Test void schemaTwoJournalKeepsHistoricOffersUnknown() throws IOException {
+        var content = HouseCastTest.content(100);
+        var before = base();
+        var generated = HouseCastGenerator.generate(content, before, 44);
+        var legacy = new HouseCast(generated.castId(), generated.rosterRevision(), generated.seed(),
+                generated.papers(), generated.usedSecretIds());
+        var after = HouseCastGenerator.append(content, before, legacy, next(), HouseCastTest.C, 99);
+        var memory = new Memory();
+        var store = new HouseEnrollmentStore(memory, before, legacy);
+        store.append(next(), after, 99);
+
+        var root = JsonParser.parseString(new String(memory.bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(2, root.get("schema").getAsInt());
+        assertFalse(root.getAsJsonArray("entries").get(0).getAsJsonObject().has("effectiveOffers"));
+        var restarted = new HouseEnrollmentStore(memory, before, legacy).snapshot().cast();
+        assertEquals(after, restarted);
+        assertNull(restarted.effectiveOffers());
+        assertTrue(restarted.assignedNeeds().isEmpty());
+    }
+
+    @Test void schemaThreeJournalKeepsCommittedNeedsAndNewOffersAcrossRestart() throws IOException {
+        var content = HouseCastNeedsTest.content(HouseCastNeedsTest.standardSecrets(Set.of("grain"), Set.of()),
+                Map.of("c:c", Set.of("grain")), true);
+        var before = base();
+        var cast = HouseCastGenerator.generate(content, before, 44);
+        var after = HouseCastGenerator.append(content, before, cast, next(), HouseCastTest.C, 99);
+        var memory = new Memory();
+        var store = new HouseEnrollmentStore(memory, before, cast);
+        assertNotNull(after.assignedNeeds().get(HouseCastTest.C));
+        assertEquals(Set.of("grain"), after.effectiveOffers().get("c:c"));
+
+        var overwrittenNeed = new HashMap<>(after.assignedNeeds());
+        overwrittenNeed.remove(HouseCastTest.A);
+        var badNeed = new HouseCast(after.castId(), after.rosterRevision(), after.seed(), after.papers(),
+                after.usedSecretIds(), overwrittenNeed, after.effectiveOffers());
+        assertThrows(IllegalArgumentException.class, () -> store.append(next(), badNeed, 99));
+        var overwrittenOffers = new HashMap<>(after.effectiveOffers());
+        overwrittenOffers.remove("c:b");
+        var badOffers = new HouseCast(after.castId(), after.rosterRevision(), after.seed(), after.papers(),
+                after.usedSecretIds(), after.assignedNeeds(), overwrittenOffers);
+        assertThrows(IllegalArgumentException.class, () -> store.append(next(), badOffers, 99));
+        assertNull(memory.bytes);
+
+        store.append(next(), after, 99);
+        var root = JsonParser.parseString(new String(memory.bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(3, root.get("schema").getAsInt());
+        var entry = root.getAsJsonArray("entries").get(0).getAsJsonObject();
+        assertTrue(entry.has("assignedNeed"));
+        assertEquals("grain", entry.getAsJsonArray("effectiveOffers").get(0).getAsString());
+        assertEquals(after, new HouseEnrollmentStore(memory, before, cast).snapshot().cast());
+
+        entry.remove("effectiveOffers");
+        memory.bytes = root.toString().getBytes(StandardCharsets.UTF_8);
+        assertThrows(IOException.class, () -> new HouseEnrollmentStore(memory, before, cast));
+    }
     @Test void rejectsMetadataRegressionAndPreservesCorruptFile()throws Exception{
         var before=base();var content=HouseCastTest.content(100);var cast=HouseCastGenerator.generate(content,before,44);
         var after=HouseCastGenerator.append(content,before,cast,next(),HouseCastTest.C,99);
@@ -49,7 +104,8 @@ class HouseEnrollmentStoreTest {
         root.getAsJsonArray("entries").get(0).getAsJsonObject().add("usedSecretIds",new com.google.gson.JsonArray());
         memory.bytes=root.toString().getBytes(StandardCharsets.UTF_8);byte[] corrupt=memory.bytes.clone();
         assertThrows(IOException.class,()->new HouseEnrollmentStore(memory,before,cast));assertArrayEquals(corrupt,memory.bytes);
-        var bad=new HouseCast(after.castId(),after.rosterRevision(),after.seed(),after.papers(),Set.of());
+        var bad=new HouseCast(after.castId(),after.rosterRevision(),after.seed(),after.papers(),Set.of(),
+                after.assignedNeeds(),after.effectiveOffers());
         Memory clean=new Memory();var fresh=new HouseEnrollmentStore(clean,before,cast);
         assertThrows(IllegalArgumentException.class,()->fresh.append(next(),bad,99));assertNull(clean.bytes);
     }

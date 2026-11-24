@@ -16,7 +16,7 @@ public final class HousePaperBooks {
         if(house==null)throw new IllegalStateException("Your House definition is unavailable.");
         String title,body;
         switch(section){
-            case INFORMATION->{if(index!=0)throw new IllegalArgumentException("Choose the House information paper.");title="House information";body=String.join("\n\n",house.title(),house.reputation(),house.description(),house.interests());}
+            case INFORMATION->{if(index!=0)throw new IllegalArgumentException("Choose the House information paper.");title="House information";body=String.join("\n\n",house.title(),house.reputation(),house.description(),house.interests());var need=cast.assignedNeeds().get(owner);if(need!=null)body+="\n\n"+need.text();}
             case SECRETS->{title="Secret "+(index+1);body=house.title()+"\n\n"+entry(papers.secrets(),index);}
             case GOALS->{title="House goal "+(index+1);body=house.title()+"\n\n"+entry(papers.goals(),index);}
             case KNOWN_SECRETS->{if(index<0||index>=papers.knownSecrets().size())throw new IllegalArgumentException("Choose one of your known papers.");var known=papers.knownSecrets().get(index);var target=content.houses().get(known.targetHouseId());if(target==null)throw new IllegalStateException("The other House definition is unavailable.");title="Other house secret "+(index+1);body=house.title()+"\n\n"+target.title()+"\n"+known.body();}

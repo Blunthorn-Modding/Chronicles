@@ -39,8 +39,9 @@ entries include a short explanation so players do not need to learn this page.
 - Financial descriptions explain the impact on a House. There is no invented
   currency or requirement to collect money items.
 - The proposed in-game goal-count setting defaults to two different goals
-  per House; other Houses may share them. Needs are under discussion again,
-  with no needs system approved or implemented.
+  per House; other Houses may share them. Automatic optional needs are chosen:
+  both secrets limit extra pressure, with matching based on the actual cast.
+  Players receive an assigned concern in their private House information.
 - House resources and weaknesses matter at the scale of provinces and royal
   policy. Weapons, armies and supplies are bargaining commitments in the story;
   they do not add a troop-management or battle system.

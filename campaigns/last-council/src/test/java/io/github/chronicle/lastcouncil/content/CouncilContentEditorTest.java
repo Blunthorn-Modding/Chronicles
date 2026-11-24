@@ -43,4 +43,29 @@ class CouncilContentEditorTest {
         goal.addProperty("text","${house.own} ${house.other} ${fact.x}");assertDoesNotThrow(()->CouncilContentEditor.save(c,Category.GOALS,null,bytes(goal.toString())));
     }
     @Test void rulesRoundTripAndInvalidFactsFail() throws Exception {var c=sample();var d=CouncilContentEditor.document(c,Category.KNOWLEDGE,"rules");d.addProperty("knowledgeChancePercent",40);assertEquals(40,CouncilContentEditor.save(c,Category.KNOWLEDGE,"rules",bytes(d.toString())).knowledgeChancePercent());var secret=CouncilContentEditor.document(c,Category.SECRETS,"s");secret.getAsJsonObject("facts").addProperty("bad","x");assertThrows(Exception.class,()->CouncilContentEditor.save(c,Category.SECRETS,"s",bytes(secret.toString())));}
+    @Test void resourceAndNeedAuthoringRoundTripsWithoutLosingSecretRules() throws Exception {
+        var c=sample();var house=CouncilContentEditor.document(c,Category.HOUSES,"test:a");
+        house.getAsJsonArray("resourcesOffered").add("grain");
+        c=CouncilContentEditor.save(c,Category.HOUSES,"test:a",bytes(house.toString()));
+        assertEquals(Set.of("grain"),c.drawRules().houseOffers().get("test:a"));
+        assertEquals("Grain",c.drawRules().resources().get("grain"));
+        var secret=CouncilContentEditor.document(c,Category.SECRETS,"s");
+        secret.addProperty("kind","HOUSE");secret.addProperty("maximumExtraNeed","MEDIUM");
+        secret.getAsJsonArray("resourcesRemoved").add("grain");
+        c=CouncilContentEditor.save(c,Category.SECRETS,"s",bytes(secret.toString()));
+        secret=CouncilContentEditor.document(c,Category.SECRETS,"s");secret.addProperty("text","Edited without dropping rules");
+        c=CouncilContentEditor.save(c,Category.SECRETS,"s",bytes(secret.toString()));
+        assertEquals(OptionalNeeds.Severity.MEDIUM,c.secrets().getFirst().needRule().maximumExtraNeed());
+        assertEquals(Set.of("grain"),c.secrets().getFirst().resourcesRemoved());
+        var need=CouncilContentEditor.blank(Category.NEEDS);need.addProperty("text","Winter stores are low.");need.addProperty("resourceId","grain");need.getAsJsonArray("applicableHouseIds").add("test:a");
+        c=CouncilContentEditor.save(c,Category.NEEDS,null,bytes(need.toString()));
+        assertEquals(1,c.drawRules().needs().size());
+        assertEquals(c,CouncilContentJson.decode(CouncilContentJson.encode(c)));
+        c=CouncilContentEditor.delete(c,Category.NEEDS,need.get("id").getAsString());assertTrue(c.drawRules().needs().isEmpty());
+    }
+    @Test void unrelatedHouseRenameDoesNotOptLegacyContentIntoNewSchema() throws Exception {
+        var c=sample();var house=CouncilContentEditor.document(c,Category.HOUSES,"test:a");house.addProperty("title","Renamed");
+        var result=CouncilContentEditor.save(c,Category.HOUSES,"test:a",bytes(house.toString()));
+        assertEquals(c.drawRules(),result.drawRules());
+    }
 }

@@ -42,7 +42,8 @@ class CouncilContentProfilesTest {
         var model=new CouncilContent(Map.of(house.id(),house),entries,List.of(),0,0,0);
         var gson=new com.google.gson.GsonBuilder().disableHtmlEscaping().create();
         var raw=gson.toJsonTree(model).getAsJsonObject();raw.addProperty("schema",1);raw.addProperty("note","");
-        for(var entry:raw.getAsJsonArray("secrets"))entry.getAsJsonObject().remove("numbers");
+        raw.remove("drawRules");
+        for(var entry:raw.getAsJsonArray("secrets"))for(String field:List.of("numbers","kind","needRule","resourcesOffered","resourcesRemoved","incompatibleSecretIds"))entry.getAsJsonObject().remove(field);
         int excess=gson.toJson(raw).getBytes(StandardCharsets.UTF_8).length-CouncilContentJson.MAX_BYTES;
         assertTrue(excess>0);
         for(var entry:raw.getAsJsonArray("secrets"))for(var key:new ArrayList<>(entry.getAsJsonObject().getAsJsonObject("facts").keySet())){

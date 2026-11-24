@@ -55,9 +55,9 @@ class HouseCastTest {
         try (var in = getClass().getResourceAsStream("/data/last_council/chronicle/houses.json")) {
             assertNotNull(in);
             var sample = CouncilContentJson.decode(in.readAllBytes());
-            assertEquals(8, sample.houses().size());
-            assertEquals(16, sample.secrets().size());
-            assertEquals(16, sample.goals().size());
+            assertEquals(16, sample.houses().size());
+            assertEquals(130, sample.secrets().size());
+            assertEquals(50, sample.goals().size());
         }
         assertThrows(java.io.IOException.class, () -> CouncilContentJson.decode("{\"note\":\"a\",\"note\":\"b\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         assertThrows(java.io.IOException.class, () -> CouncilContentJson.decode(new byte[]{(byte) 0xc3, 0x28}));

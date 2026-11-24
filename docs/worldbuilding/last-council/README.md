@@ -12,7 +12,8 @@
 | [Goals](GOALS.md) | 50 character ambitions and political positions, without player advice or scoring. |
 | [Complications](COMPLICATIONS.md) | 24 announcements that can change the Council's discussion. |
 | [Setting](SETTING.md) | The basic situation and the two neighbouring countries. |
-| [Rough map](MAP.md) | Proposed House locations, roads and rivers; editable SVG and PNG reference. |
+| [Illustrated kingdom map](MAP.md) | House regions, terrain, roads and a secluded central forest palace, separate from the capital. |
+| [Optional needs content](OPTIONAL_NEEDS_CONTENT.md) | Need entries and the author rules used by the draw. |
 | [Needs and goal count](NEEDS_AND_GOAL_COUNT.md) | Design comparison of needs, resource bargaining and the requested configurable goal count. |
 | [Research sources](SOURCES.md) | Historical and literary inspiration, with links. Author reference only. |
 
@@ -45,10 +46,11 @@ different categories. Redraw only goals whose actual demands cannot sensibly
 be pursued together.
 Do not reject a principled goal just because the character has a shameful past.
 
-The needs question is open again. The [design analysis](NEEDS_AND_GOAL_COUNT.md)
-compares optional needs with the current draw and a full resource system.
-No needs system has been approved or implemented. Existing private entries
-can already contain a pressure, such as a debt or a failed weapons order.
+Automatic optional needs are now chosen. Both selected secrets limit how much
+extra pressure is allowed; the draw checks actual offers in the participating
+cast and can add one private concern or nothing. This avoids manual dealing
+and a separate player menu. The [design and current status](NEEDS_AND_GOAL_COUNT.md)
+explain when the draw can add a concern.
 
 ## Variables
 
@@ -71,6 +73,5 @@ You can edit the text directly. References such as **H01-I02**, **S12**, **G08**
 and **C05** make it easy to identify an entry in feedback. Author notes and
 variable tables are separate from the text intended for players.
 
-The proposed selection work belongs to Last Council. Distinguishing the two
-private pools will need later work; no implementation is underway and no
-Chronicle Core change is currently proposed.
+The Last Council source catalogue edits the two pools, goal count and
+optional needs before papers are issued.

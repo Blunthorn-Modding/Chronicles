@@ -10,7 +10,7 @@ import net.minecraft.util.Identifier;
 /** Bounded operator-only source projections, independent of live cast data. */
 public final class CataloguePayloads {
     private CataloguePayloads() { }
-    public enum Category { HOUSES, SECRETS, GOALS, KNOWLEDGE }
+    public enum Category { HOUSES, SECRETS, GOALS, KNOWLEDGE, NEEDS }
     public static void register() { PayloadTypeRegistry.playC2S().register(Request.ID,Request.CODEC); PayloadTypeRegistry.playS2C().register(View.ID,View.CODEC); }
     public record Request(UUID request,Category category,String query,int page,int selected,int part) implements CustomPayload {
         public static final Id<Request> ID=id("catalogue_request");

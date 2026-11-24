@@ -49,10 +49,15 @@ public final class PersonalScreen extends CouncilScreen {
         if(election){ElectionScreen.panel(this,x,bodyY,w,h);return;}
         String text=(own==null?"":own.title()+"\n\n")+(view.section()==section?String.join("\n\n",view.paragraphs()):"Reading…");
         if(view.section()==section&&view.paragraphs().isEmpty())text+=view.message().isBlank()?"No information in this section.":view.message();
-        if(view.section()==section&&section==Section.INFORMATION&&own!=null)sections("own-house",List.of(
-            new SectionCard("House",own.title()),new SectionCard("Reputation",own.reputation()),
-            new SectionCard("House information",own.description()),new SectionCard("Interests",own.interests())
-        ),x,bodyY,w,h-(bodyY-y));
+        if(view.section()==section&&section==Section.INFORMATION&&own!=null){
+            List<SectionCard> information=new ArrayList<>();
+            information.add(new SectionCard("House",own.title()));
+            information.add(new SectionCard("Reputation",own.reputation()));
+            information.add(new SectionCard("House information",own.description()));
+            if(!own.interests().isBlank())information.add(new SectionCard("Interests",own.interests()));
+            if(view.offset()==0&&view.paragraphs().size()>3)information.add(new SectionCard("Current concern",view.paragraphs().get(3)));
+            sections("own-house",information,x,bodyY,w,h-(bodyY-y));
+        }
         else if(view.section()==section&&!view.paragraphs().isEmpty())sections("papers-"+section,
             view.paragraphs().stream().map(paragraph->new SectionCard(sectionName(section),paragraph)).toList(),x,bodyY,w,h-(bodyY-y));
         else body(text,x,bodyY,w,h-(bodyY-y));

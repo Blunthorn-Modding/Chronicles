@@ -1,355 +1,4997 @@
 {
-  "schema": 2,
-  "note": "Illustrative sample content, not canonical setting material.",
+  "schema": 3,
+  "note": "Draft Last Council worldbuilding for fresh profiles.",
   "houses": {
-    "last_council:ash": {
-      "id": "last_council:ash",
-      "title": "House Ash",
-      "reputation": "Wardens of the northern roads",
-      "description": "House Ash controls old stone roads, bridges, toll posts and timber yards in the northern hills.",
-      "interests": "Safe trade routes, bridge repairs and recognition for northern towns.",
+    "last_council:harrowmere": {
+      "id": "last_council:harrowmere",
+      "title": "House Harrowmere",
+      "reputation": "Central grain and the realm's breadbasket",
+      "description": "Harrowmere governs the fertile central plains, the kingdom's great grain-growing region. Its wheat supplies its own people and reaches markets across the realm. The House earns its influence from the harvest and from deciding where its surplus is sold.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:rowan": {
-      "id": "last_council:rowan",
-      "title": "House Rowan",
-      "reputation": "The river merchants",
-      "description": "House Rowan moves goods through river barges and market warehouses, connecting the ports.",
-      "interests": "Open river markets, favorable duties and dependable trading partners.",
+    "last_council:brackenholt": {
+      "id": "last_council:brackenholt",
+      "title": "House Brackenholt",
+      "reputation": "Forests, timber and winter fuel",
+      "description": "Brackenholt governs vast forests that supply timber for building and charcoal for industry. Its woodland also provides winter fuel to towns across the realm. The House negotiates access with merchants and the communities whose livelihoods depend on the forest.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:vale": {
-      "id": "last_council:vale",
-      "title": "House Vale",
-      "reputation": "A major exporter of wheat",
-      "description": "House Vale?s valley farms and granaries make it a leading wheat exporter.",
-      "interests": "Agricultural influence, dependable roads and allies for valley towns.",
+    "last_council:morcant": {
+      "id": "last_council:morcant",
+      "title": "House Morcant",
+      "reputation": "Iron hills and arms workshops",
+      "description": "Morcant governs the iron hills, where mines and furnaces supply workshops that make arms for armies across the kingdom. Its wealth comes from both iron and finished weapons, making its workshops important to Houses seeking to equip their forces.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:reed": {
-      "id": "last_council:reed",
-      "title": "House Reed",
-      "reputation": "Keepers of the river crossings",
-      "description": "House Reed holds the ferries and granaries along the lower river. Its boatmen move grain and passengers between inland estates and the coast.",
-      "interests": "Open waterways, affordable river tolls and protection for the ferry towns.",
+    "last_council:rooke": {
+      "id": "last_council:rooke",
+      "title": "House Rooke",
+      "reputation": "Merchant fleet and foreign ports",
+      "description": "Rooke's coastal ports are home to a merchant fleet that carries goods along the kingdom's shores and to foreign ports. The House earns its living from shipping and maintains connections with merchants abroad as well as buyers at home.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:elm": {
-      "id": "last_council:elm",
-      "title": "House Elm",
-      "reputation": "Patrons of the orchard towns",
-      "description": "House Elm governs sheltered orchards and market towns in the southern valleys. Its cider presses and seasonal fairs bring merchants from across the realm.",
-      "interests": "Reliable harvest trade, peaceful markets and a strong voice for the southern towns.",
+    "last_council:tern": {
+      "id": "last_council:tern",
+      "title": "House Tern",
+      "reputation": "Inland crossings and transport tolls",
+      "description": "Tern holds the main inland crossings of a great river. Bridges, ferries and roads bring merchants through its towns, where the House collects tolls and market fees. Access to these crossings shapes the movement and cost of trade between provinces.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:flint": {
-      "id": "last_council:flint",
-      "title": "House Flint",
-      "reputation": "Masters of the western quarries",
-      "description": "House Flint owns the western quarries and iron workings. Its masons and smiths supply building stone, tools and fittings for the realm's roads and fortifications.",
-      "interests": "Mining charters, payment for public works and dependable overland trade.",
+    "last_council:marwick": {
+      "id": "last_council:marwick",
+      "title": "House Marwick",
+      "reputation": "Salt coast and preserved provisions",
+      "description": "Marwick governs a salt-producing coast of fishing villages and harbours. Its salt works and storehouses supply preserved food to coastal and inland markets. The House earns its income from preparing and moving provisions that can be kept through winter.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:mere": {
-      "id": "last_council:mere",
-      "title": "House Mere",
-      "reputation": "Guardians of the lake ports",
-      "description": "House Mere commands the lake ports and their fishing fleets. Its pilots know the narrow channels linking remote settlements with the main trading routes.",
-      "interests": "Safe harbours, fishing rights and a Council that listens to the lake settlements.",
+    "last_council:keld": {
+      "id": "last_council:keld",
+      "title": "House Keld",
+      "reputation": "Upland horses and cavalry supply",
+      "description": "Keld governs upland pastures known for breeding and training horses. Its fairs bring buyers seeking mounts, including horses for cavalry, while local wool supplies cloth makers. The House draws income from its herds, grazing land and trade at the fairs.",
+      "interests": "",
       "defaultCandidate": true
     },
-    "last_council:thorn": {
-      "id": "last_council:thorn",
-      "title": "House Thorn",
-      "reputation": "Lords of the border marches",
-      "description": "House Thorn holds scattered keeps and grazing lands along the border. Its riders escort merchants through exposed passes and maintain the remote watch posts.",
-      "interests": "Funding for border defence, secure trade passes and recognition for the marches.",
+    "last_council:talvern": {
+      "id": "last_council:talvern",
+      "title": "House Talvern",
+      "reputation": "Fortified Vask border and cross-border trade",
+      "description": "Talvern governs the fortified border with Vask, a neighbouring kingdom. Its wardens watch the crossings, while fairs and roads support trade between the two countries. Many families have relatives on both sides and depend on the border remaining open.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:ormont": {
+      "id": "last_council:ormont",
+      "title": "House Ormont",
+      "reputation": "Formerly independent province and local autonomy",
+      "description": "Ormont governs a province that was once independent. Its union agreement with the Crown sets terms for local courts and trade, giving provincial towns a distinct place in their own affairs. Ormont represents those interests alongside the other Houses in Council.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:bellayne": {
+      "id": "last_council:bellayne",
+      "title": "House Bellayne",
+      "reputation": "Royal court, offices and noble connections",
+      "description": "Bellayne keeps a house in the capital and has ties across the royal court and several noble households. Relatives serve in royal offices, and visiting families often stay with Bellayne while conducting court business. These connections give the House access to people and appointments.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:veyne": {
+      "id": "last_council:veyne",
+      "title": "House Veyne",
+      "reputation": "Archives, agreements and contested claims",
+      "description": "Veyne keeps an archive of agreements, court decisions and other records from across the kingdom. Its advisers help towns and landowners make agreements and settle disputes. The documents can protect an established claim or challenge one when its terms are contested.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:avenor": {
+      "id": "last_council:avenor",
+      "title": "House Avenor",
+      "reputation": "Guild-led manufacturing towns",
+      "description": "Avenor governs three manufacturing towns where guilds organise workshops and markets. Their makers produce carts, cloth and other goods for buyers across the realm. The House earns market fees and deals with guilds whose combined output can supply large orders.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:caldren": {
+      "id": "last_council:caldren",
+      "title": "House Caldren",
+      "reputation": "Credit, lending and investment",
+      "description": "Caldren is a family of lenders and investors. It finances merchants, other Houses and large trading ventures across the kingdom. Much of its wealth is tied up in other people's business, giving the House a stake in debts and promises far beyond its own lands.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:durnholt": {
+      "id": "last_council:durnholt",
+      "title": "House Durnholt",
+      "reputation": "Quarries and royal construction",
+      "description": "Durnholt governs quarry towns in the hills and supplies stone for major royal roads and buildings. Construction contracts have brought the House wealth and recent Crown grants of land. Its quarries also sell stone for works undertaken by other provinces.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:selwyn": {
+      "id": "last_council:selwyn",
+      "title": "House Selwyn",
+      "reputation": "Inland strongholds and garrisons",
+      "description": "Selwyn holds inland strongholds and maintains garrisons in service of the Crown. Its fortified refuges shelter people and supplies in troubled times, while the roads between them support movement across the kingdom. The House must find people and provisions to keep them ready.",
+      "interests": "",
+      "defaultCandidate": true
+    },
+    "last_council:wrenford": {
+      "id": "last_council:wrenford",
+      "title": "House Wrenford",
+      "reputation": "Street networks, messengers and shelters",
+      "description": "Wrenford is the noble patron of a loose network of beggars, street messengers and other contacts across the kingdom's towns. Kitchens and shelters funded by the House support that network. Its influence rests on relationships with people who know their own streets and communities.",
+      "interests": "",
       "defaultCandidate": true
     }
   },
   "secrets": [
     {
-      "id": "ash_one",
+      "id": "last_council:house/h01_i01",
       "weight": 1,
-      "text": "The family toll debt was never paid; the original account survives in the archive.",
+      "text": "Harrowmere has set aside the wheat its own districts need. Its remaining wheat is in riverside stores and can feed the people of ${number.capacity} other Houses through winter. Harrowmere can choose who receives the grain and when they pay.",
       "facts": {},
-      "applicableHouseIds": [
-        "last_council:ash"
-      ]
-    },
-    {
-      "id": "ash_two",
-      "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
-      "facts": {},
-      "applicableHouseIds": [
-        "last_council:ash"
-      ]
-    },
-    {
-      "id": "rowan_one",
-      "weight": 1,
-      "text": "Several guild captains have pledged support only if the toll charter remains intact.",
-      "facts": {},
-      "applicableHouseIds": [
-        "last_council:rowan"
-      ]
-    },
-    {
-      "id": "rowan_two",
-      "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
-      "facts": {},
-      "applicableHouseIds": [
-        "last_council:rowan"
-      ]
-    },
-    {
-      "id": "vale_one",
-      "weight": 1,
-      "text": "${house.own} can reliably supply wheat to ${number.capacity} other Houses. Further promises exceed its reliable reserves.",
-      "facts": {},
-      "applicableHouseIds": [
-        "last_council:vale"
-      ],
       "numbers": {
         "capacity": {
           "min": 2,
           "max": 5
         }
-      }
+      },
+      "applicableHouseIds": [
+        "last_council:harrowmere"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.grain"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
     },
     {
-      "id": "vale_two",
+      "id": "last_council:house/h01_i02",
       "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
+      "text": "Mildew ruined most of Harrowmere's crop. Its warehouses hold imported wheat from Rheven, a neighbouring trading country. The seller still owns the grain until Harrowmere pays the remaining bill. Several large orders are due before the House can raise the money.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:vale"
+        "last_council:harrowmere"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.grain"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "grain"
       ]
     },
     {
-      "id": "reed_one",
+      "id": "last_council:house/h01_i03",
       "weight": 1,
-      "text": "An unregistered copy of an old charter remains in House Reed?s keeping.",
+      "text": "Export merchants paid in advance for most of Harrowmere's wheat. Their contracts let the House cancel the sales if it returns the advances in full. Harrowmere has already spent the money. The merchants are due to collect the grain before winter.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:reed"
+        "last_council:harrowmere"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.grain"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "grain"
       ]
     },
     {
-      "id": "reed_two",
+      "id": "last_council:house/h01_i04",
       "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
+      "text": "Three riverside grain markets have given Harrowmere the right to admit traders to their winter auctions. Most of the central plains' surplus goes through these markets. Traders Harrowmere admits can buy directly from farmers at the auction price.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:reed"
+        "last_council:harrowmere"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h01_i05",
+      "weight": 1,
+      "text": "Harrowmere keeps the Crown's receipts for grain collected from the central plains last winter. They show the Crown collected enough to fill its reserves, then sold most of it to export merchants. The Crown reported to the Council that the entire collection went into winter reserves.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h02_i01",
+      "weight": 1,
+      "text": "Brackenholt has cut and stacked enough spare firewood to supply ${number.districts} province capitals through winter. Its riverside yards can load the wood directly onto barges. The House has kept the stock out of its annual sales and can choose the buyers.",
+      "facts": {},
+      "numbers": {
+        "districts": {
+          "min": 2,
+          "max": 5
+        }
+      },
+      "applicableHouseIds": [
+        "last_council:brackenholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.fuel"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h02_i02",
+      "weight": 1,
+      "text": "Brackenholt holds a full season's stock of oak fit for shipbuilding. The shipyards in Rheven, a neighbouring trading country, normally buy the entire stock. Their contract ended this year. Brackenholt can sell to coastal Houses at the same price or keep the foreign trade.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:brackenholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.timber"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h02_i03",
+      "weight": 1,
+      "text": "Brackenholt borrowed to build sawmills and pledged the income from its best forests. If the next payment is late, the lender can take a share of their timber sales. Brackenholt needs a royal timber order to make that payment on time.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:brackenholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h02_i04",
+      "weight": 1,
+      "text": "Brackenholt's steward signed an order to burn brush during a dry spell. The fire spread and destroyed the stands pledged for most of next year's timber sales. The signed order would let buyers cancel their contracts and demand their deposits back.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:brackenholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.timber"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "timber"
       ]
     },
     {
-      "id": "elm_one",
+      "id": "last_council:house/h02_i05",
       "weight": 1,
-      "text": "${house.own} holds an unpublished family correspondence.",
+      "text": "Brackenholt holds the right to sell timber from several Crown forests for the next three winters. The Crown takes a fixed share of the income. Brackenholt names the sawyers and carriers and can offer them work across the forest districts.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:elm"
+        "last_council:brackenholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h03_i01",
+      "weight": 1,
+      "text": "Morcant has ore, furnaces and metalworkers available to equip one royal army or ${number.armies} smaller House armies with weapons this season. The furnaces have finished their current orders. Morcant can choose which orders to take and can accept payment in stages.",
+      "facts": {},
+      "numbers": {
+        "armies": {
+          "min": 2,
+          "max": 4
+        }
+      },
+      "applicableHouseIds": [
+        "last_council:morcant"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.weapons"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h03_i02",
+      "weight": 1,
+      "text": "A loan for Morcant's new mine comes due before its iron can be sold. The House has enough money for the payment or for two months of wages. If it misses the payment, the lender can take the storehouses used by most of its ironworks.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:morcant"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h03_i03",
+      "weight": 1,
+      "text": "Morcant took an advance from merchants in Vask, the neighbouring kingdom, for enough weapons to occupy its forges all winter. The Crown has delayed permission to export. Morcant spent the advance on ore, and the merchants can demand their money back after the first missed shipment.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:morcant"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.weapons"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "weapons"
       ]
     },
     {
-      "id": "elm_two",
+      "id": "last_council:house/h03_i04",
       "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
+      "text": "Morcant's armourers have agreed to one bid for the next royal weapons contract. They will let Morcant name partners to supply ore, fuel and transport, and will pay those partners out of the royal proceeds. The offer stands until the Crown opens bidding.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:elm"
+        "last_council:morcant"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h03_i05",
+      "weight": 1,
+      "text": "Morcant has stored enough raw iron to keep the forges of several provinces working through winter. Its largest export order was cancelled before shipment. The House owns the stock, and it can accept trade goods or deferred payment for part of it.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:morcant"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.iron"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h04_i01",
+      "weight": 1,
+      "text": "Rooke's usual charter ends before winter, leaving its coastal fleet available for a new customer. Together the ships can carry a season's grain and fuel for several provinces. Rooke can reserve cargo space and choose the ports it serves.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:rooke"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.transport"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h04_i02",
+      "weight": 1,
+      "text": "Rooke pledged the ships that earn most of its freight income to buy a new estate. A large payment falls due before the next sailing season. The lender may take the ships if Rooke misses it, and its private accounts show it is short of cash.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:rooke"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "transport"
       ]
     },
     {
-      "id": "flint_one",
+      "id": "last_council:house/h04_i03",
       "weight": 1,
-      "text": "${house.own} holds an unpublished family correspondence.",
+      "text": "Port merchants in Rheven, a neighbouring trading country, have offered Rooke fixed dock fees and warehouses for three seasons. The deal gives Rooke the right to bring other Houses in on the same terms. It has room for several large exporters.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:flint"
+        "last_council:rooke"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h04_i04",
+      "weight": 1,
+      "text": "Rooke lost a royal supply shipment at sea. Its contract makes the House responsible for replacing the whole cargo before winter. The replacement would take nearly all its shipping income for the year. Rooke's port agent signed the loading records without taking out insurance.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:rooke"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h04_i05",
+      "weight": 1,
+      "text": "Before the king died, the Crown contracted Rooke to carry supplies between its ports for two more years. Rooke can hire other carriers at its own rates and keep the difference. Its licence also gives those carriers priority at Crown docks while carrying royal goods.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:rooke"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h05_i01",
+      "weight": 1,
+      "text": "Inspectors told Tern its main bridge must close before winter. It normally carries most overland freight between the uplands and the capital. Unless Tern can hire enough ferries to keep the route open, it loses the Crown grant that funds its other crossings.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:tern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.transport"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h05_i02",
+      "weight": 1,
+      "text": "Tern's towns tested free crossings on market days. Stall and warehouse fees more than covered the lost tolls. The towns have agreed to a full season of free crossings for merchants from any province that gives their traders the same terms.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:tern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h05_i03",
+      "weight": 1,
+      "text": "The original agreement for Tern's main crossings gave the House all tolls for twenty years. The term expired last year. After that date, the Crown takes half the income and sets the rates. Tern kept all the receipts and has spent most of them.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:tern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h05_i04",
+      "weight": 1,
+      "text": "A group of independent ferry owners has offered Tern control of a downriver crossing. It can handle the heavy freight now going over a Crown bridge. The offer lets Tern set the rates and split the income with whoever helps pay for the new landings.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:tern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h05_i05",
+      "weight": 1,
+      "text": "Tern holds the late king's signed order to send royal freight over its bridges for the next three years. The order also lets Tern share the loading work with market towns it chooses. The Crown's current carriers priced their contracts on a different route.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:tern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h06_i01",
+      "weight": 1,
+      "text": "After filling its autumn orders, Marwick has spare salt at its coastal works. It can preserve a winter's meat and fish for the people of ${number.provinces} inland provinces. Marwick owns the salt and can sell it over the full season at a fixed price.",
+      "facts": {},
+      "numbers": {
+        "provinces": {
+          "min": 2,
+          "max": 4
+        }
+      },
+      "applicableHouseIds": [
+        "last_council:marwick"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.salt"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h06_i02",
+      "weight": 1,
+      "text": "Two poor seasons left Marwick too little fish to fill its inland supply contracts. The buyers can demand replacement cargoes at Marwick's expense. Paying for the shortfall at current prices would cost the House the next year's income from its curing sheds and docks.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:marwick"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.preserved_food"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "preserved_food"
       ]
     },
     {
-      "id": "flint_two",
+      "id": "last_council:house/h06_i03",
       "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
+      "text": "Marwick's curing sheds have finished a large order of preserved fish for a merchant who withdrew before paying. It is enough to supply several armies through the winter. Marwick owns the cargo and can deliver it abroad or to other Houses as soon as ships are available.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:flint"
+        "last_council:marwick"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.preserved_food"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h06_i04",
+      "weight": 1,
+      "text": "Floods cut production at Marwick's salt works. The House borrowed to buy salt from Rheven, a neighbouring trading country, to fill orders from inland provinces at the price already agreed. A new import duty would erase its profit and leave it unable to repay the loan.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:marwick"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.salt"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "salt"
       ]
     },
     {
-      "id": "mere_one",
+      "id": "last_council:house/h06_i05",
       "weight": 1,
-      "text": "${house.own} holds an unpublished family correspondence.",
+      "text": "Marwick's contract for the Crown's coastal salt sheds lets it choose where the Crown's inland salt reserve is kept. The chosen market receives a share of the sales and fees for handling the salt. The current market's term ends this winter.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:mere"
+        "last_council:marwick"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h07_i01",
+      "weight": 1,
+      "text": "A buyer cancelled an order for enough trained riding horses to mount ${number.companies} cavalry companies. The horses belong to Keld and are ready for sale this season. Keld can sell the order to one buyer or divide it among Houses.",
+      "facts": {},
+      "numbers": {
+        "companies": {
+          "min": 3,
+          "max": 6
+        }
+      },
+      "applicableHouseIds": [
+        "last_council:keld"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.horses"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h07_i02",
+      "weight": 1,
+      "text": "Growers across Keld's uplands have given the House sole bargaining rights for their next three wool clips. The order can supply cloth makers across several provinces. Keld can offer buyers a fixed price for all three years if they pay a share up front.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:keld"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h07_i03",
+      "weight": 1,
+      "text": "Rain spoiled most of the hay Keld had set aside for its breeding stock. The nearby markets are already sold out. Unless Keld finds a large supplier and enough winter freight, it will have to sell much of the stock before the next breeding season.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:keld"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.horses"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "horses"
       ]
     },
     {
-      "id": "mere_two",
+      "id": "last_council:house/h07_i04",
       "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
+      "text": "Keld used a royal grant to buy breeding horses and agreed to sell their offspring to the Crown at a fixed price. It sold two years of offspring elsewhere and kept the proceeds. The grant records let the Crown reclaim the breeding stock.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:mere"
+        "last_council:keld"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h07_i05",
+      "weight": 1,
+      "text": "The mills Keld helped finance finish cloth for export from several provinces. The mill owners have set aside enough capacity for one more province's cloth makers this season. Keld can name the House whose makers get that space and access to the mills' overseas buyers.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:keld"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h08_i01",
+      "weight": 1,
+      "text": "Talvern has the signed agreement allowing the realm's merchants to sell in Vask, the neighbouring kingdom, without paying its winter border tax. Vask's collectors have charged the tax for years. The agreement names Talvern as the House entitled to claim refunds for merchants.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:talvern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h08_i02",
+      "weight": 1,
+      "text": "Talvern borrowed from a bank in Vask, the neighbouring kingdom, and pledged the proceeds of its biggest fair. If the border closes or attendance falls, Talvern still owes the whole payment. The lender can take the House's income from its market yards until the debt is cleared.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:talvern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h08_i03",
+      "weight": 1,
+      "text": "Growers in Vask, the neighbouring kingdom, have offered Talvern first purchase of their winter export grain. It can feed several provinces if the main border crossing stays open. Talvern chooses the buyers, and the growers want an agreement keeping the route open through winter.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:talvern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.grain"
+      ],
+      "resourcesOffered": [
+        "grain"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h08_i04",
+      "weight": 1,
+      "text": "A group of investors in Vask, the neighbouring kingdom, bought a controlling share of Talvern's border depots through a local agent. The sale was kept private to secure a royal contract reserved for local owners. The contract can be cancelled if the ownership becomes public.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:talvern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h08_i05",
+      "weight": 1,
+      "text": "Merchants from Vask, the neighbouring kingdom, have offered to move their yearly wholesale fair to a new site in the realm. It would bring a season's trade to the province hosting it. They asked Talvern to choose between the Houses that can guarantee access and provide storage.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:talvern"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h09_i01",
+      "weight": 1,
+      "text": "Ormont's original union agreement gives its towns control of their market charges and bars the Crown from taxing goods already taxed there. Royal collectors currently charge both. Ormont holds the signed agreement and keeps the receipts for goods shipped to other provinces.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:ormont"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h09_i02",
+      "weight": 1,
+      "text": "Ormont's extra payments to the Crown ended last winter under the signed union agreement. The Treasury still counts on the levy to pay for its northern roads. Ormont's towns have put the money aside and will let the House spend it on trade links they can use.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:ormont"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h09_i03",
+      "weight": 1,
+      "text": "Ormont's towns have pooled enough money to rebuild the main road through the province. They will share the cost of extending it into another province if their traders get the same crossing rates as local merchants. Ormont can choose which extension to fund.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:ormont"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h09_i04",
+      "weight": 1,
+      "text": "Ormont's original union agreement gives its towns the final say over provincial courts and taxes. A former steward took a secret payment to sign a different agreement without the towns' consent. The Crown now relies on his signature to appoint judges and raise provincial taxes.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:ormont"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h09_i05",
+      "weight": 1,
+      "text": "Crown accounts show that the late king quietly used royal money to make up toll increases charged to Ormont exporters. The union agreement requires the Crown to keep their access to royal markets at the old rates. The treasury stopped paying after the king died.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:ormont"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h10_i01",
+      "weight": 1,
+      "text": "Most of Bellayne's income in the capital comes from a share of the fees earned by relatives in royal offices. The appointments are open for renewal after the king's death. If the next ruler replaces those relatives, Bellayne will lose the income and its access inside those offices.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:bellayne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h10_i02",
+      "weight": 1,
+      "text": "Bellayne's relatives can arrange a private meeting with the financiers who back the capital's largest public works. The financiers have reserved enough money for one large new investment outside the capital. They have asked Bellayne to introduce Houses that can offer a share of future income.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:bellayne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [
+        "credit"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h10_i03",
+      "weight": 1,
+      "text": "Several wealthy Bellayne relatives have signed pledges for a substantial Crown programme, payable through the House. Bellayne can present their offer to a candidate or a coalition of Houses. The relatives want a public pledge to keep funding the royal offices that buy from their businesses.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:bellayne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h10_i04",
+      "weight": 1,
+      "text": "Bellayne holds signed offers from two royal officials selling senior posts at the Crown's ports and warehouses. Those posts control freight contracts and customs collections across the coast. The officials offered Bellayne a share of the proceeds for bringing them buyers.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:bellayne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h10_i05",
+      "weight": 1,
+      "text": "Bellayne guaranteed loans to capital merchants with the fees from its royal office. If the Crown gives that office to someone else, the lenders can demand full payment from the merchants immediately. Bellayne owes whatever the merchants cannot pay, which could cost it its estate.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:bellayne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h11_i01",
+      "weight": 1,
+      "text": "Veyne kept the original agreement that settled a dispute over Crown warehouses along the main river. It gives Veyne first chance to buy them if the Crown sells, at a price already fixed. It allows Veyne to pass that right to another House.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:veyne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h11_i02",
+      "weight": 1,
+      "text": "Veyne advised both the buyers and the towns selling the rights to a chain of river markets. Neither side knew. Veyne used the buyers' confidential bids to secure a share for its own business. The towns can cancel the sale if the correspondence comes to light.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:veyne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h11_i03",
+      "weight": 1,
+      "text": "Veyne found the Crown's original terms for its main trading depots. They give traders from inland provinces direct access, while depot managers now require them to sell through agents who take a commission. The managers' fees fund a large share of the Crown's depot budget.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:veyne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h11_i04",
+      "weight": 1,
+      "text": "The late king struck out a proposal to transfer Crown land and its rents to private buyers. Veyne told a group of lenders that the transfer had been approved and took a fee for arranging the loans. Veyne still holds the marked original.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:veyne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h11_i05",
+      "weight": 1,
+      "text": "Veyne keeps the signed loan agreements for several large Crown estates. The records show which rents the Crown has already pledged and which it can still use to raise money. The figures differ sharply from the estate income reported to the Council.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:veyne"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h12_i01",
+      "weight": 1,
+      "text": "Avenor's workshops have agreed on a price for a joint order of freight wagons. They can build enough wagons to carry winter supplies for ${number.wagon_provinces} provinces. Avenor can name a single buyer or divide the order among Houses.",
+      "facts": {},
+      "numbers": {
+        "wagon_provinces": {
+          "min": 2,
+          "max": 4
+        }
+      },
+      "applicableHouseIds": [
+        "last_council:avenor"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.wagons"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h12_i02",
+      "weight": 1,
+      "text": "Avenor guaranteed an outside merchant a full season of cloth and carts at last winter's prices. The guilds made their offer for one delivery only and can refuse the rest. Buying replacements elsewhere this season would consume Avenor's market income.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:avenor"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.wagons"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "wagons"
       ]
     },
     {
-      "id": "thorn_one",
+      "id": "last_council:house/h12_i03",
       "weight": 1,
-      "text": "${house.own} holds an unpublished family correspondence.",
+      "text": "Avenor holds an agreement giving its three towns low river freight rates on Crown barges for a full year. The barges have spare capacity and the agreement lets Avenor offer the same rates to traders from other provinces. Avenor can decide who gets space.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:thorn"
+        "last_council:avenor"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [
+        "transport"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h12_i04",
+      "weight": 1,
+      "text": "Avenor's guilds have signed a pledge to offer their whole winter output on open terms if the Council guarantees access to the realm's main markets. They also promise a share of their sales to fund a joint market run by the bargaining Houses.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:avenor"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h12_i05",
+      "weight": 1,
+      "text": "Avenor pledged three towns' market fees to guarantee loans for guild workshops. Its steward then pledged the same fees for a new loan to the House. Both lenders hold signed agreements. If the workshops miss a payment, Avenor cannot cover both claims without selling land.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:avenor"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h13_i01",
+      "weight": 1,
+      "text": "Caldren has been paid out of a large trading partnership. The money is enough to cover a season of Crown purchases on credit or make several large loans to Houses. It is in Caldren's hands and free of any existing claim.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:caldren"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.credit"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h13_i02",
+      "weight": 1,
+      "text": "Caldren holds loans to the merchants who finance wholesale trade in several provinces. It can sell those loans together or extend their repayment dates. The loans give their holder first claim on warehouse rents if borrowers miss a payment.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:caldren"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h13_i03",
+      "weight": 1,
+      "text": "Several merchants placed large sums with Caldren on the understanding they could withdraw them at a month's notice. Caldren used most of the money for loans that run for years. To meet a large withdrawal, it would have to sell those loans at a loss.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:caldren"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.credit"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "credit"
+      ],
+      "incompatibleSecretIds": [
+        "last_council:secret/s17"
       ]
     },
     {
-      "id": "thorn_two",
+      "id": "last_council:house/h13_i04",
       "weight": 1,
-      "text": "${house.own} holds a private family pledge whose terms remain undisclosed.",
+      "text": "The Crown borrowed from Caldren to buy winter supplies. The next payment would cover much of Caldren's own borrowing this season. Caldren holds the late king's signed promise to repay it and must raise money elsewhere if the Treasury delays again.",
       "facts": {},
+      "numbers": {},
       "applicableHouseIds": [
-        "last_council:thorn"
+        "last_council:caldren"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.credit"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "credit"
       ]
+    },
+    {
+      "id": "last_council:house/h13_i05",
+      "weight": 1,
+      "text": "Caldren guaranteed refunds for buyers of several large trade orders. The shipments never arrived, and the merchants who took the deposits cannot repay the buyers. Caldren's signed guarantees allow the buyers to claim the unpaid refunds from its own estate income.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:caldren"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.credit"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "credit"
+      ]
+    },
+    {
+      "id": "last_council:house/h14_i01",
+      "weight": 1,
+      "text": "Durnholt's royal grant depends on supplying stone for the Crown's road works before winter. Its quarries can fill the orders, but the carriers it hired went out of business. The Crown can take back the land if Durnholt cannot arrange the remaining deliveries.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:durnholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h14_i02",
+      "weight": 1,
+      "text": "The late king granted Durnholt land whose rents the Crown had already promised to three market towns to pay for their main roads. Durnholt has kept both sets of signed papers private and taken the rents. Repaying the towns would take most of a year's rent from Durnholt's estates.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:durnholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h14_i03",
+      "weight": 1,
+      "text": "Durnholt's new quarry has enough dressed stone ready to supply the main road works of ${number.roads} provinces. The Crown postponed the job it was meant for, leaving Durnholt free to sell. Buyers can pay in stages as the stone is delivered.",
+      "facts": {},
+      "numbers": {
+        "roads": {
+          "min": 2,
+          "max": 4
+        }
+      },
+      "applicableHouseIds": [
+        "last_council:durnholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.stone"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h14_i04",
+      "weight": 1,
+      "text": "A banking partnership offered Durnholt credit secured on future quarry sales. Durnholt can share the offer with other Houses, which would owe repayment on their own loans. If they miss a payment, the bank can take Durnholt's quarry income to cover it.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:durnholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [
+        "credit"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h14_i05",
+      "weight": 1,
+      "text": "The Crown still owes Durnholt for stone delivered before its land grant. The late king's signed letter says the land paid only part of the bill. The remaining debt would fund several major road projects or cover a season of quarry wages across the hills.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:durnholt"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h15_i01",
+      "weight": 1,
+      "text": "Selwyn has room and provisions in its inland strongholds to shelter the households and supplies of several provinces through winter. The garrisons can receive them if Selwyn arranges transport and agrees with the Houses concerned on what each will contribute.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:selwyn"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.refuge"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h15_i02",
+      "weight": 1,
+      "text": "The Crown has not repaid Selwyn for maintaining its inland garrisons. The House borrowed to cover their wages and provisions, and repayment is due soon. Without new funds, Selwyn must reduce the garrisons or sell a substantial part of its estates.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:selwyn"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h15_i03",
+      "weight": 1,
+      "text": "Selwyn's strongholds have agreed to provide guarded stops and fresh horses for urgent convoys travelling between several provinces. Their stores can support a limited number of journeys this season. Selwyn can offer places on the route to other Houses.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:selwyn"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [
+        "transport"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h15_i04",
+      "weight": 1,
+      "text": "Selwyn promised the same reserve of food and fuel to two of its strongholds. Both garrisons have already counted it in their winter plans. Supplying one will leave the other short unless Selwyn secures a large replacement before winter.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:selwyn"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.fuel"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h15_i05",
+      "weight": 1,
+      "text": "Several of Selwyn's fortified refuges need major repairs before they can shelter people safely through winter. The Crown paid the House for that work, but Selwyn used the money to cover garrison wages. The Crown can demand repayment if the work remains unfinished.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:selwyn"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.refuge"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": [
+        "refuge"
+      ]
+    },
+    {
+      "id": "last_council:house/h16_i01",
+      "weight": 1,
+      "text": "Wrenford's couriers carry reports from provincial governors to the Crown. The House keeps copies before forwarding them. The reports show that the Crown's largest inland garrison has received no winter supplies, although the Treasury has recorded the deliveries as paid and complete.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:wrenford"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h16_i02",
+      "weight": 1,
+      "text": "Contacts at kitchens and shelters have arranged discreet lodging and onward travel across several provinces for people seeking refuge. The route depends on local hosts agreeing to help and has room for only a limited number of travellers this season.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:wrenford"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.refuge"
+      ],
+      "resourcesOffered": [
+        "refuge"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h16_i03",
+      "weight": 1,
+      "text": "Several groups in Wrenford's street network refuse to work with one another after a dispute over payments. Each controls contacts in different towns. Unless the dispute is settled, messages and travellers cannot pass reliably across the whole network.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:wrenford"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h16_i04",
+      "weight": 1,
+      "text": "Wrenford used money pledged for its kitchens to pay street informants. Records identifying both the payments and several contacts have reached a donor. If the records become public, the House could lose major relief funding and its contacts could be exposed.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:wrenford"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:house/h16_i05",
+      "weight": 1,
+      "text": "Wrenford has proof that royal tax collectors charged several towns twice and kept the difference. The records name the collectors and the officials protecting them. Those officials fund much of Wrenford's street network in exchange for keeping the evidence private.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:wrenford"
+      ],
+      "kind": "HOUSE",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s01",
+      "weight": 1,
+      "text": "Your family secretly owns an illegal gambling room that operates without a licence. It brings in much of the family's income. The steward's accounts show where the money goes.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s02",
+      "weight": 1,
+      "text": "Your family repaid a large loan in full. The lender's accounts still show it as unpaid, but you have a signed receipt. You have let people think you owe the money so they ask you for less money.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s03",
+      "weight": 1,
+      "text": "A relative forged a royal order to get timber for your estate. The supplier delivered the timber and sent the bill to the Crown. Your family found out, kept the timber and concealed the forgery.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s04",
+      "weight": 1,
+      "text": "Your family bribed the late monarch's appointments clerk to put a relative in charge of a royal storehouse. Your steward's private account records the payment and names the clerk.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s05",
+      "weight": 1,
+      "text": "Your family stole money donated to feed families during a hard winter and spent it repairing a private storehouse. The charity ran out of money early, and some families went without food.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s06",
+      "weight": 1,
+      "text": "The head of an independent transport company is your predecessor's child from an earlier marriage. Your steward kept the relationship secret and showed the company its rivals' bids before awarding it a large family contract.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s07",
+      "weight": 1,
+      "text": "Your predecessor left a profitable manor to a cousin from a poorer branch of the family. You hid the signed inheritance instructions after the funeral so your branch could keep the manor and collect its rents.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s08",
+      "weight": 1,
+      "text": "A broker sold your family a forged invitation to meet the late monarch. Your family learned it was fake and still showed it to merchants, claiming it proved your influence at court. The merchants agreed to back you.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s09",
+      "weight": 1,
+      "text": "Your family paid a carrier to unload imported cloth without declaring it. The family sold the goods without paying the required import tax and kept the extra profit. The carrier's bill records who gave the order.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s10",
+      "weight": 1,
+      "text": "During a past rebellion, your family publicly called for the rebels to be punished. It secretly sold them grain when royal officials had banned those sales. Your family's accounts show it made a large profit.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s11",
+      "weight": 1,
+      "text": "Your family collected road tolls on the condition that part of the money went to repairs. It kept the repair money and reported the work as finished. The road is still broken, and the toll accounts show the missing money.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s12",
+      "weight": 1,
+      "text": "Your family bribed a royal clerk to issue a trading licence after inspectors had rejected its application for an unsafe warehouse. The licence let your family open the warehouse without fixing the problems. Your steward recorded the bribe.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s13",
+      "weight": 1,
+      "text": "Your family holds a signed right to rent a quarry near a royal harbour. A survey found a large supply of good building stone. Your family can sell the right without asking the quarry owner again.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [
+        "stone"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s14",
+      "weight": 1,
+      "text": "Your family claimed it had paid its full pledge to a winter relief fund. It sent only a small share. The fund had planned its food purchases around the full amount.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s15",
+      "weight": 1,
+      "text": "Your family illegally opened a sealed royal letter and learned that warehouses at a royal harbour would soon be offered for rent. You rented the only loading yard beside the warehouses before the plan became public.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s16",
+      "weight": 1,
+      "text": "During a poor harvest, the late monarch's tax office ordered its printers to hide reports of crop losses so it could keep collecting the full grain tax. Your family ran one of those presses and kept the signed orders.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s17",
+      "weight": 1,
+      "text": "Your family has a reserve large enough to fund several projects without borrowing. It keeps the money separate from the estate accounts it shares with lenders and allies, who believe the family has little to spare.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.credit"
+      ],
+      "resourcesOffered": [
+        "credit"
+      ],
+      "resourcesRemoved": [],
+      "incompatibleSecretIds": [
+        "last_council:house/h13_i03"
+      ]
+    },
+    {
+      "id": "last_council:secret/s18",
+      "weight": 1,
+      "text": "Your family stole confidential royal plans to change import taxes and sold them to merchants in Rheven, a neighbouring country. The merchants bought stock before the taxes rose. The stolen plans brought your family a steady income.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s19",
+      "weight": 1,
+      "text": "Your family has long praised the Council's right to elect a ruler. A signed letter shows your predecessor paid to circulate a plan that would give the late monarch's relatives the throne by inheritance.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s20",
+      "weight": 1,
+      "text": "Your family opened its renovated hall with a feast and announced that every builder had been paid. The builders are still owed most of their wages. Paying them would use up this year's estate income.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s21",
+      "weight": 1,
+      "text": "Your family's trading agent charged buyers for ten measures of grain while delivering only nine. Your family found out and kept the money. Its own inspection report records the fraud and names the market where it happened.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s22",
+      "weight": 1,
+      "text": "Your family agreed with several bakers to keep bread prices high after grain prices fell. It supplied the bakers with cheaper flour in return. Its accounts record the agreement and the discounts given to each baker.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s23",
+      "weight": 1,
+      "text": "Your family secretly owns a popular inn. The keeper's accounts show that the late monarch's tax adviser met tax collectors there and took a share of the illegal fees they charged to waive tax inspections.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s24",
+      "weight": 1,
+      "text": "Your family claims descent from the diplomat who secured tax exemptions for several towns. The family register shows an ancestor invented the connection to win court appointments. Your family still uses the story to claim it speaks for those towns.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s25",
+      "weight": 1,
+      "text": "Your family owns part of a ferry business. It hid an inspection report warning that the landing could collapse under a crowd. The business still collects fares from passengers who use that landing.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s26",
+      "weight": 1,
+      "text": "A supplier bribed your steward to win a public contract. The public paid almost twice what another supplier had offered for the same goods. Your steward kept a receipt that ties the payment to the award.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s27",
+      "weight": 1,
+      "text": "While praising a royal tax increase in public, your family paid to print the pamphlet that rallied towns against it. The printer's receipt names your steward as the person who paid for the whole print run.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s28",
+      "weight": 1,
+      "text": "Your family bought the only set of plans for a pump that can drain flooded mines. The inventor's signed agreement gives your family the right to build the pump and sell copies of the plans.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s29",
+      "weight": 1,
+      "text": "An old survey proves a pasture claimed by your family belongs to a neighbouring village. Your steward found the survey and kept charging the villagers rent to graze their animals there.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s30",
+      "weight": 1,
+      "text": "Your family hired a boat pilot to survey a little-used branch of a busy river. The pilot found it deep enough for cargo boats at normal water levels. The route avoids a costly toll and your family has the survey.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s31",
+      "weight": 1,
+      "text": "Your family announced that local households had volunteered to repair a public bridge. It had threatened to evict tenants who refused to work for free. Your steward's work list marks every household that received the threat.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s32",
+      "weight": 1,
+      "text": "Your family won praise for settling a dispute between border towns. It secretly pledged a share of its estate rents to a lender who paid compensation to both towns. The first repayment is overdue.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s33",
+      "weight": 1,
+      "text": "Your family bought a large share of the local medicine supply during an outbreak and resold it at several times its cost. It publicly urged merchants to hold prices down while making a large profit through its agent.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s34",
+      "weight": 1,
+      "text": "A blackmailer accused your family of stealing a relief shipment. Delivery records prove the shipment arrived in full. Your family paid to keep the false accusation quiet and kept the blackmailer's written demand for money.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s35",
+      "weight": 1,
+      "text": "A large loan from a foreign lender comes due this autumn. Your family declared it to the Crown but kept it from other families. Without a new loan, repayment would force the sale of family land.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.credit"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s36",
+      "weight": 1,
+      "text": "Your family agreed to keep a town militia equipped in exchange for part of the town's market fees. It sold most of the militia's equipment to cover private debts and kept collecting its share of the fees.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.weapons"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s37",
+      "weight": 1,
+      "text": "Your family accepted a large payment from a merchant for exclusive timber rights. You knew villagers already had a written right to gather firewood there, but hid that from the buyer.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s38",
+      "weight": 1,
+      "text": "A surveyor your family hired found crop disease spreading across several farms in one district and warned that its harvest would suffer. Your family kept the warning private and used promises of abundant grain to sign new supply contracts.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [
+        "need.grain"
+      ],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s39",
+      "weight": 1,
+      "text": "The Royal Treasury borrowed from your family to pay its staff. A signed agreement gives your family a share of harbour taxes until the debt is repaid. The Treasury concealed the debt and has missed its first payment.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s40",
+      "weight": 1,
+      "text": "Your family took deposits from two merchants for the same cargo of wool. Both merchants have signed contracts promising the entire shipment. Your family spent both deposits and has enough wool to fill just one order.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "NONE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s41",
+      "weight": 1,
+      "text": "A royal office paid your family for high-quality cloth. Your family delivered cheaper cloth, labelled it as the better grade and kept the price difference. Your steward's written order instructed the weavers to make the switch.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s42",
+      "weight": 1,
+      "text": "Your family replaced the original record of its tax exemptions with a copy that leaves out the expiry dates. It still claims exemptions that ended years ago. Your steward kept the original dates in the estate accounts.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s43",
+      "weight": 1,
+      "text": "Several towns signed a petition to limit royal tolls. Your family wrote the petition and sent its agents to the towns to gather support. It publicly claimed the towns had organised the petition themselves.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s44",
+      "weight": 1,
+      "text": "Your family holds the original charter for a nearby town's cattle market. It gives the market fees to the town. Royal collectors have kept those fees for years, claiming the Crown owns the income.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "MEDIUM",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s45",
+      "weight": 1,
+      "text": "Your family is hiding a former royal clerk who forged permission to release relief grain after the Crown refused. His signed account and delivery records show the grain fed villages cut off by winter storms.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s46",
+      "weight": 1,
+      "text": "Your family has a signed deal to buy emergency grain from a foreign supplier at last winter's prices. It can name any royal harbour for delivery. Merchants already selling grain in the realm are charging much more.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [
+        "need.grain"
+      ],
+      "resourcesOffered": [
+        "grain"
+      ],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s47",
+      "weight": 1,
+      "text": "Your steward forged a landowner's signature to take out a loan against their land. The money went into your family's accounts. The landowner learned of the fraud when the lender threatened to take the land.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s48",
+      "weight": 1,
+      "text": "A distant relative died and left your family a share of a thriving glassworks. Your family has kept the signed will private. The share earns almost as much each year as the rest of your estate.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "SEVERE",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s49",
+      "weight": 1,
+      "text": "Your family negotiated the release of merchants held for ransom. It stole much of the money their families raised by claiming the captors had demanded it all. Your steward's accounts show how much the captors actually received.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
+    },
+    {
+      "id": "last_council:secret/s50",
+      "weight": 1,
+      "text": "Your family asked for public money to repair a harbour wall after the work had already been fully funded. It received the second grant, used it to repay a private loan and claimed both grants went to the repair.",
+      "facts": {},
+      "numbers": {},
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "kind": "GENERAL",
+      "maximumExtraNeed": "LIGHT",
+      "incompatibleNeedTags": [],
+      "resourcesOffered": [],
+      "resourcesRemoved": []
     }
   ],
   "goals": [
     {
-      "id": "ash_one",
+      "id": "last_council:goal/g01",
       "weight": 1,
-      "text": "Secure support for rebuilding the northern bridge.",
+      "text": "Your House wants the Crown. You believe it can unite the kingdom and bring your family lasting power.",
       "applicableHouseIds": [
-        "last_council:ash"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": true,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "ash_two",
+      "id": "last_council:goal/g02",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "You want a ruler who protects local rights and respects the different customs of the provinces.",
       "applicableHouseIds": [
-        "last_council:ash"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": true,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "rowan_one",
+      "id": "last_council:goal/g03",
       "weight": 1,
-      "text": "Secure a trade agreement while retaining river toll rights.",
+      "text": "Your House wants an appointment from the next ruler, giving your family a recognised place at court.",
       "applicableHouseIds": [
-        "last_council:rowan"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": true,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "rowan_two",
+      "id": "last_council:goal/g04",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "You want the next ruler to value your advice and hear your House before making important decisions.",
       "applicableHouseIds": [
-        "last_council:rowan"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": true,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "vale_one",
+      "id": "last_council:goal/g05",
       "weight": 1,
-      "text": "Use wheat agreements to secure public backing.",
+      "text": "You want the Crown to consult the Council on major decisions, so every House has a voice.",
       "applicableHouseIds": [
-        "last_council:vale"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": true,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "vale_two",
+      "id": "last_council:goal/g06",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "You want the next ruler to have stronger emergency powers, because a divided realm cannot always respond quickly.",
       "applicableHouseIds": [
-        "last_council:vale"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": true,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "reed_one",
+      "id": "last_council:goal/g07",
       "weight": 1,
-      "text": "Win recognition for the coastal archives.",
+      "text": "Your House wants a candidate to publicly promise lower taxes in return for its support.",
       "applicableHouseIds": [
-        "last_council:reed"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": true,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "reed_two",
+      "id": "last_council:goal/g08",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "Your House wants the Council to protect free trade between the provinces, regardless of who wins the Crown.",
       "applicableHouseIds": [
-        "last_council:reed"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "elm_one",
+      "id": "last_council:goal/g09",
       "weight": 1,
-      "text": "${house.own} seeks support for its interests.",
+      "text": "You want important Crown appointments made openly, because the kingdom should know who receives office and why.",
       "applicableHouseIds": [
-        "last_council:elm"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "elm_two",
+      "id": "last_council:goal/g10",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "You want public offices filled for ability and service, rather than awarded solely for political loyalty.",
       "applicableHouseIds": [
-        "last_council:elm"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "flint_one",
+      "id": "last_council:goal/g11",
       "weight": 1,
-      "text": "${house.own} seeks support for its interests.",
+      "text": "Your House wants proposals affecting the whole kingdom discussed by the Council before the Crown makes a commitment.",
       "applicableHouseIds": [
-        "last_council:flint"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "flint_two",
+      "id": "last_council:goal/g12",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "You want clear limits on emergency powers, because urgent decisions should not give a ruler unchecked authority.",
       "applicableHouseIds": [
-        "last_council:flint"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "mere_one",
+      "id": "last_council:goal/g13",
       "weight": 1,
-      "text": "${house.own} seeks support for its interests.",
+      "text": "You want the Crown to explain how public money is spent, so the Houses can challenge waste and favouritism.",
       "applicableHouseIds": [
-        "last_council:mere"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "mere_two",
+      "id": "last_council:goal/g14",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "Your House wants local communities to retain control over their own affairs, even when central rules seem more convenient.",
       "applicableHouseIds": [
-        "last_council:mere"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "thorn_one",
+      "id": "last_council:goal/g15",
       "weight": 1,
-      "text": "${house.own} seeks support for its interests.",
+      "text": "You want the kingdom to establish a shared relief fund for communities facing hunger or other hardship.",
       "applicableHouseIds": [
-        "last_council:thorn"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     },
     {
-      "id": "thorn_two",
+      "id": "last_council:goal/g16",
       "weight": 1,
-      "text": "${house.own} seeks a lasting alliance.",
+      "text": "You want the Council to review major public decisions, so mistakes and unfair treatment can be challenged openly.",
       "applicableHouseIds": [
-        "last_council:thorn"
-      ]
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g17",
+      "weight": 1,
+      "text": "Your House opposes commercial monopolies because exclusive privileges can enrich a few and leave everyone else dependent.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g18",
+      "weight": 1,
+      "text": "Your House wants an exclusive commercial privilege, believing protected trade can reward enterprise and support its ambitions.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g19",
+      "weight": 1,
+      "text": "You want low tolls, because expensive travel can isolate communities and make ordinary commerce harder for everyone.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g20",
+      "weight": 1,
+      "text": "You want tolls to fund road and bridge maintenance, so travellers contribute to keeping routes safe and usable.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g21",
+      "weight": 1,
+      "text": "You want local privileges examined for unfair exclusions, even when reform means changing an arrangement some communities value.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g22",
+      "weight": 1,
+      "text": "Your House wants local customs protected from uniform rules, because different communities should retain their own ways of life.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g23",
+      "weight": 1,
+      "text": "Your House wants public gambling treated as respectable business, free from the social disgrace attached to it.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g24",
+      "weight": 1,
+      "text": "You want appointments to public office kept separate from payments, because government should not look like a marketplace.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g25",
+      "weight": 1,
+      "text": "Your House wants an agreement with another House to support each other if either becomes involved in a conflict.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 2
+      }
+    },
+    {
+      "id": "last_council:goal/g26",
+      "weight": 1,
+      "text": "Your House wants trade agreements made public, so other Houses can judge whether promises are being kept.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 2
+      }
+    },
+    {
+      "id": "last_council:goal/g27",
+      "weight": 1,
+      "text": "Your House wants the freedom to make private commercial agreements, believing confidential negotiation can help trade and investment.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g28",
+      "weight": 1,
+      "text": "You want to help another House with a present problem and earn goodwill your family can call upon later.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 2
+      }
+    },
+    {
+      "id": "last_council:goal/g29",
+      "weight": 1,
+      "text": "Your House wants other Houses to support a common programme that provides grain to communities facing hunger.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 3
+      }
+    },
+    {
+      "id": "last_council:goal/g30",
+      "weight": 1,
+      "text": "Your House believes its Council voice is a public trust and refuses to exchange its judgment for personal advantage.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g31",
+      "weight": 1,
+      "text": "Your House wants an agreement with another House that improves trade while protecting the interests of both parties.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 2
+      }
+    },
+    {
+      "id": "last_council:goal/g32",
+      "weight": 1,
+      "text": "Your House wants to cooperate with another House to make travel and exchange along a shared route more dependable.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 2
+      }
+    },
+    {
+      "id": "last_council:goal/g33",
+      "weight": 1,
+      "text": "Your House wants access to credit from a neighbouring country, so merchants and families have more choices for funding.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g34",
+      "weight": 1,
+      "text": "You want scrutiny of Crown borrowing from neighbouring countries, because debt could give foreign powers influence over the kingdom.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g35",
+      "weight": 1,
+      "text": "Your House wants trade with neighbouring countries to flourish, bringing merchants new customers and communities a wider supply of goods.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g36",
+      "weight": 1,
+      "text": "Your House wants the kingdom to diversify its foreign trade, because relying on one neighbour leaves essential supplies vulnerable.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g37",
+      "weight": 1,
+      "text": "Your House wants disputes with neighbouring kingdoms settled through negotiation, because border conflict would harm families on both sides.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g38",
+      "weight": 1,
+      "text": "Your House wants stronger border defences, believing the kingdom should be prepared even when its neighbours are peaceful.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g39",
+      "weight": 1,
+      "text": "Your House wants cross-border communities and their trade protected, because political tension should not sever their everyday connections.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g40",
+      "weight": 1,
+      "text": "Your House wants the Council to discuss foreign commitments openly before anyone makes promises on the kingdom's behalf.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g41",
+      "weight": 1,
+      "text": "Your House wants to be trusted as a mediator when disagreements between other Houses threaten cooperation in the Council.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 3
+      }
+    },
+    {
+      "id": "last_council:goal/g42",
+      "weight": 1,
+      "text": "Your House wants every delegation heard, especially when a large coalition risks overlooking the concerns of others.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g43",
+      "weight": 1,
+      "text": "Your House values loyalty but believes it should be earned through shared principles and honourable conduct, not demanded by rank.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g44",
+      "weight": 1,
+      "text": "Your House wants a reputation for speaking candidly, even when an uncomfortable truth threatens a convenient political agreement.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g45",
+      "weight": 1,
+      "text": "You want your House judged by its actions at this Council, rather than by its public reputation.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g46",
+      "weight": 1,
+      "text": "Your House wants the settlement to protect people without a seat at the Council, especially communities facing hardship.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g47",
+      "weight": 1,
+      "text": "Your House wants a lasting working relationship with another delegation, even where your political interests and convictions differ.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 2
+      }
+    },
+    {
+      "id": "last_council:goal/g48",
+      "weight": 1,
+      "text": "Your House wants public decisions to treat people fairly, even when an unfair arrangement might benefit your family.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g49",
+      "weight": 1,
+      "text": "Your House wants political deals to disclose their public consequences, including who benefits and who bears the cost.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
+    },
+    {
+      "id": "last_council:goal/g50",
+      "weight": 1,
+      "text": "Your House wants a settlement that holds people accountable while allowing those who admit mistakes a chance at mercy.",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "eligibility": {
+        "requiresOwnCandidate": false,
+        "requiresOtherCandidate": false,
+        "minimumHouses": 1
+      }
     }
   ],
-  "secretsPerHouse": 1,
-  "goalsPerHouse": 1,
-  "knowledgeChancePercent": 30
+  "secretsPerHouse": 2,
+  "goalsPerHouse": 2,
+  "knowledgeChancePercent": 30,
+  "secretDrawMode": "HOUSE_AND_GENERAL",
+  "optionalNeeds": {
+    "enabled": true,
+    "chancePercent": 50
+  },
+  "resources": {
+    "grain": "Grain",
+    "timber": "Timber",
+    "fuel": "Fuel",
+    "weapons": "Weapons",
+    "iron": "Iron",
+    "transport": "Transport",
+    "salt": "Salt",
+    "preserved_food": "Preserved food",
+    "horses": "Horses",
+    "credit": "Credit",
+    "wagons": "Wagons",
+    "stone": "Stone",
+    "refuge": "Refuge"
+  },
+  "houseOffers": {
+    "last_council:harrowmere": [
+      "grain"
+    ],
+    "last_council:brackenholt": [
+      "timber",
+      "fuel"
+    ],
+    "last_council:morcant": [
+      "iron",
+      "weapons"
+    ],
+    "last_council:rooke": [
+      "transport"
+    ],
+    "last_council:tern": [
+      "transport"
+    ],
+    "last_council:marwick": [
+      "salt",
+      "preserved_food"
+    ],
+    "last_council:keld": [
+      "horses"
+    ],
+    "last_council:talvern": [],
+    "last_council:ormont": [],
+    "last_council:bellayne": [],
+    "last_council:veyne": [],
+    "last_council:avenor": [
+      "wagons"
+    ],
+    "last_council:caldren": [
+      "credit"
+    ],
+    "last_council:durnholt": [
+      "stone"
+    ],
+    "last_council:selwyn": [
+      "refuge"
+    ],
+    "last_council:wrenford": []
+  },
+  "needs": [
+    {
+      "id": "last_council:need/grain_harvest",
+      "weight": 1,
+      "text": "A poor harvest has left several of your towns short of grain for winter. Local stores can cover the first months, but merchants are already charging more and families fear what will happen when those stores run low.",
+      "severity": "MEDIUM",
+      "resourceId": "grain",
+      "applicableHouseIds": [
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.grain"
+      ]
+    },
+    {
+      "id": "last_council:need/grain_relief",
+      "weight": 1,
+      "text": "People displaced by a failed harvest have arrived across your province. The grain set aside for winter will not feed both the newcomers and the established towns, and the next harvest is still many months away.",
+      "severity": "SEVERE",
+      "resourceId": "grain",
+      "applicableHouseIds": [
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.grain"
+      ]
+    },
+    {
+      "id": "last_council:need/timber_repairs",
+      "weight": 1,
+      "text": "Storms damaged roofs and public buildings throughout your province. Local timber merchants cannot supply enough seasoned wood for the repairs before winter, leaving several communities exposed if the work is delayed.",
+      "severity": "MEDIUM",
+      "resourceId": "timber",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.timber"
+      ]
+    },
+    {
+      "id": "last_council:need/timber_works",
+      "weight": 1,
+      "text": "Your towns have agreed to repair their market buildings, but their usual timber supplier has ended its contract. The work will stall unless a substantial new supply becomes available at terms the towns can afford.",
+      "severity": "LIGHT",
+      "resourceId": "timber",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.timber"
+      ]
+    },
+    {
+      "id": "last_council:need/fuel_winter",
+      "weight": 1,
+      "text": "An early cold season has exhausted much of the fuel stored for your provincial towns. The remaining stock cannot last the winter, and prices are rising as neighbouring districts protect their own supplies.",
+      "severity": "SEVERE",
+      "resourceId": "fuel",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.fuel"
+      ]
+    },
+    {
+      "id": "last_council:need/fuel_workshops",
+      "weight": 1,
+      "text": "A shortage of charcoal threatens to close workshops across your province. Their usual suppliers have already committed their stock elsewhere, and the closures would cost many workers their income through the winter.",
+      "severity": "MEDIUM",
+      "resourceId": "fuel",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.fuel"
+      ]
+    },
+    {
+      "id": "last_council:need/weapons_guard",
+      "weight": 1,
+      "text": "Your provincial guards need replacement weapons after years of wear. Local workshops cannot fill an order of this size before winter, and the House faces pressure from towns that rely on the guards.",
+      "severity": "MEDIUM",
+      "resourceId": "weapons",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.weapons"
+      ]
+    },
+    {
+      "id": "last_council:need/weapons_reserve",
+      "weight": 1,
+      "text": "Your House promised to restore a reserve of weapons for its provincial guards. The previous supplier has withdrawn, leaving the promise unfulfilled and the towns questioning whether the House can equip them.",
+      "severity": "LIGHT",
+      "resourceId": "weapons",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.weapons"
+      ]
+    },
+    {
+      "id": "last_council:need/transport_winter",
+      "weight": 1,
+      "text": "The carriers who normally move your province's winter supplies have withdrawn after a dispute over costs. Goods remain in storehouses while outlying towns have only a short supply left and roads will soon become harder to use.",
+      "severity": "SEVERE",
+      "resourceId": "transport",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.transport"
+      ]
+    },
+    {
+      "id": "last_council:need/transport_trade",
+      "weight": 1,
+      "text": "Merchants across your province cannot move their goods to market because their usual carriers have taken other contracts. The delay threatens a season of income for the towns that depend on the trade.",
+      "severity": "MEDIUM",
+      "resourceId": "transport",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.transport"
+      ]
+    },
+    {
+      "id": "last_council:need/salt_curing",
+      "weight": 1,
+      "text": "Your province's food producers lack enough salt to preserve their winter stock. Their regular supplier has cancelled its deliveries, and without another source much of the meat and fish will spoil before it can be stored.",
+      "severity": "MEDIUM",
+      "resourceId": "salt",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.salt"
+      ]
+    },
+    {
+      "id": "last_council:need/salt_contract",
+      "weight": 1,
+      "text": "A group of towns in your province agreed to buy salt together, but the merchant who took their order has closed the business. The towns need a new supply before their seasonal preserving work can begin.",
+      "severity": "LIGHT",
+      "resourceId": "salt",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.salt"
+      ]
+    },
+    {
+      "id": "last_council:need/food_stores",
+      "weight": 1,
+      "text": "Spoilage has ruined most of the preserved food set aside for your province's winter. Several towns have little left in reserve, and fresh supplies alone will not keep through the cold months.",
+      "severity": "SEVERE",
+      "resourceId": "preserved_food",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.preserved_food"
+      ]
+    },
+    {
+      "id": "last_council:need/food_refuge",
+      "weight": 1,
+      "text": "A sudden influx of displaced households has strained the food stores in your provincial towns. Their kitchens need provisions that will keep through winter, while the usual merchants have already sold their available stock.",
+      "severity": "MEDIUM",
+      "resourceId": "preserved_food",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.preserved_food"
+      ]
+    },
+    {
+      "id": "last_council:need/horses_carriers",
+      "weight": 1,
+      "text": "Disease has reduced the horses used by your province's carriers. The remaining teams cannot maintain the usual routes through winter, leaving merchants and communities uncertain when their goods will arrive.",
+      "severity": "MEDIUM",
+      "resourceId": "horses",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.horses"
+      ]
+    },
+    {
+      "id": "last_council:need/horses_guards",
+      "weight": 1,
+      "text": "Your provincial riders need replacement horses after several animals became unfit for long journeys. Local breeders cannot supply enough this season, and the riders' regular patrols and messages are already delayed.",
+      "severity": "LIGHT",
+      "resourceId": "horses",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.horses"
+      ]
+    },
+    {
+      "id": "last_council:need/credit_wages",
+      "weight": 1,
+      "text": "Your House must pay a large season of wages before its estate income arrives. Its usual lender has withdrawn, and without another source of credit the House faces widespread unpaid workers and interrupted services.",
+      "severity": "SEVERE",
+      "resourceId": "credit",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.credit"
+      ]
+    },
+    {
+      "id": "last_council:need/credit_orders",
+      "weight": 1,
+      "text": "Merchants in your province need credit to pay for their next season's orders. Their usual lender has stopped making new loans, threatening the trade income on which several towns depend.",
+      "severity": "MEDIUM",
+      "resourceId": "credit",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:durnholt",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.credit"
+      ]
+    },
+    {
+      "id": "last_council:need/stone_roads",
+      "weight": 1,
+      "text": "Roads serving several of your towns need major repairs before winter. Their usual quarry cannot fill the stone order, and without enough material the towns face another season of slow and dangerous travel.",
+      "severity": "MEDIUM",
+      "resourceId": "stone",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:selwyn",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.stone"
+      ]
+    },
+    {
+      "id": "last_council:need/refuge_storm",
+      "weight": 1,
+      "text": "Storms have made homes across your province unsafe. Local shelters are full, and many displaced households need protected places to stay through winter while repairs are arranged in their communities.",
+      "severity": "SEVERE",
+      "resourceId": "refuge",
+      "applicableHouseIds": [
+        "last_council:harrowmere",
+        "last_council:brackenholt",
+        "last_council:morcant",
+        "last_council:rooke",
+        "last_council:tern",
+        "last_council:marwick",
+        "last_council:keld",
+        "last_council:talvern",
+        "last_council:ormont",
+        "last_council:bellayne",
+        "last_council:veyne",
+        "last_council:avenor",
+        "last_council:caldren",
+        "last_council:durnholt",
+        "last_council:wrenford"
+      ],
+      "incompatibilityTags": [
+        "need.refuge"
+      ]
+    }
+  ]
 }

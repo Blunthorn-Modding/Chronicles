@@ -51,7 +51,23 @@ def run():
         return value.get('content',value)
 
     def house_fields(value):
-        return {k:v for k,v in value.items() if k!='note'}
+        # The source codec omits empty optional maps and sorts set-valued fields.
+        set_fields = {'applicableHouseIds', 'incompatibleNeedTags', 'incompatibilityTags',
+                      'incompatibleSecretIds', 'resourcesOffered', 'resourcesRemoved'}
+        def canonical(item):
+            if isinstance(item, dict):
+                return {key: sorted(field) if key in set_fields else canonical(field)
+                        for key, field in item.items()
+                        if key != 'note' and not (key in {'numbers', 'incompatibleSecretIds'} and not field)
+                        and not (key == 'eligibility' and field == {
+                            'requiresOwnCandidate': False, 'requiresOtherCandidate': False, 'minimumHouses': 1})}
+            if isinstance(item, list):
+                return [canonical(field) for field in item]
+            return item
+        result = canonical(value)
+        if 'houseOffers' in result:
+            result['houseOffers'] = {house: sorted(offers) for house, offers in result['houseOffers'].items()}
+        return result
 
     def refusal(root,label,file):
         nonlocal server,log
@@ -77,7 +93,7 @@ def run():
     pools={'schema':1,'pools':[{'id':pool_id,'label':'Portable Council pool','entries':[
         {'eventId':'last_council:broken_seal','weight':7},{'eventId':'last_council:missing_ledger','weight':3}]}]}
     houses=json.loads((w.REPO/'campaigns/last-council/src/main/resources/data/last_council/chronicle/houses.json').read_text(encoding='utf-8'))
-    for house in houses['houses'].values():house['description']+='\n'+'Portable archive. '*100
+    for house in houses['houses'].values():house['description']+='\n'+'Portable archive. '*70
     for entry in houses['secrets']:entry['text']+='\n'+'Archive notes. '*250
     assert len(json.dumps(houses).encode())>65536
     try:

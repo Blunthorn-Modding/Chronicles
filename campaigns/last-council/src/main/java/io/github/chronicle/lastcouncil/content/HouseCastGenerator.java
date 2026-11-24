@@ -2,10 +2,15 @@ package io.github.chronicle.lastcouncil.content;
 
 import io.github.chronicle.core.lore.TextTemplate;
 import io.github.chronicle.core.lore.WeightedDraw;
+import io.github.chronicle.lastcouncil.content.CouncilContent.GoalTemplate;
+import io.github.chronicle.lastcouncil.content.CouncilContent.SecretKind;
+import io.github.chronicle.lastcouncil.content.CouncilContent.SecretTemplate;
 import io.github.chronicle.lastcouncil.house.*;
 import java.util.*;
 
 public final class HouseCastGenerator {
+    private static final long NEED_DRAW_SALT = 0x4E4545445F445241L;
+
     private HouseCastGenerator() {}
     /** Adds papers for one new owner without changing any committed papers. */
     public static HouseCast append(CouncilContent content, HouseRoster previousRoster, HouseCast committed,
@@ -30,21 +35,24 @@ public final class HouseCastGenerator {
         for (var assignment : nextRoster.assignments().values())
             if (!content.houses().containsKey(assignment.houseId())) throw new IllegalArgumentException("unknown assigned house");
         String house = nextRoster.assignments().get(newOwner).houseId();
+        validateGoalCapacity(content, nextRoster, newOwner);
         Random random = new Random(drawSeed);
         Set<String> used = reservedSecrets(content, previousRoster, committed);
-        var secretChoices = content.secrets().stream().filter(x -> !used.contains(x.id()) && x.applicableHouseIds().contains(house) && usable(x.text(),owners.size()))
+        var secretChoices = content.secrets().stream()
+                .filter(x -> !used.contains(x.id()) && x.applicableHouseIds().contains(house)
+                        && usable(x.text(),owners.size()) && eligibleKind(content, x))
                 .map(x -> new WeightedDraw.Entry<>(x.id(), x.weight(), x)).toList();
-        if(secretChoices.size()<content.secretsPerHouse())throw new IllegalArgumentException("Not enough unused eligible secrets for this House. Add secrets or adjust their applicable Houses; existing papers were preserved.");
+        if (secretChoices.size() < content.requiredSecretCount()) throw appendSecretScarcity(content);
         var ordered=WeightedDraw.draw(secretChoices,secretChoices.size(),random).stream().map(WeightedDraw.Entry::value).toList();
-        var selected=ordered.subList(0,content.secretsPerHouse());
+        var selected = chooseInitialAppendSecrets(content, ordered);
         if(!complete(content,nextRoster,newOwner,selected)){var search=new CompatibleSearch(content,nextRoster,ordered,List.of(newOwner));if(!search.run())throw new IllegalArgumentException(search.exhausted?"Variable dependency search reached its limit. Simplify legacy cross-secret references; existing papers were preserved.":"No unused secret combination can resolve this House's variables. Check legacy providers; existing papers were preserved.");selected=search.result.get(newOwner);}
         Map<String,String> facts = legacyFacts(selected);
         List<String> secrets = new ArrayList<>(), goals = new ArrayList<>();
         for (var secret : selected) secrets.add(render(secret.text(), content, nextRoster, owners, newOwner, localFacts(facts,secret), secret.numbers(), random));
-        var goalChoices = content.goals().stream().filter(x -> x.applicableHouseIds().contains(house) && usable(x.text(),owners.size()) && legacyGoalBound(x.text(),facts))
+        var goalChoices = content.goals().stream().filter(x -> eligibleGoal(x, nextRoster, newOwner) && legacyGoalBound(x.text(),facts))
                 .map(x -> new WeightedDraw.Entry<>(x.id(), x.weight(), x)).toList();
         for (var entry : WeightedDraw.draw(goalChoices, content.goalsPerHouse(), random))
-            goals.add(render(entry.value().text(), content, nextRoster, owners, newOwner, facts, Map.of(), random));
+            goals.add(renderGoal(entry.value(), content, nextRoster, owners, newOwner, facts, random));
         List<HouseCast.KnownSecret> knowledge = new ArrayList<>();
         for (UUID target : owners) if (!target.equals(newOwner)) {
             var papers = committed.papers().get(target);
@@ -55,8 +63,17 @@ public final class HouseCastGenerator {
         Map<UUID, HouseCast.HousePapers> result = new LinkedHashMap<>(committed.papers());
         result.put(newOwner, new HouseCast.HousePapers(house, secrets, goals, knowledge));
         selected.forEach(secret->used.add(secret.id()));
-        return new HouseCast(committed.castId(), nextRoster.revision(), committed.seed(), result,used);
+        Map<UUID, HouseCast.AssignedNeed> needs = new HashMap<>(committed.assignedNeeds());
+        Map<String, Set<String>> offers = committed.effectiveOffers();
+        if (offers != null) {
+            offers = new HashMap<>(offers);
+            putEffectiveOffers(offers, content, house, selected);
+            assignNeed(needs, new OptionalNeeds(content.drawRules().needs()), content, newOwner, house, selected,
+                    offers, drawSeed);
+        }
+        return new HouseCast(committed.castId(), nextRoster.revision(), committed.seed(), result, used, needs, offers);
     }
+
     public static HouseCast generate(CouncilContent content, HouseRoster roster, long seed) {
         Objects.requireNonNull(content); Objects.requireNonNull(roster);
         Random random = new Random(seed);
@@ -72,41 +89,152 @@ public final class HouseCastGenerator {
             for(var secret:assigned.get(owner)){used.add(secret.id());rendered.add(render(secret.text(),content,roster,owners,owner,localFacts(facts,secret),secret.numbers(),random));}
             secrets.put(owner,rendered);
         }
-        for(UUID owner:owners){String house=roster.assignments().get(owner).houseId();
-            var choices=content.goals().stream().filter(x->x.applicableHouseIds().contains(house)&&usable(x.text(),owners.size())&&legacyGoalBound(x.text(),assignedFacts.get(owner))).map(x->new WeightedDraw.Entry<>(x.id(),x.weight(),x)).toList();
-            List<String> rendered=new ArrayList<>();for(var entry:WeightedDraw.draw(choices,content.goalsPerHouse(),random))rendered.add(render(entry.value().text(),content,roster,owners,owner,assignedFacts.get(owner),Map.of(),random));goals.put(owner,rendered);
+        for (UUID owner : owners) {
+            Map<String, String> facts = assignedFacts.get(owner);
+            var choices = content.goals().stream()
+                    .filter(x -> eligibleGoal(x, roster, owner) && legacyGoalBound(x.text(), facts))
+                    .map(x -> new WeightedDraw.Entry<>(x.id(), x.weight(), x)).toList();
+            List<String> rendered = new ArrayList<>();
+            for (var entry : WeightedDraw.draw(choices, content.goalsPerHouse(), random))
+                rendered.add(renderGoal(entry.value(), content, roster, owners, owner, facts, random));
+            goals.put(owner, rendered);
         }
         for(UUID target:owners)for(String body:secrets.get(target))for(UUID observer:owners)
             if(!target.equals(observer)&&random.nextInt(100)<content.knowledgeChancePercent())knowledge.get(observer).add(new HouseCast.KnownSecret(roster.assignments().get(target).houseId(),body));
         Map<UUID,HouseCast.HousePapers> result=new LinkedHashMap<>();for(UUID owner:owners)result.put(owner,new HouseCast.HousePapers(roster.assignments().get(owner).houseId(),secrets.get(owner),goals.get(owner),knowledge.get(owner)));
-        return new HouseCast(castId,roster.revision(),seed,result,used);
+        Map<String, Set<String>> offers = new HashMap<>();
+        for (UUID owner : owners) {
+            putEffectiveOffers(offers, content, roster.assignments().get(owner).houseId(), assigned.get(owner));
+        }
+        var selector = new OptionalNeeds(content.drawRules().needs());
+        Map<UUID, HouseCast.AssignedNeed> needs = new HashMap<>();
+        for (UUID owner : owners) {
+            assignNeed(needs, selector, content, owner, roster.assignments().get(owner).houseId(),
+                    assigned.get(owner), offers, seed);
+        }
+        return new HouseCast(castId, roster.revision(), seed, result, used, needs, offers);
+    }
+
+    private static void putEffectiveOffers(Map<String, Set<String>> offers, CouncilContent content, String house,
+                                           List<SecretTemplate> selected) {
+        Set<String> effective = new HashSet<>(content.drawRules().houseOffers().getOrDefault(house, Set.of()));
+        selected.forEach(secret -> effective.addAll(secret.resourcesOffered()));
+        selected.forEach(secret -> effective.removeAll(secret.resourcesRemoved()));
+        if (!effective.isEmpty()) offers.put(house, Set.copyOf(effective));
+    }
+
+    private static void assignNeed(Map<UUID, HouseCast.AssignedNeed> needs, OptionalNeeds selector,
+                                   CouncilContent content, UUID owner, String house, List<SecretTemplate> selected,
+                                   Map<String, Set<String>> offers, long seed) {
+        var rules = selected.stream().map(SecretTemplate::needRule).toList();
+        long needSeed = NEED_DRAW_SALT ^ seed ^ owner.getMostSignificantBits()
+                ^ Long.rotateLeft(owner.getLeastSignificantBits(), 32);
+        selector.select(house, rules, offers, Set.of(), content.drawRules().optionalNeeds(), needSeed)
+                .ifPresent(need -> needs.put(owner, new HouseCast.AssignedNeed(need.id(), need.text())));
     }
 
     /** Capacity-only check; never renders papers, consumes a live seed or reveals an allocation. */
     public static void validateAssignments(CouncilContent content,HouseRoster roster){allocate(content,roster,new Random(0));}
 
+    private record SecretSlot(UUID owner, SecretKind kind) {}
+
+    private static boolean splitSecrets(CouncilContent content) {
+        return content.drawRules().secretDrawMode() == CouncilContent.SecretDrawMode.HOUSE_AND_GENERAL;
+    }
+
+    private static boolean eligibleKind(CouncilContent content, SecretTemplate secret) {
+        return !splitSecrets(content) || secret.kind() != SecretKind.UNCLASSIFIED;
+    }
+
+    private static List<SecretTemplate> chooseInitialAppendSecrets(CouncilContent content, List<SecretTemplate> ordered) {
+        if (!splitSecrets(content)) return ordered.subList(0, content.requiredSecretCount());
+        SecretTemplate house = ordered.stream().filter(s -> s.kind() == SecretKind.HOUSE).findFirst()
+                .orElseThrow(() -> appendSecretScarcity(content));
+        SecretTemplate general = ordered.stream().filter(s -> s.kind() == SecretKind.GENERAL).findFirst()
+                .orElseThrow(() -> appendSecretScarcity(content));
+        return List.of(house, general);
+    }
+
+    private static IllegalArgumentException appendSecretScarcity(CouncilContent content) {
+        String required = splitSecrets(content) ? "One unused eligible House secret and one general secret are required. "
+                : "Not enough unused eligible secrets for this House. ";
+        return new IllegalArgumentException(required + "Add secrets or adjust their applicable Houses; existing papers were preserved.");
+    }
+
     private static Map<UUID,List<CouncilContent.SecretTemplate>> allocate(CouncilContent content,HouseRoster roster,Random random){
-        var owners=roster.assignments().keySet().stream().sorted().toList();List<UUID> slots=new ArrayList<>();
+        var owners=roster.assignments().keySet().stream().sorted().toList();List<SecretSlot> slots=new ArrayList<>();
         for(UUID owner:owners){String house=roster.assignments().get(owner).houseId();if(!content.houses().containsKey(house))throw new IllegalArgumentException("unknown assigned house");
-            long goals=content.goals().stream().filter(g->g.applicableHouseIds().contains(house)&&usable(g.text(),owners.size())).count();
-            if(goals<content.goalsPerHouse())throw new IllegalArgumentException(content.houses().get(house).title()+" has too few eligible House goals. Add goals or adjust their applicable Houses; Other House needs another assigned House.");
-            for(int i=0;i<content.secretsPerHouse();i++)slots.add(owner);
+            validateGoalCapacity(content, roster, owner);
+            if (splitSecrets(content)) {
+                slots.add(new SecretSlot(owner, SecretKind.HOUSE));
+                slots.add(new SecretSlot(owner, SecretKind.GENERAL));
+            } else {
+                for (int i = 0; i < content.requiredSecretCount(); i++) slots.add(new SecretSlot(owner, SecretKind.UNCLASSIFIED));
+            }
         }
         Collections.shuffle(slots,random);Map<Integer,CouncilContent.SecretTemplate> matched=new HashMap<>();
-        var choices=content.secrets().stream().filter(s->usable(s.text(),owners.size())&&owners.stream().anyMatch(o->s.applicableHouseIds().contains(roster.assignments().get(o).houseId()))).map(s->new WeightedDraw.Entry<>(s.id(),s.weight(),s)).toList();
+        var choices=content.secrets().stream().filter(s->eligibleKind(content, s)&&usable(s.text(),owners.size())&&owners.stream().anyMatch(o->s.applicableHouseIds().contains(roster.assignments().get(o).houseId()))).map(s->new WeightedDraw.Entry<>(s.id(),s.weight(),s)).toList();
         var ordered=WeightedDraw.draw(choices,choices.size(),random).stream().map(WeightedDraw.Entry::value).toList();
         for(var secret:ordered){if(matched.size()==slots.size())break;place(secret,new HashSet<>(),slots,matched,roster);}
-        if(matched.size()!=slots.size())throw new IllegalArgumentException("Not enough unique eligible secrets for the assigned Houses. Each secret can be assigned once; add secrets, adjust applicable Houses or reduce secrets per House. Other House needs another assigned House.");
+        if (matched.size() != slots.size()) {
+            if (splitSecrets(content)) {
+                throw new IllegalArgumentException("Each assigned House needs one unique eligible House secret and one unique eligible general secret. Add secrets or adjust their applicable Houses.");
+            }
+            throw new IllegalArgumentException("Not enough unique eligible secrets for the assigned Houses. Each secret can be assigned once; add secrets, adjust applicable Houses or reduce secrets per House. Other House needs another assigned House.");
+        }
         Map<UUID,List<CouncilContent.SecretTemplate>> result=new LinkedHashMap<>();for(UUID owner:owners)result.put(owner,new ArrayList<>());
-        for(int i=0;i<slots.size();i++)result.get(slots.get(i)).add(matched.get(i));result.values().forEach(list->list.sort(Comparator.comparing(CouncilContent.SecretTemplate::id)));
+        for (int i = 0; i < slots.size(); i++) result.get(slots.get(i).owner()).add(matched.get(i));
+        result.replaceAll((owner, selected) -> orderedForPapers(content, selected));
         if(result.entrySet().stream().allMatch(e->complete(content,roster,e.getKey(),e.getValue())))return result;
         var search=new CompatibleSearch(content,roster,ordered);if(search.run())return search.result;
         throw new IllegalArgumentException(search.exhausted?"Variable dependency search reached its limit. Simplify legacy cross-secret references; no papers were committed.":"No unique assignment can resolve all secret and House-goal variables. Check number ranges and legacy variable providers.");
     }
+
+    private static List<SecretTemplate> orderedForPapers(CouncilContent content, List<SecretTemplate> selected) {
+        var order = splitSecrets(content)
+                ? Comparator.comparing(SecretTemplate::kind).thenComparing(SecretTemplate::id)
+                : Comparator.comparing(SecretTemplate::id);
+        return selected.stream().sorted(order).toList();
+    }
+
+    private static void validateGoalCapacity(CouncilContent content, HouseRoster roster, UUID owner) {
+        long available = content.goals().stream().filter(g -> eligibleGoal(g, roster, owner)).count();
+        if (available < content.goalsPerHouse()) {
+            var house = content.houses().get(roster.assignments().get(owner).houseId());
+            throw new IllegalArgumentException(house.title() + " has too few eligible House goals. Check applicable Houses, "
+                    + "candidate status and minimum cast size. Other House needs another assigned House.");
+        }
+    }
+
+    private static boolean eligibleGoal(GoalTemplate goal, HouseRoster roster, UUID owner) {
+        var assignment = roster.assignments().get(owner);
+        var rules = goal.eligibility();
+        int houseCount = roster.assignments().size();
+        return goal.applicableHouseIds().contains(assignment.houseId())
+                && usable(goal.text(), houseCount)
+                && houseCount >= rules.minimumHouses()
+                && (!rules.requiresOwnCandidate() || assignment.candidate())
+                && (!rules.requiresOtherCandidate() || roster.assignments().values().stream()
+                        .anyMatch(other -> !other.owner().equals(owner) && other.candidate()));
+    }
+
+    private static String renderGoal(GoalTemplate goal, CouncilContent content, HouseRoster roster,
+                                     List<UUID> owners, UUID owner, Map<String, String> facts, Random random) {
+        List<UUID> possibleTargets = owners;
+        if (goal.eligibility().requiresOtherCandidate() && requiresOther(goal.text())) {
+            possibleTargets = owners.stream().filter(id -> roster.assignments().get(id).candidate()).toList();
+        }
+        return render(goal.text(), content, roster, possibleTargets, owner, facts, Map.of(), random);
+    }
+
     private static boolean complete(CouncilContent content,HouseRoster roster,UUID owner,List<CouncilContent.SecretTemplate> selected){
+        for (SecretTemplate secret : selected) {
+            if (selected.stream().anyMatch(other -> secret.incompatibleSecretIds().contains(other.id()))) return false;
+        }
         Map<String,String> facts=legacyFacts(selected);
         for(var secret:selected){if(!legacyGoalBound(secret.text(),localFacts(facts,secret)))return false;var m=java.util.regex.Pattern.compile("\\$\\{number\\.([^}]+)}").matcher(secret.text());while(m.find())if(!secret.numbers().containsKey(m.group(1)))return false;}
-        String house=roster.assignments().get(owner).houseId();return content.goals().stream().filter(g->g.applicableHouseIds().contains(house)&&usable(g.text(),roster.assignments().size())&&legacyGoalBound(g.text(),facts)).count()>=content.goalsPerHouse();
+        return content.goals().stream().filter(g -> eligibleGoal(g, roster, owner)
+                && legacyGoalBound(g.text(), facts)).count() >= content.goalsPerHouse();
     }
     /** Old cross-secret fixed-value references may need a compatible combination, not a retry of live draws. */
     private static final class CompatibleSearch {
@@ -119,20 +247,32 @@ public final class HouseCastGenerator {
         boolean run(){return house(0);}
         boolean house(int index){if(index==owners.size())return true;return choose(index,0,new ArrayList<>());}
         boolean choose(int index,int start,List<CouncilContent.SecretTemplate> selected){
-            UUID owner=owners.get(index);if(selected.size()==content.secretsPerHouse()){
-                if(!complete(content,roster,owner,selected))return false;result.put(owner,List.copyOf(selected));if(house(index+1))return true;result.remove(owner);return false;}
-            var options=candidates.get(owner);if(options.size()-start<content.secretsPerHouse()-selected.size())return false;
-            var available=options.subList(start,options.size()).stream().filter(s->!used.contains(s.id())).toList();if(!potential(content,roster,owner,selected,available,content.secretsPerHouse()-selected.size()))return false;
-            for(int i=start;i<options.size();i++){var secret=options.get(i);if(used.contains(secret.id()))continue;if(--remaining<0){exhausted=true;return false;}
+            UUID owner=owners.get(index);
+            int slotsLeft = content.requiredSecretCount() - selected.size();
+            if(slotsLeft == 0){
+                if(!complete(content,roster,owner,selected))return false;
+                result.put(owner, splitSecrets(content) ? orderedForPapers(content, selected) : List.copyOf(selected));
+                if(house(index+1))return true;result.remove(owner);return false;}
+            var options=candidates.get(owner);if(options.size()-start<slotsLeft)return false;
+            var available=options.subList(start,options.size()).stream().filter(s->available(s, selected)).toList();if(!potential(content,roster,owner,selected,available,slotsLeft))return false;
+            for(int i=start;i<options.size();i++){var secret=options.get(i);if(!available(secret, selected))continue;if(--remaining<0){exhausted=true;return false;}
                 used.add(secret.id());selected.add(secret);if(choose(index,i+1,selected))return true;selected.removeLast();used.remove(secret.id());if(exhausted)return false;}
             return false;
+        }
+
+        private boolean available(SecretTemplate secret, List<SecretTemplate> selected) {
+            return !used.contains(secret.id()) && selected.stream().noneMatch(other ->
+                    (splitSecrets(content) && other.kind() == secret.kind())
+                            || secret.incompatibleSecretIds().contains(other.id())
+                            || other.incompatibleSecretIds().contains(secret.id()));
         }
     }
     private static Set<String> factKeys(String text){Set<String> keys=new HashSet<>();var m=java.util.regex.Pattern.compile("\\$\\{(fact\\.[^}]+)}").matcher(text);while(m.find())keys.add(m.group(1));return keys;}
     private static boolean potential(CouncilContent content,HouseRoster roster,UUID owner,List<CouncilContent.SecretTemplate> selected,List<CouncilContent.SecretTemplate> available,int slots){
         Map<String,String> known=legacyFacts(selected);Set<String> conflicts=new HashSet<>();selected.forEach(s->conflicts.addAll(s.facts().keySet()));conflicts.removeAll(known.keySet());
         for(var secret:selected){var needed=factKeys(secret.text());needed.removeAll(secret.facts().keySet());if(!canSupply(needed,known,conflicts,available,slots))return false;}
-        String house=roster.assignments().get(owner).houseId();return content.goals().stream().filter(g->g.applicableHouseIds().contains(house)&&usable(g.text(),roster.assignments().size())&&canSupply(factKeys(g.text()),known,conflicts,available,slots)).count()>=content.goalsPerHouse();
+        return content.goals().stream().filter(g -> eligibleGoal(g, roster, owner)
+                && canSupply(factKeys(g.text()), known, conflicts, available, slots)).count() >= content.goalsPerHouse();
     }
     private static boolean canSupply(Set<String> needed,Map<String,String> known,Set<String> conflicts,List<CouncilContent.SecretTemplate> available,int slots){
         needed.removeAll(known.keySet());if(needed.isEmpty())return true;if(slots==0||needed.stream().anyMatch(conflicts::contains))return false;
@@ -140,8 +280,19 @@ public final class HouseCastGenerator {
         return union.containsAll(needed)&&most>0&&(needed.size()+most-1)/most<=slots;
     }
     /** Augmenting paths preserve earlier selections while finding another eligible slot. */
-    private static boolean place(CouncilContent.SecretTemplate secret,Set<Integer> seen,List<UUID> slots,Map<Integer,CouncilContent.SecretTemplate> matched,HouseRoster roster){
-        for(int i=0;i<slots.size();i++){if(!secret.applicableHouseIds().contains(roster.assignments().get(slots.get(i)).houseId())||!seen.add(i))continue;var prior=matched.get(i);if(prior==null||place(prior,seen,slots,matched,roster)){matched.put(i,secret);return true;}}return false;
+    private static boolean place(SecretTemplate secret, Set<Integer> seen, List<SecretSlot> slots,
+                                 Map<Integer, SecretTemplate> matched, HouseRoster roster) {
+        for (int i = 0; i < slots.size(); i++) {
+            SecretSlot slot = slots.get(i);
+            if (slot.kind() != SecretKind.UNCLASSIFIED && slot.kind() != secret.kind()) continue;
+            if (!secret.applicableHouseIds().contains(roster.assignments().get(slot.owner()).houseId()) || !seen.add(i)) continue;
+            SecretTemplate prior = matched.get(i);
+            if (prior == null || place(prior, seen, slots, matched, roster)) {
+                matched.put(i, secret);
+                return true;
+            }
+        }
+        return false;
     }
     private static Set<String> reservedSecrets(CouncilContent content,HouseRoster previous,HouseCast cast){
         if(cast.usedSecretIds()!=null)return new HashSet<>(cast.usedSecretIds());

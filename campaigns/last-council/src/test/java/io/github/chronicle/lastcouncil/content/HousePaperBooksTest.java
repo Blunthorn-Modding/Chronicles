@@ -29,6 +29,14 @@ class HousePaperBooksTest {
         assertThrows(IllegalArgumentException.class,()->HousePaperBooks.build(content(),seen,a,Section.SECRETS,1));
         assertThrows(IllegalStateException.class,()->HousePaperBooks.build(content(),seen,UUID.randomUUID(),Section.SECRETS,0));
     }
+    @Test void optionalConcernAppearsOnlyInItsOwnersInformationCopy(){
+        var legacy=cast("Secret","Other",false);
+        var withNeed=new HouseCast(legacy.castId(),legacy.rosterRevision(),legacy.seed(),legacy.papers(),Set.of(),
+            Map.of(a,new HouseCast.AssignedNeed("need:grain","PRIVATE WINTER CONCERN")),Map.of());
+        assertTrue(text(HousePaperBooks.build(content(),withNeed,a,Section.INFORMATION,0)).contains("PRIVATE WINTER CONCERN"));
+        assertFalse(text(HousePaperBooks.build(content(),withNeed,b,Section.INFORMATION,0)).contains("PRIVATE WINTER CONCERN"));
+        assertFalse(text(HousePaperBooks.build(content(),withNeed,a,Section.SECRETS,0)).contains("PRIVATE WINTER CONCERN"));
+    }
     @Test void maximumUnicodeAndNewlineHeavyPapersRetainEveryCharacterAcrossVolumes(){
         String unicode="\uD83D\uDE00".repeat(4096);var value=cast(unicode,"Other",false);
         assertEquals(first.title()+"\n\n"+unicode,text(HousePaperBooks.build(content(),value,a,Section.SECRETS,0)));

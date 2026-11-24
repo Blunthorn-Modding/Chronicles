@@ -52,8 +52,8 @@ final class CouncilCatalogueScreen extends CouncilScreen {
     }
     @Override protected void init(){
         frame();int x=left+12,w=panelWidth-24,y=top+34;
-        String[] names={"Houses","Secrets","Goals","Knowledge"};Category[] categories=Category.values();int each=(w-6)/4;
-        for(int i=0;i<4;i++){final Category c=categories[i];button(names[i],x+i*(each+2),y,each,()->send(Action.VIEW,c,"",0,0,0)).active=c!=view.category();}
+        String[] names={"Houses","Secrets","Goals","Knowledge","Needs"};Category[] categories=Category.values();int each=(w-8)/5;
+        for(int i=0;i<names.length;i++){final Category c=categories[i];button(names[i],x+i*(each+2),y,each,()->send(Action.VIEW,c,"",0,0,0)).active=c!=view.category();}
         int bottom=top+panelHeight-38, contentY=y+24, contentH=bottom-contentY-3;
         boolean compact=panelWidth<380;int listW=compact?w:Math.max(100,w/3),listH=compact?Math.min(48,contentH/3):contentH;
         if(view.category()!=Category.KNOWLEDGE){

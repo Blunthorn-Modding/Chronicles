@@ -50,8 +50,15 @@ public final class HouseEnrollmentStore {
         if(cast.usedSecretIds()==null)throw new IllegalArgumentException("New enrollment requires used secret IDs");
         item.add("papers",castJson.getAsJsonObject("papers").get(owner.toString()).deepCopy());
         item.add("usedSecretIds",castJson.getAsJsonArray("usedSecretIds").deepCopy());
+        boolean hasEffectiveOffers = cast.effectiveOffers() != null;
+        if (hasEffectiveOffers) {
+            var offers = castJson.getAsJsonObject("effectiveOffers").get(roster.assignments().get(owner).houseId());
+            item.add("effectiveOffers", offers == null ? JsonNull.INSTANCE : offers.deepCopy());
+            var need = castJson.getAsJsonObject("assignedNeeds").get(owner.toString());
+            if (need != null) item.add("assignedNeed", need.deepCopy());
+        }
         JsonArray updated=entries.deepCopy();updated.add(item);
-        JsonObject root=new JsonObject();root.addProperty("schema",2);root.addProperty("baseFingerprint",fingerprint);root.add("entries",updated);
+        JsonObject root=new JsonObject();root.addProperty("schema",hasEffectiveOffers ? 3 : 2);root.addProperty("baseFingerprint",fingerprint);root.add("entries",updated);
         byte[] bytes=(root+"\n").getBytes(StandardCharsets.UTF_8);
         if(bytes.length>MAX_BYTES||!decode(bytes).equals(next))throw new IOException("Late House enrollment exceeds its validated bounds");
         storage.save(bytes); // No new membership/papers become visible before this succeeds.
@@ -61,13 +68,22 @@ public final class HouseEnrollmentStore {
         try {
             JsonObject root=object(bytes);exact(root,"schema","baseFingerprint","entries");
             long schema=number(root.get("schema"));
-            if((schema!=1&&schema!=2)||!fingerprint.equals(string(root.get("baseFingerprint"))))throw new IllegalArgumentException("Enrollment baseline differs");
+            if((schema!=1&&schema!=2&&schema!=3)||!fingerprint.equals(string(root.get("baseFingerprint"))))throw new IllegalArgumentException("Enrollment baseline differs");
             if(baseline.cast()==null)throw new IllegalArgumentException("Enrollment requires an issued cast");
+            if ((schema == 3) != (baseline.cast().effectiveOffers() != null)) {
+                throw new IllegalArgumentException("Enrollment offer history differs from original cast");
+            }
             JsonArray all=root.getAsJsonArray("entries");if(all.size()>HouseRoster.MAX_HOUSES)throw new IllegalArgumentException("Too many enrollments");
             Snapshot value=baseline;
             for(JsonElement element:all){
                 JsonObject item=element.getAsJsonObject();boolean hasIds=item.has("usedSecretIds");
-                if(hasIds&&schema==2)exact(item,"owner","candidate","drawSeed","papers","usedSecretIds");
+                if (schema == 3) {
+                    if (item.has("assignedNeed")) {
+                        exact(item,"owner","candidate","drawSeed","papers","usedSecretIds","effectiveOffers","assignedNeed");
+                    } else {
+                        exact(item,"owner","candidate","drawSeed","papers","usedSecretIds","effectiveOffers");
+                    }
+                } else if(hasIds&&schema==2)exact(item,"owner","candidate","drawSeed","papers","usedSecretIds");
                 else exact(item,"owner","candidate","drawSeed","papers");
                 UUID owner=UUID.fromString(string(item.get("owner")));if(!owner.toString().equals(string(item.get("owner"))))throw new IllegalArgumentException("Noncanonical owner");
                 number(item.get("drawSeed"));
@@ -78,7 +94,15 @@ public final class HouseEnrollmentStore {
                 HouseRoster roster=new HouseRoster(Math.addExact(value.roster().revision(),1),assignments);
                 JsonObject cast=BookConfig.strictObject(new String(HouseCastStore.encode(value.cast()),StandardCharsets.UTF_8));
                 cast.addProperty("rosterRevision",roster.revision());cast.getAsJsonObject("papers").add(owner.toString(),paper.deepCopy());
-                if(hasIds){cast.addProperty("schema",2);cast.add("usedSecretIds",item.get("usedSecretIds").deepCopy());}
+                if (schema == 3) {
+                    cast.add("usedSecretIds", item.get("usedSecretIds").deepCopy());
+                    if (item.has("assignedNeed")) {
+                        cast.getAsJsonObject("assignedNeeds").add(owner.toString(), item.get("assignedNeed").deepCopy());
+                    }
+                    if (!item.get("effectiveOffers").isJsonNull()) {
+                        cast.getAsJsonObject("effectiveOffers").add(house, item.get("effectiveOffers").deepCopy());
+                    }
+                } else if(hasIds){cast.addProperty("schema",2);cast.add("usedSecretIds",item.get("usedSecretIds").deepCopy());}
                 else {cast.addProperty("schema",1);cast.remove("usedSecretIds");}
                 Snapshot next=new Snapshot(roster,HouseCastStore.decode(cast.toString().getBytes(StandardCharsets.UTF_8)));
                 validateAddition(value,next);value=next;
@@ -97,8 +121,19 @@ public final class HouseEnrollmentStore {
         if(before.cast()==null||after.cast()==null||after.roster().revision()!=Math.addExact(before.roster().revision(),1)
             ||after.roster().assignments().size()!=before.roster().assignments().size()+1
             ||!after.cast().castId().equals(before.cast().castId())||after.cast().seed()!=before.cast().seed())throw new IllegalArgumentException("Expected one late House addition");
+        var oldOffers = before.cast().effectiveOffers();
+        var newOffers = after.cast().effectiveOffers();
+        if ((oldOffers == null) != (newOffers == null)) {
+            throw new IllegalArgumentException("Enrollment cannot change whether existing offers are known");
+        }
         before.roster().assignments().forEach((owner,a)->{
             if(!a.equals(after.roster().assignments().get(owner))||!before.cast().papers().get(owner).equals(after.cast().papers().get(owner)))throw new IllegalArgumentException("Existing assignment or papers changed");
+            if (!Objects.equals(before.cast().assignedNeeds().get(owner), after.cast().assignedNeeds().get(owner))) {
+                throw new IllegalArgumentException("Existing House need changed");
+            }
+            if (oldOffers != null && !Objects.equals(oldOffers.get(a.houseId()), newOffers.get(a.houseId()))) {
+                throw new IllegalArgumentException("Existing effective offers changed");
+            }
         });
         Set<String> oldIds=before.cast().usedSecretIds(),newIds=after.cast().usedSecretIds();
         if(oldIds!=null){

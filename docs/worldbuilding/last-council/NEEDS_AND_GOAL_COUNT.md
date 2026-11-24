@@ -2,8 +2,32 @@
 
 [Workbook](README.md) · [Houses](HOUSES.md) · [Goals](GOALS.md) · [Rough map](MAP.md)
 
-> **Design analysis · 23 November 2026.** The configurable goal count is requested.
-> Needs are being reconsidered, not approved or implemented.
+> **Direction confirmed · 23 November 2026.** Automatic optional needs are
+> requested. The earlier comparison below remains the design rationale;
+> live-draw integration and the new authoring controls are not finished.
+
+## The chosen background draw
+
+Each selected House entry and general secret has author metadata:
+**Maximum extra need: None / Light / Medium / Severe**. The lower limit wins.
+Medium plus Severe allows at most Medium; either None blocks an extra need.
+This is the allowed *additional* pressure, not a measure of the secret itself.
+
+The draw checks the resources that other participating Houses can actually
+offer after applying their selected private information. It then chooses
+at most one suitable need, respecting the receiving House and conflicting
+facts. It never changes a secret to manufacture a supplier.
+
+The player receives one private paragraph in House information, with no
+manual dealing, new menu, score or resource counter. A skipped or unsuitable
+draw adds nothing. Alternative ways to address a need remain open.
+
+The chance of an extra need is configurable and starts at 50% in the new
+Last Council defaults. These metadata fields are separate from
+Chronicle gameplay Flags and Events.
+
+See the [implementation slices](../../work-packages/last-council/OPTIONAL_NEEDS_IMPLEMENTATION_PLAN.md)
+and [authoring prototype](../../design/last-council-needs.html).
 
 ## The gap in the current design
 
@@ -29,8 +53,8 @@ is called a secret or a need.
 | Add a full resource-needs system | Houses require specified quantities of food, fuel, weapons or transport. | Scarcity, capacity, absent suppliers and fulfilment become an economic game to manage. |
 | Replace pure supply entries | Every House entry centres on a political opportunity, vulnerability or dispute without relying on a buyer. | Resource bargaining becomes less important to House identity and play. |
 
-**My recommendation:** if resource trading remains an important part of the
-experience, try broad, optional needs in a paper test. Do not build a full
+The earlier recommendation was to try broad, optional needs in a paper test
+if resource trading remains an important part of the experience. Avoid a full
 resource ledger. If we decide against needs and want every House entry to
 carry its own political stake, revise the pure supply entries. We can also
 accept occasional unused offers. Adding more goals alone will not reliably
@@ -42,7 +66,8 @@ That question must be part of the visible situation. We should not assume
 that players know it exists or make the Chancellor invent a buyer whenever
 an offer fails.
 
-This is a proposed next design step, not a decision to add another mechanic.
+The owner has now chosen the automatic optional-needs direction described
+above. The comparison remains useful for avoiding an economic simulation.
 
 ## What a lightweight need could mean
 
@@ -61,8 +86,7 @@ penalty, troop counter, purchase checklist or success score. An agreement
 can help a player feel secure without the mod judging their solution.
 
 The examples are alternatives, not a new pool or additional cards already
-assigned to the Houses. We would write that pool only after choosing this
-direction.
+assigned to the Houses. The reusable pool and its metadata are listed in [Optional needs content](OPTIONAL_NEEDS_CONTENT.md).
 
 Not every House should need wheat, and not every resource should have a
 guaranteed buyer. Refusing an offer must remain a valid choice. Competition
@@ -195,6 +219,5 @@ recognise their stakes, and whether needs crowd out their political goals.
 Also check whether a player can refuse a deal and still find something
 meaningful to do. No scoring system is required for that review.
 
-Neither version has been playtested with this revised content. The needs
-direction remains open; the requested House identities, map and configurable
-goal-count notes do not commit us to it.
+The remaining playtest is whether the extra concerns make bargaining easier
+without crowding out the two main goals.

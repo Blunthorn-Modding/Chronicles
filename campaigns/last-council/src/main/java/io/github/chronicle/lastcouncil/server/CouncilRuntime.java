@@ -167,7 +167,7 @@ public final class CouncilRuntime {
             var assignment=state.rosterSnapshot().assignments().get(player.getUuid());String houseId=assignment==null?"":assignment.houseId();
             List<String> all=new ArrayList<>();String message="";
             if(assignment==null)message=isChancellor(player.getEntityWorld().getServer(),player.getUuid())?"As Chancellor, you do not represent a house.":"Your house has not been assigned yet.";
-            else if(request.section()==Section.INFORMATION){var h=state.content.houses().get(houseId);all.add(h.reputation());all.add(h.description());all.add(h.interests());}
+            else if(request.section()==Section.INFORMATION){var h=state.content.houses().get(houseId);all.add(h.reputation());all.add(h.description());all.add(h.interests());if(state.cast!=null){var need=state.cast.assignedNeeds().get(player.getUuid());if(need!=null)all.add(need.text());}}
             else if(state.cast==null)message="Your house papers have not been issued yet.";
             else{
                 var papers=state.cast.papers().get(player.getUuid());

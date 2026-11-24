@@ -24,8 +24,8 @@ private alternative per House, alongside a separate
 | [H12 — Avenor](#h12--avenor) | Guild-led manufacturing towns |
 | [H13 — Caldren](#h13--caldren) | Credit, lending and investment |
 | [H14 — Durnholt](#h14--durnholt) | Quarries and royal construction |
-| [H15 — Selwyn](#h15--selwyn) | Crown estates, accounts and provisioning |
-| [H16 — Wrenford](#h16--wrenford) | Relief network and public goodwill |
+| [H15 — Selwyn](#h15--selwyn) | Inland strongholds and garrisons |
+| [H16 — Wrenford](#h16--wrenford) | Street networks, messengers and shelters |
 
 ## H01 — Harrowmere
 
@@ -645,91 +645,91 @@ quarry wages across the hills.
 
 ## H15 — Selwyn
 
-**Public.** Selwyn manages supplies and accounts for several Crown estates. Its
-stewards know the estate stores, the rents that fund purchases and the
-carriers who move goods for the Crown. That work gives the House a close
-view of royal provisioning across the realm.
+**Public.** Selwyn holds inland strongholds and maintains garrisons in service of
+the Crown. Its fortified refuges shelter people and supplies in troubled
+times, while the roads between them support movement across the kingdom.
+The House must find people and provisions to keep them ready.
 
 **Private alternatives**
 
-### H15-I01 — The Crown's winter surplus
+### H15-I01 — Space in the strongholds
 
-Selwyn's delivery records show a surplus in the Crown's estate stores large
-enough to feed several provinces through winter. The Treasury has given the
-Council a much lower figure. The grain still belongs to the Crown, and no
-buyers have paid for it.
+Selwyn has room and provisions in its inland strongholds to shelter the
+households and supplies of several provinces through winter. The
+garrisons can receive them if Selwyn arranges transport and agrees with
+the Houses concerned on what each will contribute.
 
-### H15-I02 — The unpaid royal deliveries
+### H15-I02 — Garrisons awaiting pay
 
-Selwyn borrowed to pay carriers and farmers for the Crown's winter supply
-runs. The Treasury missed the repayment it agreed to make on delivery.
-Selwyn's lenders can claim its own farm rents next month, and the carriers
-are refusing further royal orders without payment up front.
+The Crown has not repaid Selwyn for maintaining its inland garrisons.
+The House borrowed to cover their wages and provisions, and repayment is
+due soon. Without new funds, Selwyn must reduce the garrisons or sell a
+substantial part of its estates.
 
-### H15-I03 — The winter freight offer
+### H15-I03 — A chain of safe passage
 
-Selwyn's independent carriers have offered it fixed rates for their entire
-winter schedule. They can move grain, fuel and heavy goods through several
-provinces after regular services end. Selwyn can name the customers and
-routes for that schedule.
+Selwyn's strongholds have agreed to provide guarded stops and fresh
+horses for urgent convoys travelling between several provinces. Their
+stores can support a limited number of journeys this season. Selwyn can
+offer places on the route to other Houses.
 
-### H15-I04 — The estate accounts the Council hasn't seen
+### H15-I04 — Stores promised twice
 
-Selwyn kept signed orders diverting estate rents from the Crown's supply
-budget to the royal household. The Council's accounts show the money as
-available for deliveries. Restoring the missing income would cover much of
-the Crown's winter purchasing.
+Selwyn promised the same reserve of food and fuel to two of its
+strongholds. Both garrisons have already counted it in their winter
+plans. Supplying one will leave the other short unless Selwyn secures a
+large replacement before winter.
 
-### H15-I05 — Farms the Crown will lease
+### H15-I05 — Repairs due at the refuges
 
-Selwyn's survey identified several Crown farms that will be leased next
-season. The Treasury's signed agreement gives Selwyn first choice of the
-leases at their current rents and allows it to pass them to other Houses. The
-farms have ample winter stores and good river access.
+Several of Selwyn's fortified refuges need major repairs before they can
+shelter people safely through winter. The Crown paid the House for that
+work, but Selwyn used the money to cover garrison wages. The Crown can
+demand repayment if the work remains unfinished.
 
 ## H16 — Wrenford
 
-**Public.** Wrenford supports a network of kitchens, hospitals and shelters serving
-people across the kingdom. Donors, mills and local groups help fund and
-run its relief work. The House's connections to that network and its
-public goodwill give it influence beyond its estates.
+**Public.** Wrenford is the noble patron of a loose network of beggars, street
+messengers and other contacts across the kingdom's towns. Kitchens and
+shelters funded by the House support that network. Its influence rests
+on relationships with people who know their own streets and communities.
 
 **Private alternatives**
 
-### H16-I01 — A winter food fund
+### H16-I01 — The governors' private post
 
-The mills that fund Wrenford's kitchens earned enough to buy and deliver
-winter food across `${number.relief}` provinces. The mills have transferred
-the money to the House. Their agreement lets Wrenford choose which provinces
-receive it and name partners to handle distribution.
+Wrenford's couriers carry reports from provincial governors to the Crown.
+The House keeps copies before forwarding them. The reports show that the
+Crown's largest inland garrison has received no winter supplies, although
+the Treasury has recorded the deliveries as paid and complete.
 
-### H16-I02 — The donors' funding pledge
+### H16-I02 — A route for people in hiding
 
-Wrenford's largest donors have pledged enough to match the Crown's normal
-annual relief budget. Their pledges take effect if the Council gives the fund
-a regular share of royal market fees. The donors have asked Wrenford to
-present their offer on their behalf.
+Contacts at kitchens and shelters have arranged discreet lodging and
+onward travel across several provinces for people seeking refuge. The
+route depends on local hosts agreeing to help and has room for only a
+limited number of travellers this season.
 
-### H16-I03 — A contract under review
+### H16-I03 — A network divided
 
-Wrenford promised a winter of cheap flour to several large towns. The price
-depends on a Crown contract supplying its mills with grain at the old rate.
-The contract expires this month. At current grain prices, keeping those
-promises would use up the mills' annual earnings.
+Several groups in Wrenford's street network refuse to work with one
+another after a dispute over payments. Each controls contacts in
+different towns. Unless the dispute is settled, messages and travellers
+cannot pass reliably across the whole network.
 
-### H16-I04 — The notes held by grain suppliers
+### H16-I04 — Donors and exposed contacts
 
-Wrenford's kitchens have paid their suppliers in notes guaranteed by the
-House. A group of grain merchants now holds most of them and can require
-payment together before winter. Wrenford would have to sell its mills if the
-merchants all asked for cash.
+Wrenford used money pledged for its kitchens to pay street informants.
+Records identifying both the payments and several contacts have reached
+a donor. If the records become public, the House could lose major relief
+funding and its contacts could be exposed.
 
-### H16-I05 — Priority at the mills
+### H16-I05 — The tax collectors' payments
 
-Wrenford expanded its largest mills to take a royal order that was cancelled.
-The new capacity can turn several provinces' winter grain into flour.
-Wrenford can reserve the mill time for partner Houses at a fixed price before
-it opens bookings to merchants.
+Wrenford has proof that royal tax collectors charged several towns twice
+and kept the difference. The records name the collectors and the officials
+protecting them. Those officials fund much of Wrenford's street network in
+exchange for keeping the evidence private.
 
 ## Author notes
 
@@ -746,8 +746,12 @@ The ranges include both endpoints.
 | H07-I01 | `${number.companies}` | 3–6 | Cavalry companies Keld can supply with riding horses |
 | H12-I01 | `${number.wagon_provinces}` | 2–4 | Provinces whose winter supplies the new wagons can carry |
 | H14-I03 | `${number.roads}` | 2–4 | Provinces whose main road works Durnholt can supply with stone |
-| H16-I01 | `${number.relief}` | 2–4 | Provinces the mills' food fund can supply through winter |
 
 Check that the selected private entry and the general secret can both be
 true. For entries involving Rheven or Vask, check that the named country
 and any trade or border crossings mentioned fit the setup.
+
+Selwyn's strongholds and garrisons describe forces outside the palace. They
+do not put the palace guards under its representative's command. Wrenford's
+contacts supply authored reports; they do not automatically reveal another
+player's private papers.
