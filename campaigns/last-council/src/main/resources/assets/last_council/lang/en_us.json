@@ -1,4 +1,8 @@
 {
+  "painting.last_council.the_last_council.title": "The Last Council",
+  "last_council.list.range": "%1$s–%2$s of %3$s",
+  "last_council.list.previous": "Previous",
+  "last_council.list.next": "Next",
   "key.last_council.ballot.open": "Open current ballot",
   "message.last_council.ballot.open": "Council ballot open: %1$s. Press %2$s or use %3$s.",
   "message.last_council.ballot.command": "Council ballot open: %1$s. Use %2$s.",

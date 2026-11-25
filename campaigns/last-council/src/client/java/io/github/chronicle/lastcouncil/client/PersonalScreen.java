@@ -85,13 +85,13 @@ public final class PersonalScreen extends CouncilScreen {
                 .sorted(Comparator.comparing(house->!canReadOtherHouse(house)))
                 .map(house->new Choice(house.id(),house.title(),canReadOtherHouse(house)))
                 .toList();
-        var selected=others.stream().filter(this::canReadOtherHouse)
-                .filter(house->house.id().equals(otherHouse)).findFirst()
-                .or(()->others.stream().filter(this::canReadOtherHouse).findFirst()).orElse(null);
-        otherHouse=selected==null?"":selected.id();
         int list=panelWidth<380?98:142;
-        rows("houses",choices,otherHouse,x,y,list,h,id->{otherHouse=id;clearAndInit();});
-        if(selected==null){body("No other Houses are assigned in this game.",x+list+6,y,w-list-6,h);return;}
+        otherHouse = pagedRows("houses", choices, otherHouse, x, y, list, h, id -> {
+            otherHouse = id;
+            rebuildPreservingFocus();
+        });
+        var selected = others.stream().filter(house -> house.id().equals(otherHouse)).findFirst().orElse(null);
+        if(selected==null){body("No assigned Houses on this page.",x+list+6,y,w-list-6,h);return;}
         List<SectionCard> cards=new ArrayList<>();
         cards.add(new SectionCard("House",selected.title()));
         cards.add(new SectionCard("Reputation",selected.reputation()));

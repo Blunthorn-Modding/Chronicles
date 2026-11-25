@@ -1,4 +1,8 @@
 {
+  "painting.last_council.the_last_council.title": "Der letzte Rat",
+  "last_council.list.range": "%1$s–%2$s von %3$s",
+  "last_council.list.previous": "Zurück",
+  "last_council.list.next": "Weiter",
   "key.last_council.ballot.open": "Aktuelle Abstimmung öffnen",
   "message.last_council.ballot.open": "Ratsabstimmung offen: %1$s. Drücke %2$s oder nutze %3$s.",
   "message.last_council.ballot.command": "Ratsabstimmung offen: %1$s. Nutze %2$s.",

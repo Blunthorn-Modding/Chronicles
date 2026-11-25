@@ -54,3 +54,15 @@ The next gate is this bundled native UI and interruption/recess/pacing review. U
 With active play and Editing/Building Mode off, two participating House representatives and the separately assigned Chancellor open the lectern at0,65,2. A representative creates a public/private draft with exact multiline terms and the other representative. Each signs individually. Everyone returns to this same lectern before the Chancellor sanctifies. Closing/reopening must retain unchanged signatures; editing a draft must clear them. A party can record a breach of an active agreement. A third House should see public agreements but no private titles, terms, breaches or history. Refused draft submissions should retain the input. The create form uses a separate representative picker; it does not crowd the terms.
 
 These are initial house agreements only. Active amendments, realm ratification and automatic war/peace effects are not part of this build. Human treaty UI/ceremony acceptance is explicitly deferred to the next review cycle, without blocking independent development. The unrelated multiplayer complication/recess/Regency review remains explicitly deferred until the owner has enough testers.
+
+## Other Houses and the Council painting
+
+**Other houses** shows a numbered range and total below the list. Use **Previous** and **Next**, or scroll over the House list, to move between complete pages.
+
+**The Last Council** is a vanilla painting variant, five blocks wide and four blocks tall. With Creative operator items enabled, search for the painting by title. This command gives you the same painting.
+
+```mcfunction
+/give @s minecraft:painting[minecraft:painting/variant="last_council:the_last_council"]
+```
+
+Place it on a clear 5×4 wall. The title and artwork ship with The Last Council.

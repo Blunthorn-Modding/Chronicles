@@ -9,6 +9,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.text.OrderedText;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -24,20 +25,51 @@ abstract class CouncilScreen extends Screen {
     private final List<Reading> readings=new ArrayList<>();
     private final Map<String,Integer> listOffsets=new HashMap<>();
     private final List<ListArea> lists=new ArrayList<>();
-    private record ListArea(String key,int x,int y,int w,int h,int size,int rows) { }
+    private record ListArea(String key,int x,int y,int w,int h,int maxPosition) { }
     protected void rows(String key,List<Choice> choices,String selected,int x,int y,int w,int h,Consumer<String> select){rows(key,choices,selected,x,y,w,h,true,select);}
     protected void rows(String key,List<Choice> choices,String selected,int x,int y,int w,int h,boolean enabled,Consumer<String> select){
         int count=Math.max(1,(h-24)/22), max=Math.max(0,choices.size()-count);
         int offset=Math.clamp(listOffsets.getOrDefault(key,0),0,max);listOffsets.put(key,offset);
-        lists.add(new ListArea(key,x,y,w,h,choices.size(),count));
-        for(int i=offset;i<Math.min(choices.size(),offset+count);i++){
-            Choice c=choices.get(i);String label=(c.id().equals(selected)?"> ":"")+c.label();
-            var row=button(textRenderer.trimToWidth(label,w-8),x,y+(i-offset)*22,w,()->select.accept(c.id()));
-            row.active=enabled&&c.selectable();
-            row.setTooltip(Tooltip.of(Text.literal(c.label())));
-        }
+        lists.add(new ListArea(key,x,y,w,h,max));
+        choiceRows(choices.subList(offset, Math.min(choices.size(), offset + count)), selected, x, y, w, enabled, select);
         if(max>0){int half=(w-4)/2;button("Up",x,y+h-20,half,()->{listOffsets.put(key,Math.max(0,offset-count));clearAndInit();}).active=offset>0;
             button("Down",x+half+4,y+h-20,half,()->{listOffsets.put(key,Math.min(max,offset+count));clearAndInit();}).active=offset<max;}
+    }
+    protected String pagedRows(String key, List<Choice> choices, String selected, int x, int y, int w, int h,
+                               Consumer<String> select) {
+        int rows = Math.max(1, (h - 38) / 22);
+        int lastPage = Math.max(0, (choices.size() - 1) / rows);
+        int page = Math.clamp(listOffsets.getOrDefault(key, 0), 0, lastPage);
+        listOffsets.put(key, page);
+        lists.add(new ListArea(key, x, y, w, h, lastPage));
+        int from = page * rows;
+        int to = Math.min(choices.size(), from + rows);
+        List<Choice> visible = choices.subList(from, to);
+        String active = visible.stream().filter(Choice::selectable).map(Choice::id)
+                .filter(selected::equals).findFirst()
+                .or(() -> visible.stream().filter(Choice::selectable).map(Choice::id).findFirst()).orElse("");
+        choiceRows(visible, active, x, y, w, true, select);
+        addDrawableChild(new TextWidget(x, y+h-34, w, 10,
+                Text.translatable("last_council.list.range", from + 1, to, choices.size()), textRenderer));
+        if (lastPage > 0) {
+            int half = (w-4)/2;
+            button(Text.translatable("last_council.list.previous").getString(), x, y+h-20, half,
+                    () -> { listOffsets.put(key, page - 1); rebuildPreservingFocus(); }).active = page > 0;
+            button(Text.translatable("last_council.list.next").getString(), x+half+4, y+h-20, half,
+                    () -> { listOffsets.put(key, page + 1); rebuildPreservingFocus(); }).active = page < lastPage;
+        }
+        return active;
+    }
+
+    private void choiceRows(List<Choice> choices, String selected, int x, int y, int w, boolean enabled,
+                            Consumer<String> select) {
+        for (int index = 0; index < choices.size(); index++) {
+            Choice choice = choices.get(index);
+            String label = (choice.id().equals(selected) ? "> " : "") + choice.label();
+            var row = button(textRenderer.trimToWidth(label,w-8), x, y+index*22, w, () -> select.accept(choice.id()));
+            row.active = enabled && choice.selectable();
+            row.setTooltip(Tooltip.of(Text.literal(choice.label())));
+        }
     }
     protected void compactRows(String key,List<Choice> choices,String selected,int x,int y,int w,boolean enabled,Consumer<String> select){
         int saved=listOffsets.getOrDefault(key,0);
@@ -92,7 +124,10 @@ abstract class CouncilScreen extends Screen {
             cardOffsets.put(stack.key,Math.clamp(cardOffsets.getOrDefault(stack.key,0)-(int)Math.signum(vertical)*30,0,max));rebuildPreservingFocus();return true;
         }
         for(ListArea a:lists) if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h){
-            int max=Math.max(0,a.size-a.rows);listOffsets.put(a.key,Math.clamp(listOffsets.getOrDefault(a.key,0)-(int)Math.signum(vertical),0,max));clearAndInit();return true;
+            int before = listOffsets.getOrDefault(a.key, 0);
+            int after = Math.clamp(before - (int)Math.signum(vertical), 0, a.maxPosition);
+            if (before != after) { listOffsets.put(a.key, after); rebuildPreservingFocus(); }
+            return true;
         }
         for(Reading r:readings) if(mx>=r.x&&mx<r.x+r.w&&my>=r.y&&my<r.y+r.h){
             int max=Math.max(0,r.lines.size()-(r.h/10));

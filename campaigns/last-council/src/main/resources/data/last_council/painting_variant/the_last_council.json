@@ -1,0 +1,9 @@
+{
+  "asset_id": "last_council:the_last_council",
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.last_council.the_last_council.title"
+  },
+  "width": 5
+}

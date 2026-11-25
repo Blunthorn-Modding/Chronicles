@@ -74,14 +74,14 @@ def command(server, log, text, expected):
     await_log(server, log, expected, after, timeout=25)
 
 
-def run(host_path, version):
+def run(host_path, version, core_version, modes=('fresh', 'live')):
     w.require_eula()
     w.validate_server_runtime()
     with socket.socket() as socket_probe:
         socket_probe.bind(('127.0.0.1', 25576))
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as socket_probe:
         socket_probe.bind(('127.0.0.1', 24456))
-    jars = [w.REPO / 'core/build/libs' / f'chronicle_core-{version}.jar',
+    jars = [w.REPO / 'core/build/libs' / f'chronicle_core-{core_version}.jar',
             w.REPO / 'campaigns/last-council/build/libs' / f'last_council-{version}.jar']
     launch = read(w.REPO / 'campaigns/last-council/build/smoke/client-launch.json')
     reports = w.REPORTS / ('council-live-replay-' + version)
@@ -89,7 +89,7 @@ def run(host_path, version):
     report = {'result': 'FAIL', 'jars': {jar.name: w.digest(jar) for jar in jars}, 'checks': [], 'fixtures': []}
     try:
         with zipfile.ZipFile(host_path) as host:
-            for mode in ('fresh', 'live'):
+            for mode in modes:
                 root = fixture(host, jars, mode == 'fresh')
                 report['fixtures'].append(str(root))
                 temp = root / 'tmp'
@@ -113,6 +113,8 @@ def run(host_path, version):
                             command(server, log, 'forceload add 32 32', 'to be force loaded')
                             command(server, log, 'setblock 32 72 32 minecraft:chest', 'Changed the block at')
                             command(server, log, 'item replace block 32 72 32 container.0 with minecraft:diamond 7', 'Diamond')
+                            command(server, log, 'forceload add -2 -3 2 -3', 'to be force loaded')
+                            command(server, log, 'fill -2 65 -3 2 68 -3 minecraft:stone', 'Successfully filled 20 block(s)')
                             command(server, log, 'chronicle session end', 'Ended Chronicle session 1.')
                             before_files = {name: (live / name).read_bytes() for name in (
                                 'authoring.json', 'last-council/treaty-lecterns.json', 'player-roles.yaml')}
@@ -152,5 +154,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host-pack', required=True, type=Path)
     parser.add_argument('--version', required=True)
+    parser.add_argument('--core-version')
+    parser.add_argument('--mode', choices=('fresh', 'live'))
     cli = parser.parse_args()
-    run(cli.host_pack, cli.version)
+    run(cli.host_pack, cli.version, cli.core_version or cli.version, (cli.mode,) if cli.mode else ('fresh', 'live'))
