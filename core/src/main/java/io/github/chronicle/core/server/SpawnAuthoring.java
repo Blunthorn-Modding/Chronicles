@@ -78,17 +78,17 @@ public final class SpawnAuthoring {
         return location;
     }
 
-    static void moveToPolicy(ServerPlayerEntity player, AuthoringSite.Location destination) {
+    public static void moveToPolicy(ServerPlayerEntity player, AuthoringSite.Location destination) {
         var world = world(player.getEntityWorld().getServer(), destination.dimension());
         if (world == null || !player.teleport(world, destination.x(), destination.y(), destination.z(), Set.<PositionFlag>of(), destination.yaw(), destination.pitch(), false))
             throw new IllegalStateException("Minecraft rejected the automatic spawn move.");
     }
 
     /** A role pins a Point directly; it is not a second globally named spawn-purpose binding. */
-    static AuthoringSite.Location safeRoleDestination(MinecraftServer server, io.github.chronicle.core.spawn.SpawnBinding pinned) {
+    public static AuthoringSite.Location safePinnedDestination(MinecraftServer server, io.github.chronicle.core.spawn.SpawnBinding pinned) {
         var site = AuthoringRuntime.get(server).service().state().sites().get(pinned.locationId());
         if (!(site instanceof AuthoringSite.Location location) || location.revision() != pinned.locationRevision())
-            throw new IllegalStateException("The role Point is missing or changed; choose it again.");
+            throw new IllegalStateException("The saved Point is missing or changed; choose it again.");
         var verdict = SpawnDestinationValidator.validate(new MinecraftWorld(server), location);
         if (!verdict.safe()) throw new IllegalStateException(verdict.reason());
         return location;

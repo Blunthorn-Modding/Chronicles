@@ -2,6 +2,8 @@ package io.github.chronicle.lastcouncil.server;
 
 import io.github.chronicle.core.campaign.ReplayReset;
 import io.github.chronicle.core.ballots.BallotVisibility;
+import io.github.chronicle.core.persistence.AtomicDataFile;
+import io.github.chronicle.core.spawn.SpawnBinding;
 import io.github.chronicle.lastcouncil.banquet.BanquetState;
 import io.github.chronicle.lastcouncil.banquet.BanquetStore;
 import io.github.chronicle.lastcouncil.council.ProceedingsState;
@@ -40,6 +42,10 @@ class CouncilReplayTest {
         banquet.save(new BanquetState(1, Map.of(), Map.of(), Map.of(), Set.of(eliminated)));
         Files.writeString(live.resolve("treaty-lecterns.json"), "authored treaty lecterns");
         Files.writeString(live.resolve("treaties.json"), "private run record");
+        var houseStarts = new AtomicDataFile(world.resolve("chronicle").resolve(HouseStarts.FILE), 64 * 1024);
+        assertTrue(HouseStarts.load(houseStarts).isEmpty());
+        var starts = Map.of("custom:house-east", new SpawnBinding("last_council:house_start", "east_room", 4));
+        HouseStarts.save(houseStarts, starts);
 
         UUID id = ReplayReset.schedule(world);
         ReplayReset.apply(world, (previous, next, run) ->
@@ -48,6 +54,7 @@ class CouncilReplayTest {
         assertEquals(new ProceedingsState(0, 0, ProceedingsState.Phase.BETWEEN, "council", Set.of("motions"),
                 Map.of(), Map.of(), null, null, Map.of()), reset);
         assertEquals("authored treaty lecterns", Files.readString(live.resolve("treaty-lecterns.json")));
+        assertEquals(starts, HouseStarts.load(houseStarts));
         assertFalse(Files.exists(live.resolve("treaties.json")));
         assertFalse(Files.exists(live.resolve("banquet.json")));
         Path archive = world.resolve("chronicle-replays").resolve(id.toString()).resolve("previous-run/last-council");

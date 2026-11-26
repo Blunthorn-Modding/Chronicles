@@ -13,13 +13,21 @@ import net.minecraft.util.Formatting;
 import java.util.Locale;
 import java.util.Map;
 import java.util.IdentityHashMap;
+import java.util.HashMap;
+import java.util.UUID;
 
 /** Session-owned vanilla simulation freeze; player/network ticks continue. */
 public final class SessionPresentation {
     private static final Map<MinecraftServer,SessionNoticePolicy.State> LAST_NOTICE=new IdentityHashMap<>();
+    private static final Map<MinecraftServer,Map<UUID,Long>> TEMPORARY_NOTICES=new IdentityHashMap<>();
     private SessionPresentation() { }
 
     public static void tick(MinecraftServer server) {
+        var notices = TEMPORARY_NOTICES.get(server);
+        if (notices != null) {
+            notices.values().removeIf(end -> end <= server.getTicks());
+            if (notices.isEmpty()) TEMPORARY_NOTICES.remove(server);
+        }
         apply(server, false);
     }
 
@@ -59,7 +67,15 @@ public final class SessionPresentation {
         }
     }
 
-    public static void stop(MinecraftServer server) { LAST_NOTICE.remove(server); SessionBuilding.stop(server); }
+    public static void stop(MinecraftServer server) { LAST_NOTICE.remove(server); TEMPORARY_NOTICES.remove(server); SessionBuilding.stop(server); }
+
+    static void temporaryNotice(ServerPlayerEntity player, Text text) {
+        MinecraftServer server = player.getEntityWorld().getServer();
+        if (RuntimeHolds.reason(server) != null) return;
+        TEMPORARY_NOTICES.computeIfAbsent(server, ignored -> new HashMap<>())
+                .put(player.getUuid(), server.getTicks() + 50L);
+        player.sendMessage(text, true);
+    }
 
     public static void joined(ServerPlayerEntity player) {
         CampaignService service = ChronicleRuntime.available(player.getEntityWorld().getServer());
@@ -72,7 +88,9 @@ public final class SessionPresentation {
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
                     new io.github.chronicle.core.network.SessionStatePayload(SessionGameplay.frozen(player)));
         Text message;
-        String hold = RuntimeHolds.reason(player.getEntityWorld().getServer());
+        MinecraftServer server = player.getEntityWorld().getServer();
+        String hold = RuntimeHolds.reason(server);
+        if (state != null && hold == null && TEMPORARY_NOTICES.getOrDefault(server, Map.of()).containsKey(player.getUuid())) return;
         if (state == null) {
             message = Text.translatableWithFallback("chronicle.session.unavailable",
                     "Chronicle: unavailable | World frozen").formatted(Formatting.RED);

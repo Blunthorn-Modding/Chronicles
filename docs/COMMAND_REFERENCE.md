@@ -194,3 +194,21 @@ Treaty ceremonies use a separate lectern Block-site subtype under Locations. Hou
 Personal-copy recovery is a Core command: `/chronicle players copies recover <player>` (operator level 2). It reloads the world-private copy journal and compares the connected player's exact inventory with saved evidence. A mixed inventory remains held; the command never invents consent, rewrites inventory or grants another copy.
 
 Source secrets now offer Insert variable for Own House / Other House and optional secret-local number ranges. Each secret is assigned once per experience; other Houses learn the same resolved text. Source sample previews have been removed.
+
+### House starting points
+
+In **Locations → Points**, save a Point while standing where the House representative should arrive, facing the desired direction. While Editing, an operator can bind that Point to the House.
+
+```
+/chronicle council starts list
+/chronicle council starts set last_council:harrowmere harrowmere_room
+/chronicle council starts clear last_council:harrowmere
+```
+
+When the cast is ready, an operator or the assigned Chancellor can move all online House representatives to their saved Points.
+
+```
+/chronicle council starts teleport
+```
+
+The command checks every destination before moving anyone. Load the destination chunks and rebind any Point whose position changed. House starts stay with the map across replays. Run the teleport command whenever the cast should move to its starting positions.

@@ -228,7 +228,7 @@ public final class RoleFirstEntry {
             if (policy != null && policy.arrival() != null) {
                 movement = policy.arrival(); destination = SpawnAuthoring.safePolicyDestination(server, movement);
             } else if (role.starting() != null) {
-                movement = role.starting(); destination = SpawnAuthoring.safeRoleDestination(server, movement);
+                movement = role.starting(); destination = SpawnAuthoring.safePinnedDestination(server, movement);
             }
         }
 

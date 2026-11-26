@@ -1,4 +1,6 @@
 {
+  "chronicle.voice_room.entered": "Entered voice room: %s",
+  "chronicle.voice_room.left": "Left voice room: %s",
   "key.category.chronicle_core.chronicle": "Chronicle",
   "key.chronicle.profile.open": "Open character dossier",
   "screen.chronicle.profile.title": "Character Dossier",

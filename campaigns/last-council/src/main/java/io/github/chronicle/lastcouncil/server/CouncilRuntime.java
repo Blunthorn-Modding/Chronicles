@@ -33,6 +33,7 @@ public final class CouncilRuntime {
     private static final SecureRandom RANDOM=new SecureRandom();
     private CouncilRuntime() { }
     public static void register(){
+        HouseStarts.register();
         ScenarioContentRuntime.registerExtension(HOLD,new ScenarioContentRuntime.ExtensionAdapter() {
             public void validate(String json) throws IOException { CouncilContentJson.decode(json.getBytes(StandardCharsets.UTF_8)); }
             public String capture(MinecraftServer server) throws IOException {

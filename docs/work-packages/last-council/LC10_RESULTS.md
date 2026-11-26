@@ -6,6 +6,8 @@ The owner approved the workflow on 19 November 2026. Development branch: `feat/c
 
 Select a saved Region, then **Choose subtypes > Voice room > Apply**. Chronicle automatically creates its hidden, isolated Simple Voice Chat group even before anyone enters. Everyone physically inside joins, including operators, Creative/Spectator players and nonparticipants. Leaving returns to proximity voice; an earlier manual group is not restored. Membership continues while Chronicle play is paused or Building Mode is enabled.
 
+Players see a brief message above the hotbar when they enter or leave a Voice room. The message names the Region, and moving directly between rooms displays the room they entered.
+
 There is no group picker, ID entry or separate room catalogue. Cancel preserves the saved selection. Disable the subtype before changing/deleting bounds. Same-dimension overlaps are refused; adjacent rooms and different dimensions are allowed. Normal descriptions stay concise; Debug shows status and membership. Disabling removes only owned groups; unrelated groups remain intact. Restart reconstructs groups from map-owned definitions.
 
 World data: `chronicle/voice-rooms.json` plus `voice-rooms.initialized`, pinning exact Region revisions. Portable map exports retain these definitions, excluding runtime group IDs/player membership. Corrupt/missing initialized data, uncertain writes or lost integration hold play and block speech authorization rather than claiming privacy is working. Stop the server before restoring the matching room files/Regions. No automatic recovery guesses at changed ownership or missing data.

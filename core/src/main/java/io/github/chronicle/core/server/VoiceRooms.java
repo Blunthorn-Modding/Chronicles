@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.WorldSavePath;
 
 import java.io.IOException;
@@ -34,6 +35,7 @@ public final class VoiceRooms {
         final Map<UUID, Integer> transfers = new java.util.HashMap<>();
         final Set<UUID> moving = new java.util.HashSet<>();
         Map<String, VoiceRoomStore.Binding> bindings = Map.of();
+        Map<UUID, String> announcedMembership = Map.of();
         VoiceRoomCatalog catalog;
         volatile boolean failed;
         String issue = "";
@@ -59,7 +61,7 @@ public final class VoiceRooms {
                 set(source, site.id(), enabled); return SiteSubtypes.Change.APPLIED;
             }
         }));
-        ServerLifecycleEvents.SERVER_STARTED.register(VoiceRooms::start);
+        CampaignRuntimeLifecycle.onLoad(VoiceRooms::start);
         ServerTickEvents.END_SERVER_TICK.register(VoiceRooms::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(VoiceRooms::stop);
     }
@@ -130,7 +132,9 @@ public final class VoiceRooms {
     }
 
     private static void start(MinecraftServer server) {
-        Runtime r = new Runtime(server); current = r;
+        Runtime prior = current;
+        Runtime r = prior != null && prior.server == server ? prior : new Runtime(server);
+        current = r;
         try {
             AuthoringRuntime.get(server).service().addMutationGuard((existing, proposed, operation) -> {
                 if (r.failed) throw new IllegalStateException("Repair voice-room data before changing Regions.");
@@ -191,6 +195,20 @@ public final class VoiceRooms {
         r.live.groups().reconcile(r.catalog.regions().keySet(), membership);
         r.issue = "";
         if (r.held) { RuntimeHolds.release(r.server, HOLD); r.held = false; }
+        for (var player : r.server.getPlayerManager().getPlayerList()) {
+            var id = player.getUuid();
+            String prior = r.announcedMembership.get(id);
+            String next = membership.get(id);
+            if (java.util.Objects.equals(prior, next)) continue;
+            SessionPresentation.temporaryNotice(player, next == null
+                    ? Text.translatableWithFallback("chronicle.voice_room.left", "Left voice room: %s", roomLabel(prior))
+                    : Text.translatableWithFallback("chronicle.voice_room.entered", "Entered voice room: %s", roomLabel(next)));
+        }
+        r.announcedMembership = Map.copyOf(membership);
+    }
+
+    private static String roomLabel(String id) {
+        return id.substring(id.lastIndexOf(':') + 1).replace('_', ' ');
     }
 
     private static void hold(Runtime r, String issue) {

@@ -183,7 +183,7 @@ public final class AutomaticPlayerSpawns {
         boolean manual=policy!=null&&policy.respawn()!=null;
         if(!manual&&(role==null||role.respawn()==null||PlayerRoles.assignments(server).respawnDisabled().contains(player.getUuid())||PlayRuntime.available(server)==null||!PlayRuntime.available(server).participants().contains(player.getUuid())))return;
         try {
-            var destination = manual?SpawnAuthoring.safePolicyDestination(server, policy.respawn()):SpawnAuthoring.safeRoleDestination(server,role.respawn());
+            var destination = manual?SpawnAuthoring.safePolicyDestination(server, policy.respawn()):SpawnAuthoring.safePinnedDestination(server,role.respawn());
             SpawnAuthoring.moveToPolicy(player, destination);
             ChronicleCore.LOGGER.info("Automatic death respawn: player={} purpose={}", player.getUuid(), manual?policy.respawn().purpose():role.respawn().purpose());
         } catch (IllegalArgumentException | IllegalStateException exception) {

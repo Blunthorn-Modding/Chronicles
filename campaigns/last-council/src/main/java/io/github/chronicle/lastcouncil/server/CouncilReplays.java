@@ -30,6 +30,7 @@ public final class CouncilReplays {
         replacement.save(new ProceedingsState(0, 0, ProceedingsState.Phase.BETWEEN,
                 state.votingRegion(), state.lecterns(), Map.of(), Map.of(), null, null, Map.of()));
         ReplayReset.carry(previous, next, "last-council/treaty-lecterns.json");
+        ReplayReset.carry(previous, next, HouseStarts.FILE);
         return new BanquetStore(previous.resolve("last-council/banquet.json")).load().eliminated();
     }
 }
