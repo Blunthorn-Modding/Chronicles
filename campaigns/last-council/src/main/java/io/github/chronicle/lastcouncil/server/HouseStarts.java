@@ -11,7 +11,10 @@ import io.github.chronicle.core.server.Departures;
 import io.github.chronicle.core.server.RuntimeHolds;
 import io.github.chronicle.core.server.SpawnAuthoring;
 import io.github.chronicle.core.spawn.SpawnBinding;
+import io.github.chronicle.lastcouncil.network.CatalogueEditorPayloads.HouseStart;
+import io.github.chronicle.lastcouncil.network.HouseStartPayloads.*;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.server.MinecraftServer;
@@ -23,7 +26,9 @@ import net.minecraft.util.WorldSavePath;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -52,7 +57,7 @@ final class HouseStarts {
                     .executes(context -> run(context.getSource(), () -> bind(context.getSource(),
                             IdentifierArgumentType.getIdentifier(context, "house").toString(),
                             StringArgumentType.getString(context, "point"))));
-            dispatcher.register(literal("chronicle").then(literal("council").then(literal("starts")
+            dispatcher.register(literal("chronicle").then(literal("council").then(literal("houses")
                     .requires(source -> CouncilRuntime.active())
                     .then(literal("list").executes(context -> run(context.getSource(), () -> list(context.getSource()))))
                     .then(literal("set").requires(source -> source.hasPermissionLevel(2)).then(house.then(point)))
@@ -62,6 +67,8 @@ final class HouseStarts {
                                             IdentifierArgumentType.getIdentifier(context, "house").toString(), null)))))
                     .then(literal("teleport").executes(context -> run(context.getSource(), () -> teleport(context.getSource())))))));
         });
+        ServerPlayNetworking.registerGlobalReceiver(Request.ID, (request, context) ->
+                context.server().execute(() -> handle(context.player(), request)));
     }
 
     private static boolean canMove(ServerCommandSource source) {
@@ -71,12 +78,20 @@ final class HouseStarts {
 
     private static String bind(ServerCommandSource source, String house, String pointId) throws IOException {
         var server = source.getServer();
-        if (!source.hasPermissionLevel(2) || source.getPlayer() == null || !AuthoringRuntime.isAuthor(source.getPlayer())
-                || !AuthoringRuntime.editable(server) || RuntimeHolds.reason(server) != null) {
-            throw new IllegalStateException("House starts require operator Editing outside active play.");
-        }
-        var file = file(server);
-        var starts = load(file);
+        if (!canEdit(source.getPlayer())) throw new IllegalStateException("Pause play and enable Editing to change House starting points.");
+        var startsFile = file(server);
+        var starts = load(startsFile);
+        return bind(server, startsFile, starts, house, pointId, 0);
+    }
+
+    private static boolean canEdit(ServerPlayerEntity player) {
+        if (player == null || !CouncilRuntime.active() || !player.getCommandSource().hasPermissionLevel(2)) return false;
+        var server = player.getEntityWorld().getServer();
+        return AuthoringRuntime.isAuthor(player) && AuthoringRuntime.editable(server) && RuntimeHolds.reason(server) == null;
+    }
+
+    private static String bind(MinecraftServer server, AtomicDataFile file, Map<String, SpawnBinding> starts,
+                               String house, String pointId, long expectedRevision) throws IOException {
         if (pointId == null) {
             if (starts.remove(house) == null) throw new IllegalArgumentException("This House has no starting Point.");
             save(file, starts);
@@ -86,16 +101,70 @@ final class HouseStarts {
         if (definition == null) throw new IllegalArgumentException("Choose a House from the current catalogue.");
         var site = AuthoringRuntime.get(server).service().state().sites().get(pointId);
         if (!(site instanceof AuthoringSite.Location point)) throw new IllegalArgumentException("Choose a saved Point from Locations.");
+        if (expectedRevision != 0 && point.revision() != expectedRevision)
+            throw new IllegalStateException("The Point changed. Open Starting point again.");
         starts.put(house, new SpawnBinding(PURPOSE, point.id(), point.revision()));
         save(file, starts);
         return definition.title() + " starts at " + point.id() + ".";
+    }
+
+    static HouseStart summary(ServerPlayerEntity player, String house) {
+        var server = player.getEntityWorld().getServer();
+        try {
+            Point current = reference(load(file(server)).get(house));
+            var site = AuthoringRuntime.get(server).service().state().sites().get(current.id());
+            boolean stale = !current.id().isEmpty()
+                    && (!(site instanceof AuthoringSite.Location) || site.revision() != current.revision());
+            return new HouseStart(house, current.id(), stale, canEdit(player), false);
+        } catch (IOException | IllegalStateException unavailable) {
+            return new HouseStart(house, "", false, false, true);
+        }
+    }
+
+    private static Point reference(SpawnBinding binding) {
+        return binding == null ? Point.NONE : new Point(binding.locationId(), binding.locationRevision());
+    }
+
+    private static void handle(ServerPlayerEntity player, Request request) {
+        var server = player.getEntityWorld().getServer();
+        if (!CouncilRuntime.active() || server.getPlayerManager().getPlayer(player.getUuid()) != player
+                || !player.getCommandSource().hasPermissionLevel(2) || !ServerPlayNetworking.canSend(player, Reply.ID)) return;
+        Point current = Point.NONE;
+        List<Point> options = List.of();
+        String message = "";
+        try {
+            if (!canEdit(player)) throw new IllegalStateException("Pause play and enable Editing to change House starting points.");
+            if (!CouncilRuntime.houses(server).containsKey(request.house()))
+                throw new IllegalArgumentException("Choose a House from the current catalogue.");
+            var startsFile = file(server);
+            var starts = load(startsFile);
+            current = reference(starts.get(request.house()));
+            Point target = request.selection();
+            if (target == null) {
+                options = AuthoringRuntime.get(server).service().state().sites().values().stream()
+                        .filter(AuthoringSite.Location.class::isInstance)
+                        .sorted(Comparator.comparing(AuthoringSite::id))
+                        .map(site -> new Point(site.id(), site.revision())).toList();
+            } else {
+                if (!current.equals(request.expected()))
+                    throw new IllegalStateException("This House’s starting point changed. Choose again.");
+                if (!target.equals(Point.NONE) && target.revision() < 1)
+                    throw new IllegalArgumentException("Choose a saved Point from Locations.");
+                message = bind(server, startsFile, starts, request.house(),
+                        target.equals(Point.NONE) ? null : target.id(), target.revision());
+            }
+        } catch (IllegalArgumentException | IllegalStateException | IOException failure) {
+            if (failure instanceof IOException) ChronicleCore.LOGGER.warn("House start editor could not read or write its saved data", failure);
+            message = failure instanceof IOException ? "House starting points could not be read or saved." : failure.getMessage();
+        }
+        ServerPlayNetworking.send(player, new Reply(request.id(), current, options, message));
     }
 
     private static String list(ServerCommandSource source) throws IOException {
         var server = source.getServer();
         var starts = load(file(server));
         var sites = AuthoringRuntime.get(server).service().state().sites();
-        for (var house : CouncilRuntime.houses(server).values().stream().sorted(java.util.Comparator.comparing(h -> h.title())).toList()) {
+        for (var house : CouncilRuntime.houses(server).values().stream().sorted(Comparator.comparing(h -> h.title())).toList()) {
             var binding = starts.get(house.id());
             String label = "Choose a Point";
             if (binding != null) {
@@ -106,7 +175,7 @@ final class HouseStarts {
             String message = house.title() + " (" + house.id() + ") · " + label;
             source.sendFeedback(() -> Text.literal(message), false);
         }
-        return "Set House starts in Editing. Run /chronicle council starts teleport when ready.";
+        return "Set starting points in Editing. Run /chronicle council houses teleport when ready.";
     }
 
     private static String teleport(ServerCommandSource source) throws IOException {

@@ -197,18 +197,20 @@ Source secrets now offer Insert variable for Own House / Other House and optiona
 
 ### House starting points
 
-In **Locations → Points**, save a Point while standing where the House representative should arrive, facing the desired direction. While Editing, an operator can bind that Point to the House.
+Save a Point in **Locations → Points** while standing where the House representative should arrive and facing the desired direction. In Editing, open **Game setup → Source catalogue → Houses**, select the House, and choose **Starting point**. Pick a saved Point or choose **Clear starting point** to remove the assignment.
+
+The same settings are available from chat.
 
 ```
-/chronicle council starts list
-/chronicle council starts set last_council:harrowmere harrowmere_room
-/chronicle council starts clear last_council:harrowmere
+/chronicle council houses list
+/chronicle council houses set last_council:harrowmere harrowmere_room
+/chronicle council houses clear last_council:harrowmere
 ```
 
 When the cast is ready, an operator or the assigned Chancellor can move all online House representatives to their saved Points.
 
 ```
-/chronicle council starts teleport
+/chronicle council houses teleport
 ```
 
-The command checks every destination before moving anyone. Load the destination chunks and rebind any Point whose position changed. House starts stay with the map across replays. Run the teleport command whenever the cast should move to its starting positions.
+The command checks every destination before moving anyone. Load the destination chunks and reselect any Point whose position changed. The bindings are saved with the map and survive campaign resets.

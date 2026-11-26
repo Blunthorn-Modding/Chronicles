@@ -3,11 +3,14 @@ package io.github.chronicle.lastcouncil.client;
 import com.google.gson.JsonParser;
 import io.github.chronicle.lastcouncil.network.CatalogueEditorPayloads.*;
 import io.github.chronicle.lastcouncil.network.CataloguePayloads.Category;
+import io.github.chronicle.lastcouncil.network.HouseStartPayloads;
+import io.github.chronicle.lastcouncil.network.HouseStartPayloads.Point;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
@@ -15,6 +18,9 @@ import net.minecraft.text.Text;
 final class CouncilCatalogueScreen extends CouncilScreen {
     private View view; private UUID pending; private Action pendingAction; private String query;
     private TextFieldWidget search; private boolean resuming; private ByteArrayOutputStream document; private int chunkIndex,chunkCount;
+    private HouseStartPayloads.Request pointRequest;
+    private int pointReplyTicks;
+    private String pointFeedback = "";
     CouncilCatalogueScreen(View view,Screen parent){super("Source catalogue",parent);this.view=view;query=view.query();}
     View current(){return view;}
     void saved(View next){view=next;query=next.query();pending=null;pendingAction=null;if(client.currentScreen==this)clearAndInit();}
@@ -39,12 +45,62 @@ final class CouncilCatalogueScreen extends CouncilScreen {
         }
     }
     void send(Action action,Category category,String q,int page,int selected,int part){
+        pointFeedback = "";
         resuming=false;
         if(!ClientPlayNetworking.canSend(Request.ID)){message("Connection unavailable.");return;}
         pending=UUID.randomUUID();pendingAction=action;document=null;
         ClientPlayNetworking.send(new Request(pending,action,category,q,page,selected,part,view.digest()));
     }
     void refresh(){send(Action.VIEW,view.category(),query,view.page(),view.selected(),view.part());}
+
+    private void requestPoint(String house, Point expected, Point selection) {
+        if (!ClientPlayNetworking.canSend(HouseStartPayloads.Request.ID)) {
+            pointFeedback = "Starting points are unavailable on this connection.";
+            clearAndInit();
+            return;
+        }
+        pointFeedback = "";
+        pointReplyTicks = 100;
+        pointRequest = new HouseStartPayloads.Request(UUID.randomUUID(), house, expected, selection);
+        clearAndInit();
+        ClientPlayNetworking.send(pointRequest);
+    }
+
+    void accept(HouseStartPayloads.Reply reply) {
+        if (pointRequest == null || !pointRequest.id().equals(reply.id())) return;
+        var request = pointRequest;
+        pointRequest = null;
+        if (view.houseStart() == null || !view.houseStart().house().equals(request.house()) || pending != null) return;
+        if (request.selection() != null) {
+            refresh();
+            pointFeedback = reply.message();
+        } else if (!reply.message().isBlank()) {
+            pointFeedback = reply.message();
+            clearAndInit();
+        } else if (reply.options().isEmpty() && reply.current().equals(Point.NONE)) {
+            pointFeedback = "Save a Point in Locations first.";
+            clearAndInit();
+        } else {
+            Map<String, Point> options = new LinkedHashMap<>();
+            if (!reply.current().equals(Point.NONE)) options.put("", Point.NONE);
+            for (Point point : reply.options()) options.put(point.id(), point);
+            List<Choice> choices = options.keySet().stream()
+                    .map(id -> new Choice(id, id.isEmpty() ? "Clear starting point" : id)).toList();
+            choose("Choose starting point", choices, id -> requestPoint(request.house(), reply.current(), options.get(id)));
+        }
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (pointRequest != null && --pointReplyTicks == 0) {
+            boolean saving = pointRequest.selection() != null;
+            pointRequest = null;
+            if (saving) refresh();
+            pointFeedback = "No reply for the starting point. Open it again to check.";
+            clearAndInit();
+        }
+    }
+
     private void resumeDraft(){
         var editor=CouncilCatalogueClient.retained();if(editor==null)return;
         if(!view.editable()||!editor.sourceDigest().equals(view.digest())){var copy=editor.resume(this,true);CouncilCatalogueClient.clearRetained();client.setScreen(copy);return;}
@@ -75,9 +131,26 @@ final class CouncilCatalogueScreen extends CouncilScreen {
         int dx=compact?x:x+listW+6,dy=compact?contentY+listH+4:contentY,dw=compact?w:w-listW-6,dh=compact?contentH-listH-4:contentH;
         int actionsY=dy+Math.max(0,dh-22);List<SectionCard> cards=new ArrayList<>();for(Card c:view.cards())cards.add(new SectionCard(c.title(),c.body()));
         sections("catalogue-detail",cards,dx,dy,dw,Math.max(10,dh-24));
-        int third=(dw-2)/2;
-        button(view.category()==Category.KNOWLEDGE?"Edit rules":"Edit",dx,actionsY,third,()->send(Action.LOAD,view.category(),query,view.page(),view.selected(),view.part())).active=view.editable();
-        button("Delete",dx+third+2,actionsY,third,()->client.setScreen(new CouncilContentEditor.DeleteConfirm(this,view))).active=view.editable()&&view.category()!=Category.KNOWLEDGE&&!view.rows().isEmpty();
+        int editX=dx;
+        var start = view.houseStart();
+        if (start != null) {
+            int pointWidth = dw * 2 / 3;
+            String status = start.unavailable() ? "Unavailable" : start.point().isEmpty() ? "None" :
+                    start.point() + (start.stale() ? " (needs rebinding)" : "");
+            String label = "Starting point · " + status;
+            int labelWidth = pointWidth - 8;
+            String shown = textRenderer.getWidth(label) <= labelWidth ? label
+                    : textRenderer.trimToWidth(label, labelWidth - textRenderer.getWidth("…")) + "…";
+            var point = button(shown, dx, actionsY, pointWidth,
+                    () -> requestPoint(start.house(), Point.NONE, null));
+            point.active = start.editable() && pointRequest == null && pending == null;
+            point.setTooltip(Tooltip.of(Text.literal(label + (start.editable() || start.unavailable() ? ""
+                    : "\nPause play and enable Editing to change it."))));
+            editX += pointWidth + 2;
+        }
+        int editWidth=(dx+dw-editX-2)/2;
+        button(view.category()==Category.KNOWLEDGE?"Edit rules":"Edit",editX,actionsY,editWidth,()->send(Action.LOAD,view.category(),query,view.page(),view.selected(),view.part())).active=view.editable();
+        button("Delete",editX+editWidth+2,actionsY,dx+dw-editX-editWidth-2,()->client.setScreen(new CouncilContentEditor.DeleteConfirm(this,view))).active=view.editable()&&view.category()!=Category.KNOWLEDGE&&!view.rows().isEmpty();
         int bw=compact?(w-2)/2:(w-6)/4;
         if(!compact){
             button("Page <",x,bottom,bw,()->send(Action.VIEW,view.category(),query,view.page()-1,(view.page()-1)*6,0)).active=view.page()>0;
@@ -86,6 +159,6 @@ final class CouncilCatalogueScreen extends CouncilScreen {
         int textX=compact?x:x+2*(bw+2);
         button("Text <",textX,bottom,bw,()->send(Action.VIEW,view.category(),query,view.page(),view.selected(),view.part()-1)).active=view.part()>0;
         button("Text >",textX+bw+2,bottom,bw,()->send(Action.VIEW,view.category(),query,view.page(),view.selected(),view.part()+1)).active=view.part()+1<view.parts();
-        message(!view.message().isBlank()?view.message():!view.reason().isBlank()?view.reason():"Page "+(view.page()+1)+" / "+view.pages());
+        message(!pointFeedback.isBlank()?pointFeedback:!view.message().isBlank()?view.message():!view.reason().isBlank()?view.reason():"Page "+(view.page()+1)+" / "+view.pages());
     }
 }

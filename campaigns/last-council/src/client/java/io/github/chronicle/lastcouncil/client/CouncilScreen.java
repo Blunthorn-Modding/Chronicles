@@ -181,7 +181,12 @@ abstract class CouncilScreen extends Screen {
             frame();search=addDrawableChild(new TextFieldWidget(textRenderer,left+12,top+36,panelWidth-24,20,Text.literal("Search")));search.setMaxLength(128);search.setText(query);
             search.setChangedListener(value->{int cursor=search.getCursor();query=value;offset=0;clearAndInit();search.setCursor(Math.min(cursor,query.length()),false);setFocused(search);});
             var filtered=choices.stream().filter(c->c.label().toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).toList();int rows=Math.max(1,(panelHeight-110)/24);offset=Math.clamp(offset,0,Math.max(0,filtered.size()-rows));
-            for(int i=offset;i<Math.min(filtered.size(),offset+rows);i++){var choice=filtered.get(i);button(choice.label(),left+12,top+66+(i-offset)*24,panelWidth-24,()->{selected.accept(choice.id());client.setScreen(parent);});}
+            for(int i=offset;i<Math.min(filtered.size(),offset+rows);i++){
+                var choice=filtered.get(i);
+                var row=button(textRenderer.trimToWidth(choice.label(),panelWidth-32),left+12,top+66+(i-offset)*24,panelWidth-24,
+                        ()->{selected.accept(choice.id());client.setScreen(parent);});
+                row.setTooltip(Tooltip.of(Text.literal(choice.label())));
+            }
             if(filtered.isEmpty())body("No matching entries.",left+12,top+66,panelWidth-24,30);
             if(filtered.size()>rows){button("Up",left+12,top+panelHeight-38,72,()->{offset=Math.max(0,offset-rows);clearAndInit();}).active=offset>0;button("Down",left+88,top+panelHeight-38,72,()->{offset+=rows;clearAndInit();}).active=offset+rows<filtered.size();}
         }

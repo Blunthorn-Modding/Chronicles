@@ -20,6 +20,7 @@ public final class LastCouncil implements ModInitializer {
         io.github.chronicle.lastcouncil.banquet.BanquetItems.register();
         io.github.chronicle.lastcouncil.network.CataloguePayloads.register();
         io.github.chronicle.lastcouncil.network.CatalogueEditorPayloads.register();
+        io.github.chronicle.lastcouncil.network.HouseStartPayloads.register();
         io.github.chronicle.lastcouncil.network.PaperCopyPayloads.register();
         io.github.chronicle.lastcouncil.network.ProceedingsPayloads.register();
         io.github.chronicle.lastcouncil.network.ElectionPayloads.register();

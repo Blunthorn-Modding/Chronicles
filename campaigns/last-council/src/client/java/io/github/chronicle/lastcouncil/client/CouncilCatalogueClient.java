@@ -48,5 +48,9 @@ final class CouncilCatalogueClient {
             CouncilEditorSmoke.chunk(chunk);
             if(context.client().currentScreen instanceof CouncilCatalogueScreen screen)screen.accept(chunk);
         }));
+        ClientPlayNetworking.registerGlobalReceiver(io.github.chronicle.lastcouncil.network.HouseStartPayloads.Reply.ID,
+                (reply, context) -> context.client().execute(() -> {
+                    if (context.client().currentScreen instanceof CouncilCatalogueScreen screen) screen.accept(reply);
+                }));
     }
 }
