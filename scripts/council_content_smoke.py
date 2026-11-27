@@ -91,7 +91,7 @@ def run():
     settings={'schema':1,'poolId':pool_id,'total':1,'meetings':[2,3],
               'earliestTicks':2400,'latestTicks':4800,'spacingTicks':1200}
     pools={'schema':1,'pools':[{'id':pool_id,'label':'Portable Council pool','entries':[
-        {'eventId':'last_council:broken_seal','weight':7},{'eventId':'last_council:missing_ledger','weight':3}]}]}
+        {'eventId':'last_council:guard_orders','weight':7},{'eventId':'last_council:clerk_protection','weight':3}]}]}
     houses=json.loads((w.REPO/'campaigns/last-council/src/main/resources/data/last_council/chronicle/houses.json').read_text(encoding='utf-8'))
     for house in houses['houses'].values():house['description']+='\n'+'Portable archive. '*70
     for entry in houses['secrets']:entry['text']+='\n'+'Archive notes. '*250

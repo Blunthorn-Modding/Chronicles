@@ -4,10 +4,12 @@ import io.github.chronicle.core.server.CampaignRuntimeLifecycle;
 
 import io.github.chronicle.core.menu.CoreMenuModel.Fact;
 import io.github.chronicle.core.eventpool.EventPoolDefinition;
+import io.github.chronicle.core.eventpool.EventPoolCatalogStore;
 import io.github.chronicle.core.play.*;
 import io.github.chronicle.core.server.*;
 import io.github.chronicle.lastcouncil.LastCouncil;
 import io.github.chronicle.lastcouncil.complications.*;
+import io.github.chronicle.lastcouncil.content.CouncilDefaults;
 import io.github.chronicle.lastcouncil.council.ProceedingsState.Phase;
 import io.github.chronicle.lastcouncil.network.ComplicationPayloads.*;
 import java.io.IOException;
@@ -15,8 +17,11 @@ import java.security.SecureRandom;
 import java.util.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
 
 /** Council pacing owns the private schedule; Core remains the only Event executor. */
@@ -37,6 +42,16 @@ public final class ComplicationsRuntime {
         ComplicationConfig config(){return plan.isInitialized()?plan.config():settings.config();}
     }
     public static void register() {
+        if (PackagedScenarios.defaultsFor(LastCouncil.SCENARIO)) {
+            // Core reads the pool catalogue in SERVER_STARTED. Update stock configuration before it loads.
+            ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+                try {
+                    upgradeStockPool(new EventPoolCatalogStore(ScenarioAuthoringProfiles.contentFile("event-pools.json")));
+                } catch (IOException failure) {
+                    throw new IllegalStateException("Could not update the Council complication pool. Existing data was preserved.", failure);
+                }
+            });
+        }
         ScenarioContentRuntime.registerExtension(HOLD,new ScenarioContentRuntime.ExtensionAdapter() {
             public void validate(String json) throws IOException { ComplicationSettings.decode(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
             public void validateContent(String json, io.github.chronicle.core.scenario.ScenarioContent content) throws IOException {
@@ -81,6 +96,20 @@ public final class ComplicationsRuntime {
                 source->new GameSetupTools.Status(runtime(source.getServer()).revision,List.of(),Map.of()),
                 (source,verb)->{if(source.getPlayer()==null)throw new IllegalStateException("Open this menu as a player.");send(source.getPlayer(),NONE,true,"");return "";}));
     }
+
+    static boolean upgradeStockPool(EventPoolCatalogStore store) throws IOException {
+        byte[] existing = store.load();
+        if (existing == null) return false;
+        var pools = new TreeMap<>(EventPoolCatalogStore.decode(existing));
+        var previous = CouncilDefaults.previousComplicationPool();
+        var saved = pools.get(previous.id());
+        if (saved == null || !saved.fingerprint().equals(previous.fingerprint())) return false;
+        // Only the reusable selection list changes. Saved Event definitions and committed draws remain available.
+        pools.put(previous.id(), CouncilDefaults.complicationPool());
+        store.save(EventPoolCatalogStore.encode(pools));
+        return true;
+    }
+
     private static void start(MinecraftServer server) {
         if(!PackagedScenarios.mechanicsFor(LastCouncil.SCENARIO,LastCouncil.MECHANICS))return;
         try {
@@ -198,16 +227,25 @@ public final class ComplicationsRuntime {
     static Optional<Revealed> projectReveal(int meeting,io.github.chronicle.core.eventpool.EventPoolDraw draw,UUID viewer) {
         var d=draw.configuration().definition();
         if(d.audience()!=ObservationCatalog.Audience.PARTICIPANTS&&!draw.recipients().contains(viewer))return Optional.empty();
-        return Optional.of(new Revealed(meeting,d.label(),d.text()));
+        String heading=d.label()+"\n";
+        String message=d.text().startsWith(heading)?d.text().substring(heading.length()):d.text();
+        return Optional.of(new Revealed(meeting,d.label(),message));
     }
     private static void markDelivered(MinecraftServer server,Runtime r,int ordinal,String key)throws IOException {
         var draw=EventPools.retainedDraw(server,key).orElseThrow();
         r.plan.deliver(ordinal);r.problem="";
         var definition=draw.configuration().definition();
-        // Public Council narration also reaches its non-House moderator, only after the reveal commits.
-        if(definition.audience()==ObservationCatalog.Audience.PARTICIPANTS&&!definition.text().isBlank())
-            for(var player:server.getPlayerManager().getPlayerList())if(CouncilRuntime.isChancellor(server,player.getUuid())&&!draw.recipients().contains(player.getUuid()))
-                player.sendMessage(net.minecraft.text.Text.literal(definition.text()),false);
+        // Public Council narration and its cue reach the non-House moderator after the reveal commits.
+        if (definition.audience() == ObservationCatalog.Audience.PARTICIPANTS) {
+            var soundId = Identifier.tryParse(definition.sound());
+            var sound = soundId == null ? null : Registries.SOUND_EVENT.getOptionalValue(soundId).orElse(null);
+            for (var player : server.getPlayerManager().getPlayerList()) {
+                if (!CouncilRuntime.isChancellor(server, player.getUuid()) || draw.recipients().contains(player.getUuid()))
+                    continue;
+                if (!definition.text().isBlank()) player.sendMessage(net.minecraft.text.Text.literal(definition.text()), false);
+                if (sound != null) player.playSoundToPlayer(sound, SoundCategory.AMBIENT, 1F, 1F);
+            }
+        }
         ProceedingsRuntime.complicationChanged(server);
     }
     private static void request(ServerPlayerEntity player,Request q) {
