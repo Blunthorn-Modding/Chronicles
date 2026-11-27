@@ -11,6 +11,7 @@
 | [General secrets](GENERAL_SECRETS.md) | 50 secrets drawn independently of the House's main business. |
 | [Goals](GOALS.md) | 50 character ambitions and political positions, without player advice or scoring. |
 | [Complications](COMPLICATIONS.md) | 24 announcements that can change the Council's discussion. |
+| [Council interruption review](COUNCIL_INTERRUPTION_REVIEW.md) | Review of the five shipped complications and ten proposed replacements. |
 | [Setting](SETTING.md) | The basic situation and the two neighbouring countries. |
 | [Illustrated kingdom map](MAP.md) | House regions, terrain, roads and a secluded central forest palace, separate from the capital. |
 | [Optional needs content](OPTIONAL_NEEDS_CONTENT.md) | Need entries and the author rules used by the draw. |
