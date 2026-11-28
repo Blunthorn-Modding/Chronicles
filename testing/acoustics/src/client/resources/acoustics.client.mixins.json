@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "acoustics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["LoopbackSoundMixin", "SilentMicrophoneMixin"],
+  "injectors": {"defaultRequire": 1}
+}

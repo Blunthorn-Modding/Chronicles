@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "acoustics_fixture",
+  "version": "1.0.0-test",
+  "name": "Disposable Last Council Acoustic Test",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["acoustics.FixtureServer"],
+    "client": ["acoustics.FixtureClient"],
+    "voicechat": ["acoustics.FixtureVoicePlugin"]
+  },
+  "mixins": [{"config":"acoustics.client.mixins.json","environment":"client"}],
+  "depends": {"fabricloader": ">=0.19.5", "minecraft": "1.21.10", "java": ">=21", "fabric-api": "*"}
+}

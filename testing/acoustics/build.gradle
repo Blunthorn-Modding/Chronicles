@@ -1,0 +1,33 @@
+plugins { id 'fabric-loom' version '1.12.7' }
+version = '1.0.0-test'
+group = 'acoustics.fixture'
+repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' } }
+def work = file('../../../')
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.10'
+    mappings 'net.fabricmc:yarn:1.21.10+build.3:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.138.4+1.21.10'
+    modImplementation files(new File(work, 'cache/sound-physics-test/remap-input-voicechat-fabric-1.21.10-2.6.22.jar'))
+    modImplementation files(new File(work, 'cache/sound-physics-test/remap-input-sound-physics-remastered-fabric-1.21.10-1.5.1.jar'))
+}
+loom {
+    splitEnvironmentSourceSets()
+    mods { 'acoustics_fixture' { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+tasks.register('writeClientLaunch') {
+    dependsOn tasks.named('configureClientLaunch'), tasks.named('clientClasses')
+    doLast {
+        def game = tasks.named('runClient').get()
+        def config = net.fabricmc.loom.configuration.ide.RunConfig.runConfig(project, loom.runs.getByName('client'))
+        def target = layout.buildDirectory.file('client-launch.json').get().asFile
+        target.parentFile.mkdirs()
+        target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+            jvmArgs: game.allJvmArgs + config.vmArgs,
+            classpath: game.classpath.files.collect { it.absolutePath },
+            mainClass: config.mainClass, args: config.programArgs
+        ]))
+    }
+}
