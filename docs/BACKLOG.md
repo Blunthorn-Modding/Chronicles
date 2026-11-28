@@ -1,5 +1,11 @@
 # Chronicle work tracking
 
+## Next Chronicle version: potential enhancements
+
+- **22 November 2026 — Scenario-specific books and loot catalogs (deferred candidate).** Consider isolating editable book definitions and loot tables by scenario within one Minecraft instance/server. Packaged defaults are scenario-specific, but ordinary edits currently use the shared `config/chronicle/books.json` and `config/chronicle/chest-loot.json`; existing configured entries are merged with the selected scenario's defaults and can remain when the configuration is reused for another scenario. Custom authoring profiles currently require a separate server/configuration environment. The owner accepts this limitation for the current version: it does not block the planned events. This is a potential enhancement for the next Chronicle version, outside the current bug-fix scope and not a release or testing blocker. Prioritize the remaining tests; no implementation, migration or storage redesign is authorized by this note.
+
+## Historical tracking
+
 **2 November dev66 organizer feedback:** [repair scope](DEV65_FEEDBACK_PLAN.md) covers explicit retained encounter recovery, clear Region placement, consolidated Altar prayers/refusal/cooldown, visible export results and isolated empty custom scenario profiles. The world remains the map authority; no runtime JAR rewriting or active-world draft switching.
 
 **1 November dev65 delivered for combined review:** Event/source archival, role Event sources, encounter groups and Event spawning, scenario-content export/build inputs and four temporary Altar prayers. See [results](DEFERRED_TOOLS_RESULTS.md), [review guide](DEFERRED_TOOLS_REVIEW.md) and [remaining work](OUTSTANDING_WORK.md). Automatic quiet-period Event-history scheduling remains a follow-up; production map, final content and group/balance review remain separate gates.
