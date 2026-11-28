@@ -1,0 +1,330 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1450" viewBox="0 0 1960 1450" role="img" aria-labelledby="title desc">
+<title id="title">The Last Council — proposed regional atlas</title>
+<desc id="desc">Sixteen House territories and a neutral Crown district, connected roads, four marked river crossings, settlements, terrain, Rheven by sea and Vask to the east. Editable fictional proposal, not a measured scale map.</desc>
+<defs><pattern id="water" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M2 20q8 -4 16 0t16 0" stroke="#86a6ab" stroke-width=".6" fill="none" opacity=".25"/></pattern>
+<pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".6" fill="#766d55" opacity=".08"/></pattern>
+<g id="tree" fill="#67836a" stroke="#4d6852" stroke-width="1"><path d="M0 -12l-7 12h4l-6 8h18l-6 -8h4z"/><path d="M0 8v5"/></g>
+<g id="hill" fill="#aaa899" fill-opacity=".45" stroke="#7c7a6f" stroke-width="1.2"><path d="M-15 8L0 -17 15 8M-4 -9L0 -5 4 -9"/></g>
+<g id="fort" fill="#f9f3e5" stroke="#4c5149" stroke-width="2"><path d="M-8 7v-17h4v5h8v-5h4V7z"/></g>
+<g id="town" fill="#fbf6e9" stroke="#4d473d" stroke-width="2"><rect x="-5" y="-5" width="10" height="10"/></g>
+<style>text{font-family:Georgia,serif;fill:#343b35}.small{font-family:Arial,sans-serif}.halo{paint-order:stroke;stroke:#f5f0df;stroke-width:5;stroke-linejoin:round}.region{font-size:23px;font-weight:bold}.sub{font-size:15px;font-style:italic}.seat{font-size:14px;font-family:Arial,sans-serif}.side{font-family:Arial,sans-serif;font-size:16px}</style></defs>
+<rect width="1960" height="1450" fill="#f4efe2"/>
+<rect x="35" y="160" width="1320" height="1080" rx="8" fill="#b7cfd0"/>
+<rect x="35" y="160" width="1320" height="1080" rx="8" fill="url(#water)"/>
+<text x="42" y="62" font-size="40" class="" text-anchor="start">THE LAST COUNCIL</text>
+<text x="44" y="99" font-size="17" class="small" text-anchor="start" style="fill:#667267">REGIONAL ATLAS  /  TERRITORIES, SETTLEMENTS &amp; ROADS</text>
+<text x="44" y="129" font-size="15" class="small" text-anchor="start" style="fill:#6c7167">Proposed geography • 23 November 2026 • Regional names and settlements are new draft additions</text>
+<text x="1908" y="66" font-size="16" class="small" text-anchor="end" style="fill:#82705a">WORKING MAP 02</text>
+<text x="1908" y="95" font-size="14" class="small" text-anchor="end" style="fill:#82705a">Relative geography; no fixed distance scale</text>
+<polyline points="1250.000,245.000 1290.000,465.000 1280.000,680.000 1355.000,730.000 1355.000,160.000 1230.000,160.000 1250.000,245.000" fill="#dcd6c7" stroke="none"/>
+<g id="region-01" data-house="Harrowmere"><title>Harrowmere — The Breadlands: Grain plains and farming towns</title>
+<polyline points="220.000,440.000 460.000,405.000 550.000,610.000 400.000,660.000 180.000,680.000 220.000,440.000" fill="#e4d89e" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-02" data-house="Brackenholt"><title>Brackenholt — The Westwood: Forests, timber and fuel</title>
+<polyline points="270.000,205.000 520.000,180.000 460.000,405.000 220.000,440.000 270.000,205.000" fill="#a9bda2" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-03" data-house="Morcant"><title>Morcant — The Iron Hills: Mines, furnaces and arms</title>
+<polyline points="800.000,210.000 1040.000,195.000 1010.000,430.000 710.000,410.000 800.000,210.000" fill="#b9b5ae" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-04" data-house="Rooke"><title>Rooke — The Estuary Coast: Ports and merchant shipping</title>
+<polyline points="180.000,680.000 400.000,660.000 440.000,855.000 205.000,895.000 180.000,680.000" fill="#b5c9bd" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-05" data-house="Tern"><title>Tern — The River March: Bridges, ferries and toll towns</title>
+<polyline points="460.000,405.000 710.000,410.000 690.000,620.000 550.000,610.000 460.000,405.000" fill="#b8cbb0" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-06" data-house="Marwick"><title>Marwick — The Salt Coast: Salt pans, fisheries and harbours</title>
+<polyline points="205.000,895.000 440.000,855.000 450.000,990.000 550.000,1060.000 655.000,970.000 790.000,1150.000 490.000,1170.000 255.000,1120.000 205.000,895.000" fill="#d4c9a7" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-07" data-house="Keld"><title>Keld — The High Pastures: Horse breeding and upland grazing</title>
+<polyline points="520.000,180.000 800.000,210.000 710.000,410.000 460.000,405.000 520.000,180.000" fill="#cad3a6" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-08" data-house="Talvern"><title>Talvern — The Eastern March: Border forts, crossings and fairs</title>
+<polyline points="1040.000,195.000 1250.000,245.000 1290.000,465.000 1280.000,680.000 1030.000,660.000 1010.000,430.000 1040.000,195.000" fill="#d1b8a6" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-09" data-house="Ormont"><title>Ormont — The Union Uplands: Former independent province</title>
+<polyline points="1040.000,885.000 1250.000,915.000 1215.000,1125.000 1015.000,1190.000 1040.000,885.000" fill="#c4bed0" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-10" data-house="Bellayne"><title>Bellayne — Court Estates: Home estate; court house in capital</title>
+<polyline points="550.000,610.000 690.000,620.000 650.000,730.000 620.000,825.000 550.000,610.000" fill="#e1c8b8" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-11" data-house="Veyne"><title>Veyne — Archive Vale: Archive and surrounding estates</title>
+<polyline points="850.000,605.000 835.000,850.000 815.000,790.000 780.000,720.000 850.000,605.000" fill="#d1c6d7" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-12" data-house="Avenor"><title>Avenor — The Three Towns: Guild towns, carts and cloth</title>
+<polyline points="400.000,660.000 550.000,610.000 620.000,825.000 440.000,855.000 400.000,660.000" fill="#d5c3a2" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-13" data-house="Caldren"><title>Caldren — Ledger Vale: Home estates of the banking family</title>
+<polyline points="710.000,410.000 850.000,460.000 900.000,555.000 850.000,605.000 690.000,620.000 710.000,410.000" fill="#ded4b6" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-14" data-house="Durnholt"><title>Durnholt — The Stone Hills: Quarry towns and road stone</title>
+<polyline points="620.000,825.000 815.000,790.000 835.000,850.000 1040.000,885.000 1015.000,1190.000 790.000,1150.000 655.000,970.000 620.000,825.000" fill="#c8b39d" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-15" data-house="Selwyn"><title>Selwyn — The Inner Ward: Inland strongholds and Crown garrisons</title>
+<polyline points="710.000,410.000 1010.000,430.000 1030.000,660.000 1280.000,680.000 1250.000,915.000 1040.000,885.000 835.000,850.000 850.000,605.000 900.000,555.000 850.000,460.000 710.000,410.000" fill="#c0c9bd" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-16" data-house="Wrenford"><title>Wrenford — The Shelter Estates: Home base of the street network</title>
+<polyline points="440.000,855.000 620.000,825.000 655.000,970.000 550.000,1060.000 450.000,990.000 440.000,855.000" fill="#cbbda8" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<g id="region-00" data-house="Crown"><title>Crown — Royal District: Neutral capital and Council palace</title>
+<polyline points="690.000,620.000 850.000,605.000 780.000,720.000 815.000,790.000 620.000,825.000 650.000,730.000 690.000,620.000" fill="#f2e5c0" stroke="#7b7d67" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<polyline points="270.000,205.000 520.000,180.000 800.000,210.000 1040.000,195.000 1250.000,245.000 1290.000,465.000 1280.000,680.000 1250.000,915.000 1215.000,1125.000 1015.000,1190.000 790.000,1150.000 490.000,1170.000 255.000,1120.000 205.000,895.000 180.000,680.000 220.000,440.000 270.000,205.000" fill="url(#paper)" stroke="#596f64" stroke-width="3"/>
+<polyline points="1040.000,195.000 1250.000,245.000 1290.000,465.000 1280.000,680.000" fill="none" stroke="#865e4c" stroke-width="3.5" stroke-dasharray="8 5"/>
+<use href="#tree" transform="translate(270 290) scale(0.85)"/>
+<use href="#tree" transform="translate(289 304) scale(0.85)"/>
+<use href="#tree" transform="translate(252 311) scale(0.85)"/>
+<use href="#tree" transform="translate(290 375) scale(0.85)"/>
+<use href="#tree" transform="translate(309 389) scale(0.85)"/>
+<use href="#tree" transform="translate(272 396) scale(0.85)"/>
+<use href="#tree" transform="translate(370 365) scale(0.85)"/>
+<use href="#tree" transform="translate(389 379) scale(0.85)"/>
+<use href="#tree" transform="translate(352 386) scale(0.85)"/>
+<use href="#tree" transform="translate(410 315) scale(0.85)"/>
+<use href="#tree" transform="translate(429 329) scale(0.85)"/>
+<use href="#tree" transform="translate(392 336) scale(0.85)"/>
+<use href="#tree" transform="translate(285 410) scale(0.85)"/>
+<use href="#tree" transform="translate(304 424) scale(0.85)"/>
+<use href="#tree" transform="translate(267 431) scale(0.85)"/>
+<use href="#tree" transform="translate(395 390) scale(0.85)"/>
+<use href="#tree" transform="translate(414 404) scale(0.85)"/>
+<use href="#tree" transform="translate(377 411) scale(0.85)"/>
+<use href="#hill" transform="translate(755 250) scale(1)"/>
+<use href="#hill" transform="translate(780 290) scale(1)"/>
+<use href="#hill" transform="translate(820 280) scale(1)"/>
+<use href="#hill" transform="translate(920 310) scale(1)"/>
+<use href="#hill" transform="translate(965 270) scale(1)"/>
+<use href="#hill" transform="translate(1000 325) scale(1)"/>
+<use href="#hill" transform="translate(930 930) scale(1)"/>
+<use href="#hill" transform="translate(975 960) scale(1)"/>
+<use href="#hill" transform="translate(860 1005) scale(1)"/>
+<use href="#hill" transform="translate(980 1110) scale(1)"/>
+<use href="#hill" transform="translate(1080 1100) scale(1)"/>
+<use href="#hill" transform="translate(1180 1000) scale(1)"/>
+<use href="#hill" transform="translate(1185 1080) scale(1)"/>
+<rect x="310" y="975" width="19" height="10" fill="#ece5ce" stroke="#9b947c"/>
+<rect x="340" y="990" width="19" height="10" fill="#ece5ce" stroke="#9b947c"/>
+<rect x="320" y="950" width="19" height="10" fill="#ece5ce" stroke="#9b947c"/>
+<path d="M285 545l27 5 -5 20 -27 -5zM293 547l-4 19m14 -17 -4 19" fill="none" stroke="#b3a05b" stroke-width="1.4"/>
+<path d="M310 590l27 5 -5 20 -27 -5zM318 592l-4 19m14 -17 -4 19" fill="none" stroke="#b3a05b" stroke-width="1.4"/>
+<path d="M385 610l27 5 -5 20 -27 -5zM393 612l-4 19m14 -17 -4 19" fill="none" stroke="#b3a05b" stroke-width="1.4"/>
+<polyline points="1080.000,280.000 1000.000,325.000 920.000,350.000 800.000,410.000 720.000,450.000 620.000,480.000 595.000,535.000 610.000,590.000 640.000,640.000 655.000,680.000 620.000,735.000 570.000,775.000 500.000,800.000 430.000,815.000 360.000,820.000 280.000,800.000 190.000,790.000" fill="none" stroke="#f2efde" stroke-width="15" stroke-linejoin="round"/>
+<polyline points="1080.000,280.000 1000.000,325.000 920.000,350.000 800.000,410.000 720.000,450.000 620.000,480.000 595.000,535.000 610.000,590.000 640.000,640.000 655.000,680.000 620.000,735.000 570.000,775.000 500.000,800.000 430.000,815.000 360.000,820.000 280.000,800.000 190.000,790.000" fill="none" stroke="#508b9f" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 815L280 789 187 775 183 807 280 811 360 825Z" fill="#508b9f"/>
+<text x="960" y="385" font-size="17" class="halo" text-anchor="start" style="fill:#3b7082">River Aster</text>
+<text x="360" y="880" font-size="15" class="halo" text-anchor="middle" style="fill:#3b7082">Aster estuary</text>
+<g><title>North Road</title>
+<polyline points="330.000,325.000 425.000,355.000 575.000,420.000 620.000,480.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="330.000,325.000 425.000,355.000 575.000,420.000 620.000,480.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Pasture Road</title>
+<polyline points="600.000,310.000 575.000,420.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="600.000,310.000 575.000,420.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Iron Road</title>
+<polyline points="875.000,305.000 820.000,345.000 750.000,385.000 680.000,420.000 620.000,480.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="875.000,305.000 820.000,345.000 750.000,385.000 680.000,420.000 620.000,480.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Grain Road</title>
+<polyline points="350.000,570.000 425.000,500.000 575.000,420.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="350.000,570.000 425.000,500.000 575.000,420.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Eastern Road</title>
+<polyline points="620.000,480.000 680.000,500.000 785.000,535.000 950.000,565.000 1040.000,520.000 1160.000,535.000 1310.000,560.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="620.000,480.000 680.000,500.000 785.000,535.000 950.000,565.000 1040.000,520.000 1160.000,535.000 1310.000,560.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Capital Road</title>
+<polyline points="785.000,535.000 740.000,610.000 725.000,700.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="785.000,535.000 740.000,610.000 725.000,700.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Estuary Road</title>
+<polyline points="265.000,775.000 350.000,745.000 450.000,740.000 550.000,760.000 620.000,735.000 725.000,700.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="265.000,775.000 350.000,745.000 450.000,740.000 550.000,760.000 620.000,735.000 725.000,700.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Court Lane</title>
+<polyline points="590.000,680.000 550.000,760.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="590.000,680.000 550.000,760.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Guild Road</title>
+<polyline points="450.000,740.000 480.000,780.000 485.000,803.214 485.000,835.000 525.000,880.000 540.000,925.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="450.000,740.000 480.000,780.000 485.000,803.214 485.000,835.000 525.000,880.000 540.000,925.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Mill Road</title>
+<polyline points="450.000,740.000 500.000,705.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="450.000,740.000 500.000,705.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Salt Road</title>
+<polyline points="265.000,775.000 270.000,798.889 270.000,900.000 305.000,1025.000 400.000,1010.000 540.000,925.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="265.000,775.000 270.000,798.889 270.000,900.000 305.000,1025.000 400.000,1010.000 540.000,925.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Stronghold Road</title>
+<polyline points="725.000,700.000 825.000,740.000 960.000,760.000 1070.000,740.000 1125.000,655.000 1160.000,535.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="725.000,700.000 825.000,740.000 960.000,760.000 1070.000,740.000 1125.000,655.000 1160.000,535.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Ward Road</title>
+<polyline points="950.000,565.000 960.000,760.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="950.000,565.000 960.000,760.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Quarry Road</title>
+<polyline points="825.000,740.000 840.000,900.000 910.000,995.000 1030.000,1020.000 1120.000,1030.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="825.000,740.000 840.000,900.000 910.000,995.000 1030.000,1020.000 1120.000,1030.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g><title>Southern Road</title>
+<polyline points="540.000,925.000 655.000,970.000 755.000,1000.000 910.000,995.000" fill="none" stroke="#f4ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="540.000,925.000 655.000,970.000 755.000,1000.000 910.000,995.000" fill="none" stroke="#88684a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="translate(620 480) rotate(35)"><rect x="-18" y="-7" width="36" height="14" fill="#ede0c3" stroke="#5d4c39" stroke-width="2"/><path d="M-18 -5H18M-18 5H18" stroke="#5d4c39"/></g>
+<circle cx="641" cy="464" r="11" fill="#f9f1df" stroke="#5d4c39"/>
+<text x="641" y="468" font-size="12" class="small" text-anchor="middle">1</text>
+<g transform="translate(620 735) rotate(-20)"><rect x="-18" y="-7" width="36" height="14" fill="#ede0c3" stroke="#5d4c39" stroke-width="2"/><path d="M-18 -5H18M-18 5H18" stroke="#5d4c39"/></g>
+<circle cx="641" cy="719" r="11" fill="#f9f1df" stroke="#5d4c39"/>
+<text x="641" y="723" font-size="12" class="small" text-anchor="middle">2</text>
+<circle cx="485" cy="803.2142857142857" r="10" fill="#dbe9e7" stroke="#3b7082" stroke-width="2"/><path d="M479 803.2142857142857h12l-3 4h-6z" fill="#3b7082"/>
+<text x="502" y="810.2142857142857" font-size="13" class="halo small" text-anchor="start">3</text>
+<circle cx="270" cy="798.8888888888889" r="10" fill="#dbe9e7" stroke="#3b7082" stroke-width="2"/><path d="M264 798.8888888888889h12l-3 4h-6z" fill="#3b7082"/>
+<text x="287" y="805.8888888888889" font-size="13" class="halo small" text-anchor="start">4</text>
+<use href="#town" transform="translate(350 570) scale(1)"/>
+<use href="#town" transform="translate(330 325) scale(1)"/>
+<use href="#town" transform="translate(875 305) scale(1)"/>
+<use href="#town" transform="translate(265 775) scale(1)"/>
+<use href="#town" transform="translate(599 462) scale(1)"/>
+<use href="#town" transform="translate(305 1025) scale(1)"/>
+<use href="#town" transform="translate(600 310) scale(1)"/>
+<use href="#fort" transform="translate(1160 535) scale(1)"/>
+<use href="#town" transform="translate(1120 1030) scale(1)"/>
+<use href="#town" transform="translate(590 680) scale(1)"/>
+<use href="#town" transform="translate(825 740) scale(1)"/>
+<use href="#town" transform="translate(450 740) scale(1)"/>
+<use href="#town" transform="translate(785 535) scale(1)"/>
+<use href="#town" transform="translate(910 995) scale(1)"/>
+<use href="#fort" transform="translate(1070 740) scale(1)"/>
+<use href="#town" transform="translate(540 925) scale(1)"/>
+<use href="#fort" transform="translate(950 565) scale(0.9)"/>
+<use href="#fort" transform="translate(960 760) scale(0.9)"/>
+<use href="#town" transform="translate(500 705) scale(0.8)"/>
+<use href="#town" transform="translate(485 835) scale(0.8)"/>
+<path d="M725 685l4 10 12 1 -9 7 3 11 -10 -6 -10 6 3 -11 -9 -7 12 -1z" fill="#a35a42" stroke="#694537" stroke-width="1.5"/>
+<text x="735" y="730" font-size="17" class="halo small" text-anchor="start">Royal capital</text>
+<text x="735" y="751" font-size="14" class="halo small" text-anchor="start">Council palace</text>
+<text x="760" y="777" font-size="12" class="halo small" text-anchor="middle">Bellayne court house</text>
+<text x="355" y="510" font-size="23" class="halo region" text-anchor="middle">H01 Harrowmere</text>
+<text x="355" y="533" font-size="15" class="halo sub" text-anchor="middle">The Breadlands</text>
+<text x="355" y="255" font-size="23" class="halo region" text-anchor="middle">H02 Brackenholt</text>
+<text x="355" y="278" font-size="15" class="halo sub" text-anchor="middle">The Westwood</text>
+<text x="890" y="250" font-size="23" class="halo region" text-anchor="middle">H03 Morcant</text>
+<text x="890" y="273" font-size="15" class="halo sub" text-anchor="middle">The Iron Hills</text>
+<text x="290" y="700" font-size="23" class="halo region" text-anchor="middle">H04 Rooke</text>
+<text x="290" y="723" font-size="15" class="halo sub" text-anchor="middle">The Estuary Coast</text>
+<text x="540" y="555" font-size="23" class="halo region" text-anchor="middle">H05 Tern</text>
+<text x="540" y="578" font-size="15" class="halo sub" text-anchor="middle">The River March</text>
+<text x="345" y="1090" font-size="23" class="halo region" text-anchor="middle">H06 Marwick</text>
+<text x="345" y="1113" font-size="15" class="halo sub" text-anchor="middle">The Salt Coast</text>
+<text x="625" y="250" font-size="23" class="halo region" text-anchor="middle">H07 Keld</text>
+<text x="625" y="273" font-size="15" class="halo sub" text-anchor="middle">The High Pastures</text>
+<text x="1160" y="345" font-size="23" class="halo region" text-anchor="middle">H08 Talvern</text>
+<text x="1160" y="368" font-size="15" class="halo sub" text-anchor="middle">The Eastern March</text>
+<text x="1135" y="965" font-size="23" class="halo region" text-anchor="middle">H09 Ormont</text>
+<text x="1135" y="988" font-size="15" class="halo sub" text-anchor="middle">The Union Uplands</text>
+<text x="595" y="635" font-size="17" class="halo region" text-anchor="middle">H10 Bellayne</text>
+<text x="595" y="655" font-size="13" class="halo sub" text-anchor="middle">Court Estates</text>
+<text x="925" y="815" font-size="17" class="halo region" text-anchor="middle">H11 Veyne</text>
+<text x="925" y="835" font-size="13" class="halo sub" text-anchor="middle">Archive Vale</text>
+<polyline points="870.000,802.000 845.000,785.000 825.000,740.000" fill="none" stroke="#746e64" stroke-width="1"/>
+<text x="470" y="680" font-size="23" class="halo region" text-anchor="middle">H12 Avenor</text>
+<text x="470" y="703" font-size="15" class="halo sub" text-anchor="middle">The Three Towns</text>
+<text x="780" y="575" font-size="23" class="halo region" text-anchor="middle">H13 Caldren</text>
+<text x="780" y="598" font-size="15" class="halo sub" text-anchor="middle">Ledger Vale</text>
+<text x="880" y="1080" font-size="23" class="halo region" text-anchor="middle">H14 Durnholt</text>
+<text x="880" y="1103" font-size="15" class="halo sub" text-anchor="middle">The Stone Hills</text>
+<text x="1100" y="820" font-size="23" class="halo region" text-anchor="middle">H15 Selwyn</text>
+<text x="1100" y="843" font-size="15" class="halo sub" text-anchor="middle">The Inner Ward</text>
+<text x="545" y="1000" font-size="23" class="halo region" text-anchor="middle">H16 Wrenford</text>
+<text x="545" y="1023" font-size="15" class="halo sub" text-anchor="middle">The Shelter Estates</text>
+<text x="725" y="665" font-size="16" class="halo small" text-anchor="middle">CROWN DISTRICT</text>
+<text x="425" y="420" font-size="13" class="halo small" text-anchor="middle">North Road</text>
+<text x="1010" y="506" font-size="13" class="halo small" text-anchor="middle">Eastern Road</text>
+<text x="127" y="600" font-size="20" class="" text-anchor="middle" style="fill:#476e77">WESTERN</text>
+<text x="127" y="626" font-size="20" class="" text-anchor="middle" style="fill:#476e77">SEA</text>
+<text x="126" y="678" font-size="22" class="" text-anchor="middle" style="fill:#476e77">Rheven</text>
+<text x="126" y="702" font-size="13" class="small" text-anchor="middle" style="fill:#476e77">across the sea</text>
+<polyline points="240.000,780.000 180.000,750.000 80.000,740.000" fill="none" stroke="#476e77" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="126" y="730" font-size="12" class="small" text-anchor="middle" style="fill:#476e77">Shipping route</text>
+<text x="1315" y="370" font-size="21" class="" text-anchor="middle" style="fill:#785a49">VASK</text>
+<text x="1315" y="393" font-size="12" class="small" text-anchor="middle" style="fill:#785a49">land border</text>
+<text x="1205" y="593" font-size="13" class="halo small" text-anchor="middle">Fairgate crossing</text>
+<path d="M100 230v-38m-8 15 8 -15 8 15M85 230h30" fill="none" stroke="#4d6b65" stroke-width="2"/>
+<text x="100" y="184" font-size="17" class="small" text-anchor="middle" style="fill:#4d6b65">N</text>
+<rect x="1380" y="160" width="540" height="1080" rx="8" fill="#ebe6d9"/>
+<text x="1405" y="196" font-size="23" class="" text-anchor="start">THE SIXTEEN HOUSES</text>
+<text x="1405" y="223" font-size="15" class="small" text-anchor="start">Colour marks home territory; symbols mark seats.</text>
+<rect x="1406" y="245" width="13" height="13" rx="2" fill="#e4d89e" stroke="#868572"/>
+<text x="1430" y="260" font-size="17" class="small" text-anchor="start">H01  Harrowmere</text>
+<text x="1430" y="278" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Grain plains and farming towns</text>
+<rect x="1406" y="288" width="13" height="13" rx="2" fill="#a9bda2" stroke="#868572"/>
+<text x="1430" y="303" font-size="17" class="small" text-anchor="start">H02  Brackenholt</text>
+<text x="1430" y="321" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Forests, timber and fuel</text>
+<rect x="1406" y="331" width="13" height="13" rx="2" fill="#b9b5ae" stroke="#868572"/>
+<text x="1430" y="346" font-size="17" class="small" text-anchor="start">H03  Morcant</text>
+<text x="1430" y="364" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Mines, furnaces and arms</text>
+<rect x="1406" y="374" width="13" height="13" rx="2" fill="#b5c9bd" stroke="#868572"/>
+<text x="1430" y="389" font-size="17" class="small" text-anchor="start">H04  Rooke</text>
+<text x="1430" y="407" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Ports and merchant shipping</text>
+<rect x="1406" y="417" width="13" height="13" rx="2" fill="#b8cbb0" stroke="#868572"/>
+<text x="1430" y="432" font-size="17" class="small" text-anchor="start">H05  Tern</text>
+<text x="1430" y="450" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Bridges, ferries and toll towns</text>
+<rect x="1406" y="460" width="13" height="13" rx="2" fill="#d4c9a7" stroke="#868572"/>
+<text x="1430" y="475" font-size="17" class="small" text-anchor="start">H06  Marwick</text>
+<text x="1430" y="493" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Salt pans, fisheries and harbours</text>
+<rect x="1406" y="503" width="13" height="13" rx="2" fill="#cad3a6" stroke="#868572"/>
+<text x="1430" y="518" font-size="17" class="small" text-anchor="start">H07  Keld</text>
+<text x="1430" y="536" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Horse breeding and upland grazing</text>
+<rect x="1406" y="546" width="13" height="13" rx="2" fill="#d1b8a6" stroke="#868572"/>
+<text x="1430" y="561" font-size="17" class="small" text-anchor="start">H08  Talvern</text>
+<text x="1430" y="579" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Border forts, crossings and fairs</text>
+<rect x="1406" y="589" width="13" height="13" rx="2" fill="#c4bed0" stroke="#868572"/>
+<text x="1430" y="604" font-size="17" class="small" text-anchor="start">H09  Ormont</text>
+<text x="1430" y="622" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Former independent province</text>
+<rect x="1406" y="632" width="13" height="13" rx="2" fill="#e1c8b8" stroke="#868572"/>
+<text x="1430" y="647" font-size="17" class="small" text-anchor="start">H10  Bellayne</text>
+<text x="1430" y="665" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Home estate; court house in capital</text>
+<rect x="1406" y="675" width="13" height="13" rx="2" fill="#d1c6d7" stroke="#868572"/>
+<text x="1430" y="690" font-size="17" class="small" text-anchor="start">H11  Veyne</text>
+<text x="1430" y="708" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Archive and surrounding estates</text>
+<rect x="1406" y="718" width="13" height="13" rx="2" fill="#d5c3a2" stroke="#868572"/>
+<text x="1430" y="733" font-size="17" class="small" text-anchor="start">H12  Avenor</text>
+<text x="1430" y="751" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Guild towns, carts and cloth</text>
+<rect x="1406" y="761" width="13" height="13" rx="2" fill="#ded4b6" stroke="#868572"/>
+<text x="1430" y="776" font-size="17" class="small" text-anchor="start">H13  Caldren</text>
+<text x="1430" y="794" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Home estates of the banking family</text>
+<rect x="1406" y="804" width="13" height="13" rx="2" fill="#c8b39d" stroke="#868572"/>
+<text x="1430" y="819" font-size="17" class="small" text-anchor="start">H14  Durnholt</text>
+<text x="1430" y="837" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Quarry towns and road stone</text>
+<rect x="1406" y="847" width="13" height="13" rx="2" fill="#c0c9bd" stroke="#868572"/>
+<text x="1430" y="862" font-size="17" class="small" text-anchor="start">H15  Selwyn</text>
+<text x="1430" y="880" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Inland strongholds and Crown garrisons</text>
+<rect x="1406" y="890" width="13" height="13" rx="2" fill="#cbbda8" stroke="#868572"/>
+<text x="1430" y="905" font-size="17" class="small" text-anchor="start">H16  Wrenford</text>
+<text x="1430" y="923" font-size="14" class="small" text-anchor="start" style="fill:#676c60">Home base of the street network</text>
+<text x="1405" y="976" font-size="19" class="" text-anchor="start">CROSSINGS &amp; CONNECTIONS</text>
+<text x="1405" y="1009" font-size="15" class="small" text-anchor="start">1  Tern Bridge — northern roads meet here</text>
+<text x="1405" y="1038" font-size="15" class="small" text-anchor="start">2  Palace Bridge — capital&#x27;s western approach</text>
+<text x="1405" y="1067" font-size="15" class="small" text-anchor="start">3  Guild Ferry — Avenor to the southern road</text>
+<text x="1405" y="1096" font-size="15" class="small" text-anchor="start">4  Estuary Ferry — Rooke to the salt coast</text>
+<text x="1405" y="1125" font-size="15" class="small" text-anchor="start">Fairgate — Talvern&#x27;s main crossing into Vask</text>
+<text x="1405" y="1154" font-size="15" class="small" text-anchor="start">Rooke — estuary port and sea route to Rheven</text>
+<text x="1405" y="1176" font-size="15" class="small" text-anchor="start">Small estates can carry influence across the realm.</text>
+<text x="1405" y="1201" font-size="15" class="small" text-anchor="start">Wrenford&#x27;s network and Selwyn&#x27;s service extend</text>
+<text x="1405" y="1222" font-size="15" class="small" text-anchor="start">beyond the areas coloured for their home bases.</text>
+<text x="44" y="1290" font-size="19" class="" text-anchor="start">READING THE MAP</text>
+<polyline points="46.000,1320.000 98.000,1320.000" fill="none" stroke="#88684a" stroke-width="3"/>
+<text x="110" y="1326" font-size="16" class="small" text-anchor="start">Principal road</text>
+<polyline points="285.000,1320.000 337.000,1320.000" fill="none" stroke="#508b9f" stroke-width="8"/>
+<text x="350" y="1326" font-size="16" class="small" text-anchor="start">River / downstream to the west</text>
+<use href="#town" transform="translate(682 1320) scale(1)"/>
+<text x="700" y="1326" font-size="16" class="small" text-anchor="start">House seat or town</text>
+<use href="#fort" transform="translate(936 1320) scale(1)"/>
+<text x="955" y="1326" font-size="16" class="small" text-anchor="start">Fort / garrison</text>
+<polyline points="1140.000,1320.000 1190.000,1320.000" fill="none" stroke="#865e4c" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="1204" y="1326" font-size="16" class="small" text-anchor="start">International border</text>
+<text x="44" y="1380" font-size="17" class="small" text-anchor="start">All sixteen Houses have an identified home region and a connected route to the capital. The Crown district remains neutral.</text>
+<text x="44" y="1411" font-size="15" class="small" text-anchor="start" style="fill:#737365">Draft estate boundaries show proposed landholdings, not exclusive control of trade, people or roads. Political status does not depend on territory size.</text>
+</svg>
