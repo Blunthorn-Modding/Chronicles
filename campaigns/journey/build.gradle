@@ -1,0 +1,26 @@
+base { archivesName = 'chronicle_journey' }
+
+dependencies {
+    implementation project(path: ':core', configuration: 'namedElements')
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    dependsOn project(':core').tasks.named('exportClasspath')
+}
+
+loom {
+    mods {
+        'chronicle_journey' {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+        'chronicle_core' {
+            sourceSet project(':core').sourceSets.main
+            sourceSet project(':core').sourceSets.client
+        }
+    }
+}
