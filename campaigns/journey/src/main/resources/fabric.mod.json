@@ -10,6 +10,7 @@
   "entrypoints": {
     "main": ["io.github.chronicle.journey.Journey"]
   },
+  "mixins": ["chronicle_journey.mixins.json"],
   "depends": {
     "chronicle_core": "${core_dependency}",
     "fabricloader": ">=0.19.5",

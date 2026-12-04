@@ -33,4 +33,15 @@ Operators can also prepare one durable draft. These commands work from the serve
 | `/chronicle journey transfer verify <id>` | Checks the configured route and both loaded footprints against the saved evidence. If cargo, the Region, the landing or the startup configuration changed, prepare a new draft after reviewing the difference. |
 | `/chronicle journey transfer discard <id>` | Clears exactly that draft so a new one can be prepared. |
 
-Preparation records snapshots in `world/chronicle/journey-transfer.bin`. Treat the file as private world data because it includes cargo and book contents. If the journal is damaged, preserve it and check the server log. There is one draft per campaign. Both worlds remain playable, so changes after preparation can make the draft stale. Applying a move, charging cargo and recovering partial world changes are later transfer stages.
+Preparation records snapshots in `world/chronicle/journey-transfer.bin`. Treat the file as private world data because it includes cargo and book contents. If the journal is damaged, preserve it and check the server log. There is one draft per campaign. Changes after preparation can make the draft stale.
+
+## Unoccupied transfer pilot
+
+Use a disposable dedicated server with `-Dchronicle.journey.enableUnoccupiedTransfer=true`. The pilot requires a Journey-only instance with an inactive or paused session, Building Mode off, no players or saved player data, and no bound Core chests, map assignments or saved Areas. Use loaded, empty landing footprints and supported vanilla blocks such as planks, logs, stone, glass, plain chests, barrels and lecterns. Passenger travel and managed lore are outside this pilot.
+
+1. Prepare the move with `/chronicle journey transfer prepare <route> <region>`. For a paid route append the absolute `x y z` of a single chest or barrel inside the source Region. The quoted cost comes from plain item stacks in that container in slot order. Other contents and items with custom components are preserved.
+2. From the server console run `chronicle journey transfer commit <id>` after reviewing the quote. The server checks the draft again, saves its commit stage, and keeps player connections out until the move is complete.
+3. Run `chronicle journey transfer resume <id>` to place and save the vessel at the destination with the quoted cost removed. The source stays in place under the hold until this save succeeds.
+4. Run `chronicle journey transfer resume <id>` again to verify the saved destination and clear the source. The command records the final location and releases the hold. After a restart, use `status` to find the same ID and checkpoint. A conflicting block or inventory stops recovery without guessing which version to keep.
+
+For a return trip, author a Region in the destination dimension matching the actual arrival footprint. Prepare the return route from that Region. The pilot tracks one vessel and validates the next source against the last arrival.

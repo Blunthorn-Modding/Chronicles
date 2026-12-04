@@ -123,7 +123,7 @@ final class VesselInspection {
         BlockPos delta = floor(to).subtract(floor(from));
         var target = new AreaBounds(source.regionId(), to.dimension(), source.regionRevision(),
                 coordinate(position(source.min()).add(delta)), coordinate(position(source.max()).add(delta)));
-        if (source.dimension().equals(target.dimension()) && box(source).intersects(box(target))) {
+        if (overlaps(source, target)) {
             throw new IllegalArgumentException("Vessel and landing footprints overlap.");
         }
         return target;
@@ -137,7 +137,15 @@ final class VesselInspection {
         throw new IllegalArgumentException(destination.label() + ": " + Journey.landingStatus(destination, sites.get(destination.landingPoint())));
     }
 
-    private static ServerWorld loadedWorld(MinecraftServer server, AreaBounds bounds) {
+    static boolean sameFootprint(AreaBounds a, AreaBounds b) {
+        return a.dimension().equals(b.dimension()) && a.min().equals(b.min()) && a.max().equals(b.max());
+    }
+
+    static boolean overlaps(AreaBounds a, AreaBounds b) {
+        return a.dimension().equals(b.dimension()) && box(a).intersects(box(b));
+    }
+
+    static ServerWorld loadedWorld(MinecraftServer server, AreaBounds bounds) {
         ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, Identifier.of(bounds.dimension())));
         if (world == null) throw new IllegalStateException("World unavailable: " + bounds.dimension());
         BlockPos min = position(bounds.min());
@@ -156,7 +164,7 @@ final class VesselInspection {
         return world;
     }
 
-    private static AreaCell captureCell(MinecraftServer server, ServerWorld world, AreaBounds bounds,
+    static AreaCell captureCell(MinecraftServer server, ServerWorld world, AreaBounds bounds,
                                         BlockPos pos, BlockState state) {
         BlockEntity entity = world.getBlockEntity(pos);
         if (entity instanceof LootableContainerBlockEntity lootable && lootable.getLootTable() != null) {
@@ -196,7 +204,7 @@ final class VesselInspection {
         }
     }
 
-    private static void requireVacantOfEntities(ServerWorld world, AreaBounds bounds, String label) {
+    static void requireVacantOfEntities(ServerWorld world, AreaBounds bounds, String label) {
         Box volume = box(bounds);
         if (world.getPlayers().stream().anyMatch(player -> player.getBoundingBox().intersects(volume))
                 || !world.getOtherEntities(null, volume).isEmpty()) {

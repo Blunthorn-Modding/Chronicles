@@ -2,6 +2,7 @@ package io.github.chronicle.journey;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.chronicle.core.authoring.AuthoringSite;
 import io.github.chronicle.core.menu.CoreMenuModel.Fact;
 import io.github.chronicle.core.persistence.AtomicDataFile;
@@ -15,11 +16,13 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.UuidArgumentType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -29,6 +32,7 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.math.BlockPos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,6 +44,7 @@ public final class Journey implements ModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("chronicle_journey");
     private static final Map<MinecraftServer, Setup> SETUPS = new IdentityHashMap<>();
     private static final Map<MinecraftServer, TransferJournal> JOURNALS = new IdentityHashMap<>();
+    private static final Set<MinecraftServer> ADMISSION_HOLDS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @Override
     public void onInitialize() {
@@ -48,6 +53,7 @@ public final class Journey implements ModInitializer {
         CampaignRuntimeLifecycle.onClose(server -> {
             SETUPS.remove(server);
             JOURNALS.remove(server);
+            ADMISSION_HOLDS.remove(server);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             var transfer = literal("transfer")
@@ -55,6 +61,12 @@ public final class Journey implements ModInitializer {
                     .then(literal("status").executes(context -> transferStatus(context.getSource())))
                     .then(literal("verify").then(argument("id", UuidArgumentType.uuid()).executes(context ->
                             verify(context.getSource(), UuidArgumentType.getUuid(context, "id")))))
+                    .then(literal("commit").requires(Journey::consoleOperator)
+                            .then(argument("id", UuidArgumentType.uuid()).executes(context ->
+                                    commit(context.getSource(), UuidArgumentType.getUuid(context, "id")))))
+                    .then(literal("resume").requires(Journey::consoleOperator)
+                            .then(argument("id", UuidArgumentType.uuid()).executes(context ->
+                                    resume(context.getSource(), UuidArgumentType.getUuid(context, "id")))))
                     .then(literal("discard").then(argument("id", UuidArgumentType.uuid()).executes(context ->
                             discard(context.getSource(), UuidArgumentType.getUuid(context, "id")))));
             dispatcher.register(literal("chronicle").then(literal("journey")
@@ -69,7 +81,10 @@ public final class Journey implements ModInitializer {
     private static RequiredArgumentBuilder<ServerCommandSource, String> captureArguments(boolean prepare) {
         var region = argument("region", StringArgumentType.string()).executes(context -> capture(
                 context.getSource(), StringArgumentType.getString(context, "route"),
-                StringArgumentType.getString(context, "region"), prepare));
+                StringArgumentType.getString(context, "region"), prepare, null));
+        if (prepare) region.then(argument("fuel", BlockPosArgumentType.blockPos()).executes(context -> capture(
+                context.getSource(), StringArgumentType.getString(context, "route"),
+                StringArgumentType.getString(context, "region"), true, BlockPosArgumentType.getBlockPos(context, "fuel"))));
         return argument("route", StringArgumentType.string()).suggests((context, builder) -> {
             Setup setup = SETUPS.get(context.getSource().getServer());
             var routes = setup == null || setup.config() == null ? List.<JourneyConfig.Route>of() : setup.config().routes();
@@ -78,7 +93,7 @@ public final class Journey implements ModInitializer {
         }).then(region);
     }
 
-    private static int capture(ServerCommandSource source, String route, String region, boolean prepare) {
+    private static int capture(ServerCommandSource source, String route, String region, boolean prepare, BlockPos fuel) {
         MinecraftServer server = source.getServer();
         try {
             Setup setup = requireSetup(server);
@@ -86,8 +101,13 @@ public final class Journey implements ModInitializer {
             if (journal != null) journal.requireEmpty();
             var evidence = inspect(server, setup.config(), route, region);
             if (journal == null) return feedback(source, evidence.summary());
-            var draft = journal.prepare(route, setup.configHash(), evidence);
-            return feedback(source, "Prepared Journey transfer " + draft.id() + ". The vessel stays in place.");
+            int fuelCell = fuel == null ? -1 : VesselSupplies.cell(evidence.source().bounds(), fuel);
+            var costs = route(setup, route).costs();
+            var proposed = VesselSupplies.debitArrival(server, evidence, costs, fuelCell);
+            var draft = journal.prepare(route, setup.configHash(), proposed, fuelCell);
+            String quote = costs.isEmpty() ? "Free route." : "Arrival cost: " + costs.entrySet().stream()
+                    .map(item -> item.getValue() + " " + item.getKey()).collect(Collectors.joining(", ")) + ".";
+            return feedback(source, "Prepared Journey transfer " + draft.id() + ". " + quote + " The vessel stays in place.");
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             return failure(source, failure);
         }
@@ -103,21 +123,79 @@ public final class Journey implements ModInitializer {
         var server = source.getServer();
         try {
             var draft = requireJournal(server).requirePrepared(id);
-            var setup = requireSetup(server);
-            if (!setup.configHash().equals(draft.configHash())) {
-                throw new IllegalStateException("Journey configuration changed since preparation.");
-            }
-            draft.verify(inspect(server, setup.config(), draft.route(), draft.source().bounds().regionId()));
+            verifyDraft(server, draft);
             return feedback(source, "Prepared Journey transfer " + id + " matches both live footprints.");
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             return failure(source, failure);
         }
     }
 
+    private static void verifyDraft(MinecraftServer server, TransferJournal.Prepared draft) {
+        if (draft.stage() != TransferJournal.Stage.PREPARED) throw new IllegalStateException("Only a prepared draft can be verified.");
+        var setup = requireSetup(server);
+        if (!setup.configHash().equals(draft.configHash())) throw new IllegalStateException("Journey configuration changed since preparation.");
+        var live = inspect(server, setup.config(), draft.route(), draft.source().bounds().regionId());
+        if (!draft.source().equals(live.source())) throw new IllegalStateException("Source vessel or cargo changed since preparation.");
+        draft.verify(VesselSupplies.debitArrival(server, live, route(setup, draft.route()).costs(), draft.fuelCell()));
+    }
+
+    private static JourneyConfig.Route route(Setup setup, String id) {
+        return setup.config().routes().stream().filter(entry -> entry.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown Journey route: " + id));
+    }
+
+    private static boolean consoleOperator(ServerCommandSource source) {
+        return source.getEntity() == null && source.hasPermissionLevel(4);
+    }
+
+    private static int commit(ServerCommandSource source, UUID id) {
+        var server = source.getServer();
+        try {
+            VesselTransfer.requirePilot(server);
+            var journal = requireJournal(server);
+            var draft = journal.requirePrepared(id);
+            verifyDraft(server, draft);
+            VesselTransfer.validateSupported(server, draft);
+            journal.advance(id, TransferJournal.Stage.PREPARED, TransferJournal.Stage.PLACING);
+            VesselTransfer.reserve(server);
+            return feedback(source, "Journey transfer " + id + " is committed. Resume to save the destination.");
+        } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+            return failure(source, failure);
+        }
+    }
+
+    private static int resume(ServerCommandSource source, UUID id) {
+        try {
+            var server = source.getServer();
+            var updated = VesselTransfer.resume(server, requireJournal(server), id);
+            return feedback(source, updated.stage() == TransferJournal.Stage.COMPLETE
+                    ? "Journey vessel transfer complete: " + id + "."
+                    : "Journey destination saved: " + id + ". Resume to retire the source.");
+        } catch (IOException | IllegalArgumentException | IllegalStateException | CommandSyntaxException failure) {
+            return failure(source, failure);
+        }
+    }
+
+    public static boolean blocksAdmission(MinecraftServer server) {
+        return ADMISSION_HOLDS.contains(server);
+    }
+
+    static void setAdmissionHold(MinecraftServer server, boolean held) {
+        if (held) ADMISSION_HOLDS.add(server);
+        else ADMISSION_HOLDS.remove(server);
+    }
+
     private static int transferStatus(ServerCommandSource source) {
         try {
             var draft = requireJournal(source.getServer()).current();
             if (draft == null) return feedback(source, "No Journey transfer is prepared.");
+            if (draft.stage() == TransferJournal.Stage.COMPLETE || draft.stage() == TransferJournal.Stage.DISCARDED) {
+                var location = draft.stage() == TransferJournal.Stage.COMPLETE ? draft.landingAfter().bounds() : draft.source().bounds();
+                return feedback(source, "Journey vessel is docked in " + location.dimension() + " at " + location.min() + ".");
+            }
+            if (draft.stage().committed()) {
+                return feedback(source, "Journey transfer " + draft.id() + " is awaiting recovery at " + draft.stage() + ".");
+            }
             return feedback(source, "Prepared Journey transfer " + draft.id() + " for route " + draft.route()
                     + " from " + draft.source().bounds().dimension() + " to " + draft.landingBefore().bounds().dimension() + ".");
         } catch (IOException | IllegalStateException failure) {
@@ -160,8 +238,11 @@ public final class Journey implements ModInitializer {
     private static void load(MinecraftServer server) {
         var directory = server.getSavePath(WorldSavePath.ROOT).resolve("chronicle");
         try {
-            JOURNALS.put(server, TransferJournal.open(directory.resolve("journey-transfer.bin")));
+            var journal = TransferJournal.open(directory.resolve("journey-transfer.bin"));
+            JOURNALS.put(server, journal);
+            if (journal.pendingCommit()) VesselTransfer.reserve(server);
         } catch (IOException failure) {
+            VesselTransfer.reserve(server);
             LOGGER.error("Unable to load Journey transfer journal. Existing evidence was preserved.", failure);
         }
         var path = directory.resolve("journey.json");

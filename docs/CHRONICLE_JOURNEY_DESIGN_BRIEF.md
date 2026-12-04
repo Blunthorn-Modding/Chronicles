@@ -1,6 +1,6 @@
 # Chronicle Journey — Design Brief
 
-**Status:** Implementation underway. Operator setup, vessel inspection and durable transfer preparation are available. Balancing, Multiworld verification and applying a prepared move remain open.
+**Status:** Implementation underway. Operator setup, vessel inspection and a test-server transfer pilot are available. Passenger travel, live bindings, Multiworld verification and balancing remain open.
 
 **Purpose:** Design brief grounded in the existing Chronicle repository. The implementation sequence and Journey UI review are tracked in the [implementation plan](JOURNEY_IMPLEMENTATION_PLAN.md).
 
