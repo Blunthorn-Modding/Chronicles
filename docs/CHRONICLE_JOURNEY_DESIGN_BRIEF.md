@@ -1,6 +1,6 @@
 # Chronicle Journey — Design Brief
 
-**Status:** Gameplay requirements retained; first architecture alignment, 3 December 2026. Journey is not implemented. Balancing, dependency compatibility and the transfer design remain open.
+**Status:** Implementation underway. Operator setup and read-only vessel inspection are available. Balancing, Multiworld verification and durable relocation remain open.
 
 **Purpose:** Design brief grounded in the existing Chronicle repository. The implementation sequence and Journey UI review are tracked in the [implementation plan](JOURNEY_IMPLEMENTATION_PLAN.md).
 
@@ -22,7 +22,7 @@
 
 The central vessel is **a real, editable, damageable Minecraft structure**, not a stationary hub with cosmetic copies elsewhere. Its actual blocks, block entities, contents, repairs, modifications, and damage move from world to world. Key ship functions can be made from **configurable multiblock structures**, such as an engine built using iron blocks and other vanilla materials. Fuel, food, repair supplies, and carried equipment are **real items**. Explosions, accidents, neglect, and resource depletion create persistent consequences.
 
-Smaller craft for travel between nearby floating islands are intended to use **Immersive Aircraft**, subject to the compatibility check in section 3. They can be used, damaged, lost, recovered, or carried aboard the main ship when safely docked.
+On 4 December 2026 the organizer deferred Immersive Aircraft. The initial expedition uses the block-built main vessel. Smaller craft concepts in section 10 are retained for possible later work.
 
 There is **no guaranteed successful ending**: failing to reach the intended destination, losing a ship, becoming stranded, or abandoning the mission are valid campaign outcomes.
 
@@ -53,7 +53,7 @@ Core already supplies character cards, Player Roles, Books & Lore, Events/flags,
 | Books and discoveries | Central book definitions, managed provenance, inventory discovery, `book_found` and `book_opened` Event sources; `BookRuntime`, `EventSources` | Authored clues and route/intelligence bindings. A plain or preview book is not automatically a trusted discovery. No new clue engine is needed for already-supported triggers. |
 | World authoring | Revisioned, dimension-qualified Regions, Points and block sites; `AuthoringRuntime` | Vessel registration, relative ship coordinates, storage/docking/component bindings and their relocation. Existing absolute pins do not follow a moved ship. |
 | Saved terrain | `areas`, `AreaChanges`, `WorldAreaOperations`: immutable Start/End snapshots applied to the same pinned Region, with loaded-only validation and durable operation evidence | Capturing the current live vessel, cross-dimension placement/removal, relative transforms and one recoverable travel transaction. Saved-state application is not relocation. |
-| Block/entity support | Vanilla snapshot capture permits chests, barrels, shulker boxes and signs; other block entities require explicit adapters. It rejects lecterns. Players/entities are not copied. | Tested lectern/furnace and other required block-entity support, actual passenger/entity relocation and aircraft compatibility. Preserve refusal for unsupported state. |
+| Block/entity support | Vanilla snapshot capture permits chests, barrels, shulker boxes and signs. Other block entities require explicit adapters. It rejects lecterns and skips players and entities. | Tested live relocation of lecterns, other supported block entities and passengers. Refuse unsupported state. |
 | Inventories | Registry-aware `InventorySnapshots`, chest transaction journals and exact before/after recovery patterns | Deterministic withdrawal from multiple ship stores coordinated with travel; loot refill and first-entry grants are not a travel-payment API. |
 | Events and progression | Configurable media, flags, gameplay sources, saved-Region outcomes, encounter spawning and optional Event pools | Journey-specific committed discovery/travel sources and any new destructive world effects. Existing Events do not provide arbitrary TNT/lightning/fire actions. |
 | Departures | Single-use group departures mark participants departed/Spectator and may conclude the campaign; `departures`, `Departures` | Repeatable travel retaining active crew and campaign identity. Reuse validation/recovery patterns, not the existing departure effect or receipt as a travel shortcut. |
@@ -84,7 +84,7 @@ This is the ownership direction for new work, not a claim that the listed new se
 - **Loaded-only and bounded operation.** Existing area bounds allow at most 262,144 cells, 512 blocks per axis and 64 chunks; payloads are bounded as well. Ship size, target readiness and any world/chunk loading policy need a scoped design. Multiworld availability alone does not satisfy loaded-terrain checks. Do not silently force-load chunks or raise limits to fit a proposed ship.
 - **Server authority and holds.** Travel requests must validate the current route, revisions, exact inventories, ship, passengers and caller on the server thread. Use existing runtime holds and conservative recovery: uncertainty retains evidence and blocks effects, rather than retrying, refunding or cloning speculatively. Respect ACTIVE/non-active, Building Mode and authoring guards; a transfer hold must not end the play session.
 - **Persistent resources must stay persistent.** Managed loot chests normally replace contents on new sessions and optionally active intervals. Vessel stores and depleted island caches must not accidentally participate in those refill rules. Configure distribution deliberately; do not globally change existing campaign loot behavior.
-- **UI and dependencies.** Reuse Core's typed menu, setup and permission conventions; design the new player navigation interaction before native UI work. Common code must not import client classes. Keep Multiworld/aircraft requirements scoped to the Journey feature so existing Core-only, Quiet Below and Last Council use remains possible.
+- **UI and dependencies.** Reuse Core's typed menu, setup and permission conventions. Design the new player navigation interaction before native UI work. Keep client classes out of common code and scope Multiworld to the Journey feature.
 
 Source map: [Core bootstrap](../core/src/main/java/io/github/chronicle/core/ChronicleCore.java), [campaign runtime](../core/src/main/java/io/github/chronicle/core/server/ChronicleRuntime.java), [scenario selection](../core/src/main/java/io/github/chronicle/core/server/PackagedScenarios.java), [area capture](../core/src/main/java/io/github/chronicle/core/server/AreaChanges.java), [area application](../core/src/main/java/io/github/chronicle/core/server/WorldAreaOperations.java), [area bounds](../core/src/main/java/io/github/chronicle/core/areas/AreaBounds.java), [inventory encoding](../core/src/main/java/io/github/chronicle/core/server/InventorySnapshots.java), [departure model](../core/src/main/java/io/github/chronicle/core/departures/DepartureDefinition.java), [departure runtime](../core/src/main/java/io/github/chronicle/core/server/Departures.java), [Event sources](../core/src/main/java/io/github/chronicle/core/server/EventSources.java), [role storage](ROLE_MAP_STORAGE.md), [portable content](SCENARIO_CONTENT_EXPORT.md).
 
@@ -94,7 +94,7 @@ Source map: [Core bootstrap](../core/src/main/java/io/github/chronicle/core/Chro
 
 - **Minecraft / loader:** The current repository targets **Minecraft Java 1.21.10, Fabric and Java 21**. `gradle.properties` pins Loader `0.19.5`, Fabric API `0.138.4+1.21.10` and Yarn `1.21.10+build.3`; `build.gradle` sets Java 21. Keep build/bootstrap pins aligned. This brief does not authorize a downgrade to 1.21.1 or another Minecraft migration.
 - **World management:** **IsaiahMC's Multiworld** (`https://modrinth.com/mod/multiworld`, repository `https://github.com/IsaiahMC/multiworld`). The organizer reports using it, but it is absent from Chronicle's build/bootstrap pins and the inspected `../server/mods` directory. Treat it as the **one chosen future world-management integration**, not existing Chronicle integration. Do not recommend, add, or implement adapters for other world managers as part of this design.
-- **Small flying craft:** **Immersive Aircraft** ([project](https://modrinth.com/mod/immersive-aircraft)) is the selected mod, but is absent from the inspected Chronicle pins/runtime. A compatible Fabric 1.21.10 release has not been established by this pass. The project page checked on 3 December 2026 does not list 1.21.10 in its compatibility summary; this is a compatibility gate, not permission to change Minecraft or replace the chosen mod. Pin and test an exact artifact before implementing against it.
+- **Small flying craft:** Immersive Aircraft is deferred. Its compatibility and vehicle transfer requirements apply only if the organizer reopens smaller craft.
 - **Voice:** Existing **Simple Voice Chat** setup and optional Core voice rooms. Bootstrap pins runtime `2.6.22`; Core compiles against API `2.6.20`. No new voice system is required.
 - **Existing Chronicle:** Reuse the current Core and its existing systems.
 
@@ -246,7 +246,7 @@ Supplies must be **real Minecraft items**, physically collected and put into des
 
 - Repair materials are actual placed blocks/items. An engine built from iron must be rebuilt with appropriate materials.
 - Supplies can be consumed in competing ways: timber used for fuel is not available for hull repairs.
-- Immersive Aircraft vehicles have their own repair and fuel needs as supported by that mod. Do not invent a second overlapping aircraft maintenance simulation if unnecessary.
+- Deferred smaller craft can use the chosen vehicle mod's own repair and fuel mechanics if that feature returns to scope.
 
 ### 7.4 Honest, exact cost presentation
 
@@ -342,9 +342,9 @@ An emergency administrative correction to repair a bug is not a narrative discov
 
 ---
 
-## 10. Smaller craft: Immersive Aircraft
+## 10. Smaller craft (deferred)
 
-The main ship is a **block-built transferable structure**; nearby island exploration uses **Immersive Aircraft** vehicles.
+The main ship is a **block-built transferable structure**. The following Immersive Aircraft concepts are outside the initial expedition scope.
 
 Desired behaviors:
 
@@ -370,7 +370,7 @@ Examples of legitimate outcomes:
 - The ship is destroyed or its essential systems cannot be repaired with available supplies.
 - The crew runs out of fuel at an island with no viable source and no affordable route away.
 - Food runs out and ordinary survival consequences become serious.
-- Small aircraft are lost and the crew cannot reach an otherwise accessible resource location.
+- Supplies at another island become inaccessible to the crew.
 - The group deliberately abandons the expedition or settles somewhere.
 - The destination is never discovered, or the crew takes a route that makes reaching it impossible.
 - The group survives and reaches the intended destination, then faces the final narrative question.
@@ -461,7 +461,7 @@ Before committing, show:
 - Selected actual destination/world.
 - Exact items that will be taken and storage totals afterward.
 - Whether the ship is physically ready.
-- Which docked aircraft and passengers are included.
+- Which passengers are included. Docked aircraft are deferred.
 - Any known special route conditions.
 
 The UI must give an understandable reason when departure is blocked; do not let the action silently fail.
@@ -497,8 +497,8 @@ These are functional acceptance scenarios, **not** a prescribed milestone or imp
 6. **Map is actually navigable:** The crew sees the prepared, currently known route graph, can select a valid route, and can travel more than once in a session.
 7. **Clues unlock routes:** A prepared book/item/world interaction reveals a previously unknown route. Without triggering that discoverable clue, the route remains unavailable even if other islands are visited.
 8. **No GM information dependency:** A normal playthrough can discover or permanently miss an island without a moderator manually revealing it or the system silently relocating its clues.
-9. **Prepared archipelago works:** One world contains multiple distinct floating islands; small Immersive Aircraft can move between them.
-10. **Aircraft persist or are left behind:** A docked aircraft transfers with correct identity/fuel/condition; a non-docked aircraft stays in its world; no duplicates appear after restart.
+9. **Prepared archipelago works:** One prepared destination can contain multiple distinct floating islands. Small aircraft movement is deferred.
+10. **Deferred: aircraft persist or are left behind.** A docked aircraft transfers with correct identity, fuel and condition. An undocked aircraft stays in its world. No duplicates appear after restart.
 11. **Server restart safe:** Ship state, stored resources, route discoveries, current world, arrival coordinates and compatible entity state persist through restarts.
 12. **Known Multiworld issues contained:** A restart does not cause Journey to forget its configured landing position; intended difficulty behavior is tested/documented honestly, including any unresolved upstream limitation.
 13. **Failure is real:** With no valid route/resources or an irreparable critical component, the crew cannot depart. The system does not generate free resources or a rescue.
@@ -532,7 +532,7 @@ When using this brief:
 1. **Inspect existing Chronicle Core first.** Identify which role, relationship, lore-book, event, structure capture, world state and UI features actually exist; avoid parallel reimplementations and do not assume unfinished mechanics are complete.
 2. Follow the **Core/Journey ownership direction and existing constraints in section 2**. Put concrete shared primitives in Core; keep expedition orchestration, graph, rules and content in Journey. Establish the missing transfer contract before editing schemas or implementing a universal abstraction.
 3. Use **IsaiahMC Multiworld** as the **only** world-management dependency. Verify version-specific APIs/capabilities before choosing an integration technique. Do not propose a new world manager or multi-backend adapter.
-4. Use **Immersive Aircraft** for smaller craft. Verify entity state and safe transfer with actual modded vehicles before assuming compatibility.
+4. Keep Immersive Aircraft and its docking integration deferred while implementing the main expedition vessel.
 5. Treat **book/lectern and other block-entity persistence** and **recoverable no-duplication ship transfer** as fundamental correctness requirements. Preserve live managed-book provenance; do not reuse clone-oriented template normalization. Fault/restart tests must establish the transfer guarantees rather than assuming cross-world saves are atomic.
 6. Preserve **real losses and optional discoveries**; do not invent fallback loot, route reveals, or guaranteed success.
 7. Prefer existing Chronicle conventions for configuration and UI rather than imposing a new architecture from this document.
@@ -540,7 +540,7 @@ When using this brief:
 
 ### First-pass review outcome
 
-This pass adds no module, schema, runtime feature, dependency, world mutation or implementation acceptance claim. Before implementation, resolve exact mod compatibility and design the staged live-transfer contract, supported-state matrix, binding relocation and new UI. Fuel values, route graph and the story remain the organizer's decisions. The original 14 acceptance scenarios remain requirements; additionally verify failure/restart at every travel stage, unchanged existing campaigns, no session/campaign resets, preserved book identities and no hidden-data leakage in navigation payloads.
+The first architecture review established the existing Core surfaces. Implementation progress and dependency checks are tracked in the plan. Fuel values, route graph and story remain the organizer's decisions. Verify the active acceptance scenarios including failure and restart at every travel stage, isolation from other campaigns, session continuity, preserved book identities and private route knowledge. [Implementation plan](JOURNEY_IMPLEMENTATION_PLAN.md)
 
 ### Reference links (technical verification)
 
