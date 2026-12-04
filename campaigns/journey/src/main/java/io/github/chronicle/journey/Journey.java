@@ -71,11 +71,27 @@ public final class Journey implements ModInitializer {
                             discard(context.getSource(), UuidArgumentType.getUuid(context, "id")))));
             dispatcher.register(literal("chronicle").then(literal("journey")
                     .requires(source -> source.hasPermissionLevel(2))
+                    .then(literal("boarding").then(argument("region", StringArgumentType.string()).executes(context ->
+                            boarding(context.getSource(), StringArgumentType.getString(context, "region")))))
                     .then(literal("inspect").then(captureArguments(false))).then(transfer)));
         });
         GameSetupTools.register(new GameSetupTools.Tool("chronicle_journey:expedition", "Journey expedition",
                 "Review configured routes, landing Points and loaded destination worlds.", List.of(),
                 Journey::status, (source, verb) -> { throw new IllegalArgumentException("Unknown Journey action."); }));
+    }
+
+    private static int boarding(ServerCommandSource source, String regionId) {
+        try {
+            var server = source.getServer();
+            var site = AuthoringRuntime.get(server).service().state().sites().get(regionId);
+            if (!(site instanceof AuthoringSite.Region region)) throw new IllegalArgumentException("Choose a vessel Region.");
+            var roster = CrewBoarding.review(server, region);
+            source.sendFeedback(() -> Text.literal("Journey boarding preview for " + region.id() + "."), false);
+            for (String line : CrewBoarding.summary(roster)) source.sendFeedback(() -> Text.literal(line), false);
+            return 1;
+        } catch (IllegalArgumentException | IllegalStateException failure) {
+            return failure(source, failure);
+        }
     }
 
     private static RequiredArgumentBuilder<ServerCommandSource, String> captureArguments(boolean prepare) {

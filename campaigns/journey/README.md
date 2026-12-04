@@ -45,3 +45,5 @@ Use a disposable dedicated server with `-Dchronicle.journey.enableUnoccupiedTran
 4. Run `chronicle journey transfer resume <id>` again to verify the saved destination and clear the source. The command records the final location and releases the hold. After a restart, use `status` to find the same ID and checkpoint. A conflicting block or inventory stops recovery without guessing which version to keep.
 
 For a return trip, author a Region in the destination dimension matching the actual arrival footprint. Prepare the return route from that Region. The pilot tracks one vessel and validates the next source against the last arrival.
+
+Operators can preview live boarding with `/chronicle journey boarding <region>` while the vessel Region is loaded. It lists who travels and who stays ashore, plus occupants who need to clear the vessel first. Offline crew are checked against saved positions and listed by account ID. The crew may confirm a split under the accepted gameplay policy. The current command previews the roster, and applying it to passenger travel requires the live arrival and reconnect stages.

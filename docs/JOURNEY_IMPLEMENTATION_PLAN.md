@@ -47,16 +47,13 @@ The pilot also supports a paid route quoted against one explicitly chosen onboar
 
 Keep the initial supported-state list explicit. The pilot covers ordinary chests and lecterns. Furnaces, managed lore, transient state, cross-boundary structures and modded blocks each require their own relocation proof. The first passenger fixture should include a disconnect and a failed destination save. Confirm orientation changes, ship expansion and maximum footprint separately.
 
-## First live crew review
+## Crew departure policy
 
-The next step replaces the empty-server restriction with a frozen departure roster and safe arrival positions. The boarding rule affects how the story handles an absent player and what the transfer must prove.
+The organizer chose to allow the ship to leave crew ashore. The initial confirmation names who travels and who stays. Require explicit acceptance of the split and review the manifest again if the roster changes before commit. Enrolled crew ashore remain where they are. At least one eligible crew member must board.
 
-| Policy | What players will experience |
-| --- | --- |
-| All enrolled crew must be online and aboard | Departure shows who is missing and waits for them. The first playable version can move one agreed roster together. |
-| The ship can leave crew ashore | The confirmation names who stays behind and explicitly acknowledges the split. An offline player who logged out aboard needs safe reconnect handling before the ship can move. |
+`/chronicle journey boarding <region>` previews the split from Core participation and actual vessel occupancy. Crew who logged out ashore can stay ashore. A player partly inside the footprint, an ineligible occupant or a visiting non-crew player in the vessel needs to clear the footprint first. An offline crew member last saved aboard or with an unreadable position needs a safe disposition before the vessel can move.
 
-In both cases, a player who disconnects after the move commits keeps their arrival entitlement. The live test needs to verify that player placement and cargo reconcile exactly once after a restart. A successful transfer should preserve the current play session across dimensions.
+The live command will freeze an exact departure roster on confirmation. Anyone who disconnects after the move commits keeps their arrival entitlement. The live test needs to verify that player placement and cargo reconcile exactly once after a restart. A successful transfer should preserve the current play session across dimensions.
 
 ## Verification commands
 
