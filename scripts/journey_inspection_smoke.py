@@ -1,7 +1,8 @@
-"""Exercise read-only vessel inspection with two loaded worlds and real block entities."""
+"""Exercise vessel inspection and durable preparation across two loaded worlds."""
 
 from datetime import datetime, timezone
 import json
+import re
 import shutil
 import subprocess
 import time
@@ -58,17 +59,21 @@ def run():
     log_path = report / 'server.log'
     print(f'Fixture: {root}\nReport: {report}', flush=True)
     result = dict(result='FAIL', fixture=str(root), checks=[], journey_sha256=workspace.digest(journey_jar),
-                  limits=['operator console', 'vanilla dimensions', 'no world mutation by Journey'])
+                  limits=['operator console', 'vanilla dimensions', 'preparation only'])
     try:
         with log_path.open('w', encoding='utf-8') as log:
-            server = subprocess.Popen(launch, cwd=root, env=workspace.env(), stdin=subprocess.PIPE,
-                                      stdout=log, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+            def start_server():
+                return subprocess.Popen(launch, cwd=root, env=workspace.env(), stdin=subprocess.PIPE,
+                                        stdout=log, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+
+            server = start_server()
             try:
                 def wait_for(expected, offset=0, timeout=30):
                     end = time.monotonic() + timeout
                     while time.monotonic() < end and server.poll() is None:
-                        if expected in log_path.read_text(encoding='utf-8', errors='replace')[offset:]:
-                            return
+                        lines = log_path.read_text(encoding='utf-8', errors='replace')[offset:]
+                        if expected in lines:
+                            return lines
                         time.sleep(0.2)
                     raise RuntimeError(f'Missing {expected!r}; inspect {log_path}')
 
@@ -76,8 +81,9 @@ def run():
                     offset = len(log_path.read_text(encoding='utf-8', errors='replace'))
                     server.stdin.write(text + '\n')
                     server.stdin.flush()
-                    wait_for(expected, offset)
+                    lines = wait_for(expected, offset)
                     result['checks'].append(expected)
+                    return lines
 
                 def inspect(route, expected):
                     command(f'chronicle journey inspect "test:{route}" hull', expected)
@@ -114,9 +120,37 @@ def run():
                 command('execute in minecraft:the_nether if block 1001 120 1000 air', 'Test passed')
                 command('data get block 1001 100 1000 Items[0].count', 'following block data: 7')
                 command('data get block 1002 100 1000 Book.components', 'Journey log')
+                prefix = 'chronicle journey transfer '
+                prepare = prefix + 'prepare "test:landing" hull'
+                prepared = command(prepare, 'Prepared Journey transfer ')
+                transfer_id = re.search(r'Prepared Journey transfer ([0-9a-f-]{36})', prepared).group(1)
+                result['transfer_id'] = transfer_id
+                journal = config.with_name('journey-transfer.bin')
+                evidence = journal.read_bytes()
+                command(prepare, 'is already prepared')
+                command(prefix + 'verify ' + transfer_id, 'matches both live footprints')
                 command('execute in minecraft:the_nether run setblock 1003 120 1000 stone', 'Changed the block')
                 inspect('landing', 'Landing footprint is occupied')
+                command(prefix + 'verify ' + transfer_id, 'Landing footprint is occupied')
                 command('execute in minecraft:the_nether if block 1003 120 1000 stone', 'Test passed')
+                command('execute in minecraft:the_nether run setblock 1003 120 1000 air', 'Changed the block')
+
+                fabric._stop(server)
+                offset = len(log_path.read_text(encoding='utf-8', errors='replace'))
+                server = start_server()
+                wait_for('Loaded Journey configuration with 4 destinations and 3 routes', offset, timeout=100)
+                wait_for_chunk('minecraft:overworld', 100)
+                wait_for_chunk('minecraft:the_nether', 120)
+                command(prefix + 'status', f'Prepared Journey transfer {transfer_id} for route')
+                command(prefix + 'verify ' + transfer_id, 'matches both live footprints')
+                command('item replace block 1001 100 1000 container.0 with minecraft:diamond 8', 'Replaced')
+                command(prefix + 'verify ' + transfer_id, 'Source vessel or cargo changed since preparation')
+                command('execute in minecraft:the_nether if block 1001 120 1000 air', 'Test passed')
+                if journal.read_bytes() != evidence:
+                    raise RuntimeError('Restart or rejected verification altered the draft')
+                command(prefix + 'discard 00000000-0000-0000-0000-000000000000', 'No prepared transfer matches')
+                command(prefix + 'discard ' + transfer_id, 'Discarded prepared Journey transfer')
+                command(prefix + 'status', 'No Journey transfer is prepared')
             finally:
                 fabric._stop(server)
         if config.read_bytes() != before:

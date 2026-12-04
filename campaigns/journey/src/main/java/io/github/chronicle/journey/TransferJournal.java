@@ -1,0 +1,161 @@
+package io.github.chronicle.journey;
+
+import io.github.chronicle.core.areas.AreaSnapshot;
+import io.github.chronicle.core.areas.AreaSnapshotCodec;
+import io.github.chronicle.core.authoring.AuthoringSite;
+import io.github.chronicle.core.persistence.AtomicDataFile;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.UUID;
+
+/** World-owned evidence for one prepared move. Publication never applies a world effect. */
+final class TransferJournal {
+    private static final int MAGIC = 0x4a545246; // JTRF
+    private static final int SCHEMA = 1;
+    private static final int CHECKSUM_BYTES = 32;
+    private static final int MAX_BYTES = 8 * 1024 * 1024;
+    private final AtomicDataFile file;
+    private Prepared state;
+
+    private TransferJournal(AtomicDataFile file, Prepared state) {
+        this.file = file;
+        this.state = state;
+    }
+
+    static TransferJournal open(Path file) throws IOException {
+        var storage = new AtomicDataFile(file, MAX_BYTES);
+        byte[] bytes = storage.load();
+        return new TransferJournal(storage, bytes == null ? null : decode(bytes));
+    }
+
+    Prepared current() throws IOException {
+        file.verifyUnchanged();
+        return state;
+    }
+
+    void requireEmpty() throws IOException {
+        if (current() != null) {
+            throw new IllegalStateException("Transfer " + state.id() + " is already prepared. Review or discard it first.");
+        }
+    }
+
+    Prepared prepare(String route, String configHash, VesselInspection.Result evidence) throws IOException {
+        requireEmpty();
+        var next = new Prepared(UUID.randomUUID(), route, configHash, evidence.source(), evidence.landingBefore(), evidence.landingAfter());
+        publish(next);
+        return next;
+    }
+
+    void discard(UUID id) throws IOException {
+        requirePrepared(id);
+        publish(null);
+    }
+
+    Prepared requirePrepared(UUID id) throws IOException {
+        if (current() == null || !state.id().equals(id)) {
+            throw new IllegalStateException("No prepared transfer matches " + id + ".");
+        }
+        return state;
+    }
+
+    private void publish(Prepared next) throws IOException {
+        file.save(encode(next));
+        state = next;
+    }
+
+    static String fingerprint(byte[] bytes) {
+        return HexFormat.of().formatHex(digest(bytes));
+    }
+
+    private static byte[] digest(byte[] bytes) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(bytes);
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 unavailable", impossible);
+        }
+    }
+
+    private static byte[] encode(Prepared draft) throws IOException {
+        var buffer = new ByteArrayOutputStream();
+        try (var out = new DataOutputStream(buffer)) {
+            out.writeInt(MAGIC);
+            out.writeInt(SCHEMA);
+            out.writeByte(draft == null ? 0 : 1);
+            if (draft != null) {
+                out.writeLong(draft.id().getMostSignificantBits());
+                out.writeLong(draft.id().getLeastSignificantBits());
+                out.writeUTF(draft.route());
+                out.writeUTF(draft.configHash());
+                writeSnapshot(out, draft.source());
+                writeSnapshot(out, draft.landingBefore());
+                writeSnapshot(out, draft.landingAfter());
+            }
+            out.write(digest(buffer.toByteArray()));
+        }
+        return buffer.toByteArray();
+    }
+
+    private static Prepared decode(byte[] bytes) throws IOException {
+        if (bytes.length < Integer.BYTES * 2 + 1 + CHECKSUM_BYTES || bytes.length > MAX_BYTES) {
+            throw new IOException("Invalid Journey journal length.");
+        }
+        byte[] body = java.util.Arrays.copyOf(bytes, bytes.length - CHECKSUM_BYTES);
+        byte[] checksum = java.util.Arrays.copyOfRange(bytes, body.length, bytes.length);
+        if (!MessageDigest.isEqual(digest(body), checksum)) throw new IOException("Journey journal checksum differs.");
+        try (var in = new DataInputStream(new ByteArrayInputStream(body))) {
+            if (in.readInt() != MAGIC || in.readInt() != SCHEMA) throw new IOException("Unsupported Journey journal format.");
+            Prepared draft = switch (in.readUnsignedByte()) {
+                case 0 -> null;
+                case 1 -> new Prepared(new UUID(in.readLong(), in.readLong()), in.readUTF(), in.readUTF(),
+                        readSnapshot(in), readSnapshot(in), readSnapshot(in));
+                default -> throw new IOException("Unknown Journey journal state.");
+            };
+            if (in.read() != -1) throw new IOException("Unexpected trailing Journey journal data.");
+            return draft;
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Invalid Journey transfer evidence.", invalid);
+        }
+    }
+
+    private static void writeSnapshot(DataOutputStream out, AreaSnapshot snapshot) throws IOException {
+        byte[] bytes = AreaSnapshotCodec.encode(snapshot).bytes();
+        out.writeInt(bytes.length);
+        out.write(bytes);
+    }
+
+    private static AreaSnapshot readSnapshot(DataInputStream in) throws IOException {
+        int length = in.readInt();
+        if (length < 1 || length > in.available()) throw new IOException("Invalid Journey snapshot length.");
+        return AreaSnapshotCodec.decode(in.readNBytes(length), null);
+    }
+
+    record Prepared(UUID id, String route, String configHash, AreaSnapshot source, AreaSnapshot landingBefore,
+                    AreaSnapshot landingAfter) {
+        Prepared {
+            if (!AuthoringSite.ID.matcher(route).matches() || !configHash.matches("[0-9a-f]{64}")) {
+                throw new IllegalArgumentException("Invalid Journey route or configuration fingerprint.");
+            }
+            var origin = source.bounds();
+            var target = landingBefore.bounds();
+            if (!target.equals(landingAfter.bounds()) || !origin.regionId().equals(target.regionId())
+                    || origin.regionRevision() != target.regionRevision() || source.cells() > VesselInspection.MAX_CELLS
+                    || origin.sizeX() != target.sizeX() || origin.sizeY() != target.sizeY() || origin.sizeZ() != target.sizeZ()) {
+                throw new IllegalArgumentException("Invalid Journey transfer footprints.");
+            }
+        }
+
+        void verify(VesselInspection.Result live) {
+            if (!source.equals(live.source())) throw new IllegalStateException("Source vessel or cargo changed since preparation.");
+            if (!landingBefore.equals(live.landingBefore()) || !landingAfter.equals(live.landingAfter())) {
+                throw new IllegalStateException("Landing evidence changed since preparation.");
+            }
+        }
+    }
+}

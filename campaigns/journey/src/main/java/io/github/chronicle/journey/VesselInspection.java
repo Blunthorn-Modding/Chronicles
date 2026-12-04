@@ -1,11 +1,17 @@
 package io.github.chronicle.journey;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.JsonOps;
 import io.github.chronicle.core.areas.AreaBounds;
+import io.github.chronicle.core.areas.AreaCell;
+import io.github.chronicle.core.areas.AreaSnapshot;
 import io.github.chronicle.core.authoring.AuthoringSite;
 import io.github.chronicle.core.authoring.BlockPosition;
 import io.github.chronicle.core.server.AreaChanges;
 import io.github.chronicle.core.server.AreaWorldPolicies;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,6 +21,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
@@ -48,35 +55,66 @@ final class VesselInspection {
         requireVacantOfEntities(sourceWorld, source, "Vessel");
         requireVacantOfEntities(targetWorld, target, "Landing footprint");
 
+        var sourceCells = new ArrayList<AreaCell>(source.cells());
+        var beforeCells = new ArrayList<AreaCell>(target.cells());
+        var afterCells = new ArrayList<AreaCell>(target.cells());
+        BlockPos sourceMin = position(source.min());
+        BlockPos targetMin = position(target.min());
+        var airStates = new LinkedHashMap<BlockState, AreaCell>();
         int blocks = 0;
         int blockEntities = 0;
         long payloadBytes = 0;
-        for (int x = 0; x < source.sizeX(); x++) {
-            for (int y = 0; y < source.sizeY(); y++) {
-                for (int z = 0; z < source.sizeZ(); z++) {
-                    BlockPos origin = position(source.min()).add(x, y, z);
-                    BlockPos landing = position(target.min()).add(x, y, z);
-                    if (!targetWorld.isAir(landing) || targetWorld.getBlockEntity(landing) != null) {
+        // Same order as Core's Area snapshot codec and native writer.
+        for (int y = 0; y < source.sizeY(); y++) {
+            for (int z = 0; z < source.sizeZ(); z++) {
+                for (int x = 0; x < source.sizeX(); x++) {
+                    BlockPos origin = sourceMin.add(x, y, z);
+                    BlockPos landing = targetMin.add(x, y, z);
+                    BlockState landingState = targetWorld.getBlockState(landing);
+                    if (!landingState.isAir() || targetWorld.getBlockEntity(landing) != null) {
                         throw new IllegalStateException("Landing footprint is occupied at " + landing.toShortString() + ".");
                     }
+                    AreaCell before = airStates.computeIfAbsent(landingState, state -> new AreaCell(encode(server, state), null));
+                    beforeCells.add(before);
                     BlockState state = sourceWorld.getBlockState(origin);
-                    if (state.isAir()) continue;
+                    if (state.isAir()) {
+                        sourceCells.add(airStates.computeIfAbsent(state, air -> new AreaCell(encode(server, air), null)));
+                        afterCells.add(before);
+                        continue;
+                    }
                     if (!state.getFluidState().isEmpty()) {
                         throw new IllegalStateException("Vessel contains fluid or a waterlogged block at " + origin.toShortString() + ".");
                     }
-                    NbtCompound data = blockEntityData(server, sourceWorld, source, origin, state);
+                    AreaCell sourceCell = captureCell(server, sourceWorld, source, origin, state);
+                    sourceCells.add(sourceCell);
+                    var data = readBlockEntity(sourceCell, origin);
                     if (data != null) {
-                        payloadBytes += 3L * data.toString().length(); // Conservative UTF-8 upper bound.
+                        payloadBytes += 3L * sourceCell.blockEntityNbt().length(); // Conservative UTF-8 upper bound.
                         if (payloadBytes > MAX_PAYLOAD_BYTES) throw new IllegalStateException("Vessel block entity data exceeds inspection limits.");
                         verifyReconstruction(targetWorld, state, data, landing);
+                        afterCells.add(new AreaCell(sourceCell.blockStateJson(), data.toString()));
                         blockEntities++;
+                    } else {
+                        afterCells.add(sourceCell);
                     }
                     blocks++;
                 }
             }
         }
         if (blocks == 0) throw new IllegalStateException("Vessel Region contains no blocks.");
-        return new Result(source, target, blocks, blockEntities);
+        return new Result(snapshot(source, sourceCells), snapshot(target, beforeCells), snapshot(target, afterCells), blocks, blockEntities);
+    }
+
+    private static AreaSnapshot snapshot(AreaBounds bounds, List<AreaCell> cells) {
+        var palette = new LinkedHashMap<String, Integer>();
+        var entities = new LinkedHashMap<Integer, String>();
+        int[] indices = new int[cells.size()];
+        for (int i = 0; i < indices.length; i++) {
+            AreaCell cell = cells.get(i);
+            indices[i] = palette.computeIfAbsent(cell.blockStateJson(), key -> palette.size());
+            if (cell.blockEntityNbt() != null) entities.put(i, cell.blockEntityNbt());
+        }
+        return new AreaSnapshot(bounds, List.copyOf(palette.keySet()), indices, entities);
     }
 
     static AreaBounds translate(AreaBounds source, AuthoringSite.Location from, AuthoringSite.Location to) {
@@ -118,8 +156,8 @@ final class VesselInspection {
         return world;
     }
 
-    private static NbtCompound blockEntityData(MinecraftServer server, ServerWorld world, AreaBounds bounds,
-                                               BlockPos pos, BlockState state) {
+    private static AreaCell captureCell(MinecraftServer server, ServerWorld world, AreaBounds bounds,
+                                        BlockPos pos, BlockState state) {
         BlockEntity entity = world.getBlockEntity(pos);
         if (entity instanceof LootableContainerBlockEntity lootable && lootable.getLootTable() != null) {
             throw new IllegalStateException("Vessel contains an unresolved loot table at " + pos.toShortString() + ".");
@@ -128,8 +166,19 @@ final class VesselInspection {
             throw new IllegalStateException("Vessel block entity state is incomplete at " + pos.toShortString() + ".");
         }
         // Core snapshot capture intentionally excludes lecterns. Journey can inspect their live data separately.
-        if (state.isOf(Blocks.LECTERN)) return entity.createNbtWithIdentifyingData(world.getRegistryManager());
-        String nbt = AreaChanges.captureCell(server, world, pos, bounds, false).blockEntityNbt();
+        if (state.isOf(Blocks.LECTERN)) {
+            return new AreaCell(encode(server, state), entity.createNbtWithIdentifyingData(world.getRegistryManager()).toString());
+        }
+        return AreaChanges.captureCell(server, world, pos, bounds, false);
+    }
+
+    private static String encode(MinecraftServer server, BlockState state) {
+        return BlockState.CODEC.encodeStart(RegistryOps.of(JsonOps.INSTANCE, server.getRegistryManager()), state)
+                .getOrThrow().toString();
+    }
+
+    private static NbtCompound readBlockEntity(AreaCell cell, BlockPos pos) {
+        String nbt = cell.blockEntityNbt();
         try {
             return nbt == null ? null : StringNbtReader.readCompound(nbt);
         } catch (CommandSyntaxException invalid) {
@@ -172,8 +221,10 @@ final class VesselInspection {
         return new BlockPosition(pos.getX(), pos.getY(), pos.getZ());
     }
 
-    record Result(AreaBounds source, AreaBounds target, int blocks, int blockEntities) {
+    record Result(AreaSnapshot source, AreaSnapshot landingBefore, AreaSnapshot landingAfter,
+                  int blocks, int blockEntities) {
         String summary() {
+            AreaBounds target = landingBefore.bounds();
             return "Vessel inspection passed: " + blocks + " blocks, " + blockEntities + " block entities. Landing in "
                     + target.dimension() + " from " + position(target.min()).toShortString() + " to "
                     + position(target.max()).toShortString() + ". Inspection only; vessel stays in place.";
