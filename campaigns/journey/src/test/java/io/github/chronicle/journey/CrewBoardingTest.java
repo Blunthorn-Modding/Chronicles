@@ -1,6 +1,7 @@
 package io.github.chronicle.journey;
 
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.util.math.Box;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,8 @@ final class CrewBoardingTest {
         assertEquals(ABOARD, sailor);
         assertEquals(ASHORE, dockhand);
         assertEquals(List.of("Travels: Sailor", "Stays ashore: Dockhand"), CrewBoarding.summary(List.of(
-                new CrewBoarding.Entry("Sailor", sailor), new CrewBoarding.Entry("Dockhand", dockhand))));
+                new CrewBoarding.Entry(new UUID(0, 1), "Sailor", sailor),
+                new CrewBoarding.Entry(new UUID(0, 2), "Dockhand", dockhand))));
     }
 
     @Test

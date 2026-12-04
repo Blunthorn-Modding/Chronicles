@@ -16,6 +16,7 @@ import io.github.chronicle.core.server.RuntimeHolds;
 import io.github.chronicle.core.server.SessionBuilding;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Block;
@@ -30,7 +31,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
-/** Closed-server pilot for an unoccupied vessel with unbound vanilla blocks. */
+/** Dedicated-server transfer checkpoints for a vessel made of unbound vanilla blocks. */
 final class VesselTransfer {
     static final String HOLD = "chronicle_journey:transfer";
     private static final AreaCell AIR = new AreaCell("{\"Name\":\"minecraft:air\"}", null);
@@ -54,6 +55,21 @@ final class VesselTransfer {
                 if (saved.iterator().hasNext()) throw new IllegalStateException("Use a disposable save with no existing player data.");
             }
         }
+        requireFixture(server);
+    }
+
+    static void requirePassengerPilot(MinecraftServer server) {
+        if (!server.isOnThread() || !server.isDedicated() || !Boolean.getBoolean("chronicle.journey.enablePassengerTransfer")) {
+            throw new IllegalStateException("Passenger transfer requires the opt-in dedicated Journey test server.");
+        }
+        if (SessionBuilding.enabled(server) || RuntimeHolds.heldByOther(server, HOLD)) {
+            throw new IllegalStateException("Leave Building Mode and resolve other holds before vessel transfer.");
+        }
+        ChronicleRuntime.service(server);
+        requireFixture(server);
+    }
+
+    private static void requireFixture(MinecraftServer server) {
         var loader = FabricLoader.getInstance();
         if (loader.isModLoaded("quiet_below") || loader.isModLoaded("last_council")
                 || !ChestAuthoring.service(server).state().bindings().isEmpty()
@@ -63,7 +79,11 @@ final class VesselTransfer {
     }
 
     static void reserve(MinecraftServer server) {
-        Journey.setAdmissionHold(server, true);
+        reserve(server, null);
+    }
+
+    static void reserve(MinecraftServer server, TransferJournal.Prepared draft) {
+        Journey.holdAdmission(server, draft);
         RuntimeHolds.hold(server, HOLD, "Journey vessel transfer is awaiting a saved checkpoint.");
     }
 
@@ -90,24 +110,40 @@ final class VesselTransfer {
 
     static TransferJournal.Prepared resume(MinecraftServer server, TransferJournal journal, UUID id)
             throws IOException, CommandSyntaxException {
-        requirePilot(server);
         var draft = journal.requirePrepared(id);
         if (!draft.stage().committed()) throw new IllegalStateException("That transfer is not awaiting a checkpoint.");
-        reserve(server);
+        var manifest = draft.passengers();
+        if (manifest == null) requirePilot(server);
+        else requirePassengerPilot(server);
+        reserve(server, draft);
         validateSupported(server, draft);
         var source = draft.source();
         var before = draft.landingBefore();
         var after = draft.landingAfter();
-        ServerWorld origin = checkedWorld(server, source.bounds());
-        ServerWorld landing = checkedWorld(server, before.bounds());
         boolean placing = draft.stage() == TransferJournal.Stage.PLACING;
+        boolean arriving = draft.stage() == TransferJournal.Stage.ARRIVING;
+        Set<UUID> travelers = manifest == null ? Set.of() : manifest.travelerIds();
+        ServerWorld origin = checkedWorld(server, source.bounds(), placing || arriving ? travelers : Set.of());
+        ServerWorld landing = checkedWorld(server, before.bounds(), placing ? Set.of() : travelers);
+        if (manifest != null && !arriving) {
+            var expected = placing ? source.bounds() : after.bounds();
+            PassengerTravel.requireAt(server, manifest, expected);
+            PassengerTravel.requireSaved(server, manifest, expected);
+        }
 
         // Check both complete footprints before any writes. Exact before/after mixtures are replayable.
         for (int i = 0; i < source.cells(); i++) {
             AreaCell original = source.cell(i);
             var cleared = decode(server, original).isAir() ? original : AIR;
-            check(server, origin, source.bounds(), i, original, placing ? original : cleared);
+            check(server, origin, source.bounds(), i, original, placing || arriving ? original : cleared);
             check(server, landing, before.bounds(), i, placing ? before.cell(i) : after.cell(i), after.cell(i));
+        }
+        if (arriving) {
+            PassengerTravel.arrive(server, draft, origin, landing);
+            VesselInspection.requireVacantOfEntities(origin, source.bounds(), "Source vessel");
+            var updated = journal.advance(id, draft.stage(), TransferJournal.Stage.RETIRING);
+            reserve(server, updated);
+            return updated;
         }
         AreaSnapshot writing = placing ? after : source;
         ServerWorld world = placing ? landing : origin;
@@ -130,11 +166,14 @@ final class VesselTransfer {
         }
         AreaWorldPolicies.durable(server, writing.bounds());
         if (!server.saveAll(true, true, true)) throw new IOException("Minecraft did not confirm the Journey world save.");
-        var next = placing ? TransferJournal.Stage.RETIRING : TransferJournal.Stage.COMPLETE;
+        var next = placing ? (manifest == null ? TransferJournal.Stage.RETIRING : TransferJournal.Stage.ARRIVING)
+                : TransferJournal.Stage.COMPLETE;
         var completed = journal.advance(id, draft.stage(), next);
         if (next == TransferJournal.Stage.COMPLETE) {
             RuntimeHolds.release(server, HOLD);
-            Journey.setAdmissionHold(server, false);
+            Journey.releaseAdmission(server);
+        } else {
+            reserve(server, completed);
         }
         return completed;
     }
@@ -148,10 +187,10 @@ final class VesselTransfer {
                 || path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_wool") || path.endsWith("_concrete");
     }
 
-    private static ServerWorld checkedWorld(MinecraftServer server, AreaBounds bounds) {
+    private static ServerWorld checkedWorld(MinecraftServer server, AreaBounds bounds, Set<UUID> travelers) {
         ServerWorld world = VesselInspection.loadedWorld(server, bounds);
         AreaWorldPolicies.validate(server, bounds);
-        VesselInspection.requireVacantOfEntities(world, bounds, "Transfer footprint");
+        VesselInspection.requireVacantOfEntities(world, bounds, "Transfer footprint", travelers);
         return world;
     }
 

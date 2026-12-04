@@ -53,7 +53,9 @@ The organizer chose to allow the ship to leave crew ashore. The initial confirma
 
 `/chronicle journey boarding <region>` previews the split from Core participation and actual vessel occupancy. Crew who logged out ashore can stay ashore. A player partly inside the footprint, an ineligible occupant or a visiting non-crew player in the vessel needs to clear the footprint first. An offline crew member last saved aboard or with an unreadable position needs a safe disposition before the vessel can move.
 
-The live command will freeze an exact departure roster on confirmation. Anyone who disconnects after the move commits keeps their arrival entitlement. The live test needs to verify that player placement and cargo reconcile exactly once after a restart. A successful transfer should preserve the current play session across dimensions.
+The dedicated passenger pilot records the split and each traveler's relative deck position in the transfer journal. An operator aboard confirms the reviewed draft in-game. The console can also confirm it. Journey saves the travelers at the source before committing. After the destination is saved, the `ARRIVING` checkpoint lets confirmed travelers reconnect and supports replay from either their saved source or saved destination position. Journey verifies saved arrivals before entering `RETIRING`. Crew ashore keep their positions and membership, and the current play session continues across dimensions. [Pilot commands and recovery](../campaigns/journey/README.md#passenger-transfer-pilot)
+
+A disposable Multiworld run with two matching Fabric clients verified that a changed split invalidates a prepared departure, a confirmed traveler can reconnect to the source after an abrupt stop at `ARRIVING`, and a conflict stops retirement before any source blocks are cleared. The recovered passage and paid return kept the same active session and memberships. The ashore player kept their position throughout.
 
 ## Verification commands
 

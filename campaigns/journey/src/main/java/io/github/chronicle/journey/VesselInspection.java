@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -37,7 +40,7 @@ final class VesselInspection {
     private VesselInspection() {}
 
     static Result inspect(MinecraftServer server, JourneyConfig config, Map<String, AuthoringSite> sites,
-                          String routeId, String regionId) {
+                          String routeId, String regionId, Set<UUID> travelers) {
         if (!server.isOnThread()) throw new IllegalStateException("Vessel inspection requires the server thread.");
         var route = config.routes().stream().filter(entry -> entry.id().equals(routeId)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Unknown Journey route: " + routeId));
@@ -52,7 +55,7 @@ final class VesselInspection {
         ServerWorld targetWorld = loadedWorld(server, target);
         AreaWorldPolicies.validate(server, source);
         AreaWorldPolicies.validate(server, target);
-        requireVacantOfEntities(sourceWorld, source, "Vessel");
+        requireVacantOfEntities(sourceWorld, source, "Vessel", travelers);
         requireVacantOfEntities(targetWorld, target, "Landing footprint");
 
         var sourceCells = new ArrayList<AreaCell>(source.cells());
@@ -205,14 +208,19 @@ final class VesselInspection {
     }
 
     static void requireVacantOfEntities(ServerWorld world, AreaBounds bounds, String label) {
+        requireVacantOfEntities(world, bounds, label, Set.of());
+    }
+
+    static void requireVacantOfEntities(ServerWorld world, AreaBounds bounds, String label, Set<UUID> travelers) {
         Box volume = box(bounds);
-        if (world.getPlayers().stream().anyMatch(player -> player.getBoundingBox().intersects(volume))
-                || !world.getOtherEntities(null, volume).isEmpty()) {
+        if (world.getPlayers().stream().anyMatch(player -> !travelers.contains(player.getUuid()) && player.getBoundingBox().intersects(volume))
+                || !world.getOtherEntities(null, volume, entity -> !(entity instanceof ServerPlayerEntity player)
+                || !travelers.contains(player.getUuid())).isEmpty()) {
             throw new IllegalStateException(label + " contains players or other entities. Clear it for this inspection.");
         }
     }
 
-    private static Box box(AreaBounds bounds) {
+    static Box box(AreaBounds bounds) {
         return new Box(bounds.min().x(), bounds.min().y(), bounds.min().z(),
                 bounds.max().x() + 1.0, bounds.max().y() + 1.0, bounds.max().z() + 1.0);
     }

@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class TransferAdmissionMixin {
     @Inject(method = "checkCanJoin", at = @At("HEAD"), cancellable = true)
     private void journey$denyLogin(SocketAddress address, PlayerConfigEntry player, CallbackInfoReturnable<Text> callback) {
-        if (Journey.blocksAdmission(((PlayerManager) (Object) this).getServer())) callback.setReturnValue(journey$holdMessage());
+        if (Journey.blocksAdmission(((PlayerManager) (Object) this).getServer(), player.id())) callback.setReturnValue(journey$holdMessage());
     }
 
     @Inject(method = "onPlayerConnect", at = @At("HEAD"), cancellable = true)
     private void journey$blockAdmission(ClientConnection connection, ServerPlayerEntity player,
                                         ConnectedClientData data, CallbackInfo callback) {
-        if (Journey.blocksAdmission(player.getEntityWorld().getServer())) {
+        if (Journey.blocksAdmission(player.getEntityWorld().getServer(), player.getUuid())) {
             connection.disconnect(journey$holdMessage());
             callback.cancel();
         }
