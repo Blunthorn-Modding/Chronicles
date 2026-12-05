@@ -8,14 +8,17 @@ import sys
 def verify(repo):
     repo = repo.resolve()
     base = ['git', '-c', f'safe.directory={repo.as_posix()}', '-C', str(repo)]
-    tracked = set(subprocess.check_output(base + ['ls-files', '-z', '--cached', '--', 'src']).decode().split('\0')) - {''}
-    required = set(json.loads((repo / 'migration-source.json').read_text(encoding='utf-8'))['source_files_sha256'])
-    actual = {path.relative_to(repo).as_posix() for path in (repo / 'src').rglob('*') if path.is_file()}
+    all_tracked = set(subprocess.check_output(base + ['ls-files', '-z', '--cached']).decode().split('\0')) - {''}
+    inventory = json.loads((repo / 'migration-source.json').read_text(encoding='utf-8'))
+    required = set(inventory['source_files_sha256']) | set(inventory.get('auxiliary_source_files_sha256', {}))
+    source_roots = [repo / 'src', *list((repo / 'testing').glob('*/src'))]
+    actual = {path.relative_to(repo).as_posix() for root in source_roots for path in root.rglob('*') if path.is_file()}
+    tracked = all_tracked & (required | actual)
     missing = sorted(required - tracked)
     absent = sorted(required - actual)
     untracked = sorted(actual - tracked)
     probes = ['src/client/java/source_tracking/Probe.java', 'src/main/java/source_tracking/server/Probe.java',
-              'src/test/java/source_tracking/server/Probe.java']
+              'src/test/java/source_tracking/server/Probe.java', 'testing/acoustics/src/client/java/source_tracking/Probe.java']
     ignored = subprocess.run(base + ['check-ignore', '--no-index', *probes], capture_output=True, text=True)
     assert ignored.returncode in (0, 1), ignored.stderr
     result = {'repository': repo.name, 'required_source_files': len(required), 'tracked_source_files': len(tracked),
