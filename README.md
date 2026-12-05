@@ -1,5 +1,7 @@
 # Chronicle
 
+**Journey:** [the architecture-aligned design brief](docs/CHRONICLE_JOURNEY_DESIGN_BRIEF.md) defines the next expedition concept: prepared destinations, a persistent movable ship, physical supplies and in-world discoveries. Travel is independent of sessions. This is design work; ship transfer and Journey gameplay are not implemented, and exact Multiworld/Immersive Aircraft compatibility remains unverified.
+
 **Last Council:** [the work-package tree](docs/work-packages/last-council/README.md) covers the political campaign. The latest [optional-needs review build](docs/work-packages/last-council/OPTIONAL_NEEDS_RESULTS.md) uses Last Council `0.2.0-dev.22` with Core `0.2.0-dev.20`. Human group acceptance remains pending. The [source brief](docs/THE_LAST_COUNCIL_EVENT_BRIEF.md) is preserved unchanged. Matching e4mc Host/Player packs and worldbuilding references are separate from the Quiet Below publication package.
 
 **Current publication package 0.1.0-beta:** Chronicle Core and The Quiet Below have separate project summaries, page descriptions and changelogs in the [upload guide](docs/releases/0.1.0-beta/PUBLISHING.md). The beta JARs use the verified Chronicle baseline; only their embedded version fields changed. Original Chronicle code/assets are MIT, with separate third-party notices. See [verification](docs/releases/0.1.0-beta/VERIFICATION.md), the [starting-content guide](docs/FINAL_DEFAULTS_GUIDE.md) and [remaining work](docs/OUTSTANDING_WORK.md).

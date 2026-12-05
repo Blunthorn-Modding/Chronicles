@@ -1,5 +1,9 @@
 # Bootstrap decisions — 18 October 2026
 
+## Journey brief architecture alignment — 3 December 2026
+
+The [Journey brief](CHRONICLE_JOURNEY_DESIGN_BRIEF.md) retains the expedition gameplay and replaces the older one-world-per-session / required two-or-three-outcomes assumption below. It distinguishes Core's implemented cards, roles, lore, Events and fixed-bound Region snapshots from new live ship transfer, readiness, resource withdrawal and navigation work. The build remains Minecraft 1.21.10 / Fabric / Java 21. Exact Multiworld and Immersive Aircraft compatibility is unresolved; this documentation pass installs nothing and authorizes no runtime implementation.
+
 ## Approved local costs - 21 October 2026
 
 The operator explicitly approves short local Hunger and Darkness with in-game tuning. Dev.26 implements the [cost contract](M10_LOCAL_COSTS.md) without corruption or persistent character conversion. Eight rooted living cells within four blocks, independent forty-second defaults, fresh entry waits, existing-effect preservation and campaign-owned persistence are verified by243 Java/52 Python tests and104 focused native cost/restart assertions, alongside503 baseline assertions. [The combined bench](M10_REVIEW.md) runs separately on25588; prior worlds stay intact. Balance feedback may be bundled and does not stop independent implementation. M11's first Forge recipe and Altar role await the operator's choices; [asset readiness](M11_STATIONS.md) is recorded without importing unreviewed mechanics.

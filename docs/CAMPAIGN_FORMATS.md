@@ -1,5 +1,7 @@
 # Chronicle campaign formats
 
+**3 December 2026 Journey update:** [The Journey design brief](CHRONICLE_JOURNEY_DESIGN_BRIEF.md) supersedes the older one-world-per-session and required two-or-three-outcomes model. The expedition travels among prepared persistent destinations; a session may include several worlds or remain in one. This is an architecture-aligned design, not an installed mode or authorization to implement it.
+
 **4 November:** The Last Council is now the next concrete **Intrigue** campaign in a separate worktree. See [its work-package tree](work-packages/last-council/README.md). This promotes a demonstrated campaign need, not a universal politics engine or compulsory voting for other formats. The dated design discussion below remains historical; Quiet Below's remaining map/group gates are separate.
 
 Design direction, updated 20 October 2026. The operator and co-organizer identified four formats for Chronicle. “Werewolf” means the wider family of hidden-faction games, including Vampire SMP-style experiences; voting and round structure are optional. Two additional candidates are proposed below at the operator's invitation. This is a planning taxonomy, not six implemented game modes or a request to build six engines now.
@@ -11,7 +13,7 @@ Use **campaign format** for the structure of an organized experience. Use **sess
 | Format | Main driver | Session/world structure | What changes the outcome? |
 | --- | --- | --- | --- |
 | **Survival** | A group faces an external threat. | A threatened place or scenario; one or several sessions, as authored. | Preparation, cooperation, endurance, containment, defeating the threat or evacuation. |
-| **Journey** | A group travels towards a destination. | Each session has its own contained chapter world and two or three authored end states. | The chapter's confirmed end state selects or changes the next world; other character decisions can also persist. |
+| **Journey** | A group travels towards a destination. | Prepared persistent worlds form a discoverable route network; travel and session boundaries are independent. | In-world discoveries, exact physical costs, vessel readiness and crew choices determine available travel; losses and failure persist. |
 | **Werewolf / hidden factions** | Secret faction membership, asymmetric knowledge and conflicting objectives shape play. | A persistent SMP-style experience such as Vampire SMP, or a compact game if its rules choose that structure. No required votes, rounds or session resets. | Discovery, concealment, alliances and game-specific actions/objectives; elimination and win rules only where the variant uses them. |
 | **Situation** — proposed name for “Happening” | Characters share a place and respond when something changes there. | Usually a persistent setting; events develop it across sessions. | Character choices, relationships, investigation, interventions, accommodation or departure. |
 
@@ -27,9 +29,11 @@ Potential tools: authored threat/spawn regions, bounded escalation, phase timers
 
 ### Journey
 
-The operator's defining structure is **one contained world per session, with two or three end states that influence the next world**. This is more specific than traveling through one persistent map.
+The current [Journey brief](CHRONICLE_JOURNEY_DESIGN_BRIEF.md) defines a shared expedition through a predetermined network of prepared worlds. A world may contain one island or an archipelago. The actual editable, damageable ship and its physical supplies must persist through travel; route knowledge comes from in-world discoveries. Crew choices, shortages, missed clues and failure are meaningful.
 
-For example, a chapter about a river crossing might end with:
+**Session ≠ world.** Travel may occur several times in one play window, and a destination may occupy several sessions. The earlier contained-chapter model below is historical illustration only; it does not require session closure, two or three outcomes, or a fixed itinerary.
+
+For example, the earlier chapter model imagined a river crossing ending with:
 
 | Chapter result | Next chapter consequence |
 | --- | --- |
@@ -39,9 +43,9 @@ For example, a chapter about a river crossing might end with:
 
 These are illustrative branches, not campaign canon. Players need observable reasons for the transition; choosing a different label while loading an unchanged next world is insufficient. Not every choice requires a new map: an outcome may select a world variant, while smaller decisions alter its starting resources, relationships, access or conditions.
 
-Before a chapter, its two or three supported end states and downstream worlds must be prepared. Unexpected player solutions need an explicit GM interpretation or a newly authored branch; do not secretly discard the solution to force a planned route. Earlier worlds and outcomes remain saved for inspection/recovery, even when play moves on.
+Prepare the destination network, landing locations, costs and discoverable clues before play. Unexpected solutions must not be discarded to force a planned route, and missed discoveries must not be secretly reassigned. Visited worlds retain their actual state for revisits.
 
-Potential tools: chapter/world IDs, validated outcome-to-next-world bindings, a confirmed chapter close, and deliberate transfer rules for characters, inventory, health, resources and campaign flags. Choose carry-over rules in the scenario design; never silently reset or duplicate inventories. Loading the next world must be restart-safe and preserve the original maps. The current server/pilot scripts do **not** implement this chapter transition system.
+Required future tools include destination/route IDs, a navigation table, physical readiness/resource checks and recoverable live transfer of ship, cargo and supported passengers. Current Region saved states restore fixed bounds; existing Departures end participation. Neither implements Journey travel. See the brief's source-backed reuse/gaps table before planning work.
 
 ### Werewolf
 
@@ -79,10 +83,10 @@ For now, treat **mystery/investigation, horror, comedy and faction conflict** as
 ## Framework implications and scope
 
 - Chronicle should support varied organized roleplay experiences. The Quiet Below is one campaign, not the definition of every campaign the framework can support.
-- Keep sessions, permissions, persistence, public dossiers and audited named actions reusable. Journeys need chapter transitions; Werewolf needs private game state; Survival needs threat rules. Those do not belong inside Quiet Below's sculk package.
-- Preserve the current Core + Quiet Below repository layout for now. Do not immediately create four/six empty mod modules, a universal rules editor or a mandatory format-enum-driven engine. Extract reusable services when an approved next campaign demonstrates the need.
+- Keep sessions, permissions, persistence, public dossiers and audited named actions reusable. Journey needs persistent expedition travel; Werewolf needs private game state; Survival needs threat rules. Those do not belong inside Quiet Below's sculk package.
+- The repository now contains Core, Quiet Below and Last Council. Add a Journey module only with scoped implementation work. Do not create empty format modules, a universal rules editor or a mandatory format-enum-driven engine. Extract reusable services when a concrete campaign demonstrates the need.
 - Competitive, hidden-role, combat and character-exit rules are scenario-specific. Do not globally impose Quiet Below's no-fixed-factions/no-required-combat policy on Werewolf or Survival, or import Werewolf elimination into Quiet Below.
-- The operator authors production maps, including Journey chapter worlds. Generated test worlds are fixtures; a branching Journey does not authorize procedural generation of the production maps.
+- The operator prepares production maps, including Journey destinations. The Journey brief permits offline preparation with the separate Worldgen tool and Axiom; it does not require live terrain generation during play. Generated test worlds remain fixtures.
 - Shared Core in-world selections, named regions/locations/block anchors, chest/spawn bindings, trigger configuration and restart-safe state are useful across formats. [The authoring plan](MAP_AUTHORING.md) defines the proposed contract; a world-import workflow is not a prerequisite. This taxonomy does not remove the existing pause on gameplay expansion pending design review.
 
-The next active campaign remains The Quiet Below. Review its cause, benefit and event outline first; use the four-format direction to avoid accidental framework restrictions, not to begin parallel gameplay implementations.
+Quiet Below's remaining map/group review and Last Council's review gates remain separate. Journey is the next concept under document review; this taxonomy does not authorize parallel gameplay implementations.
