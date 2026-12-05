@@ -1,40 +1,28 @@
-# Compiled class file
-*.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
-
-# Local build, IDE and test products
 .gradle/
-**/build/
-**/run/
-**/node_modules/
-**/__pycache__/
-*.pyc
+build/
+run/
+node_modules/
+__pycache__/
+*.py[cod]
 .idea/
 .vscode/
 *.iml
-.playwright-cli/
-output/playwright/
-
-# The wrapper is required for reproducible builds.
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*
+replay_pid*
+*.jar
 !gradle/wrapper/gradle-wrapper.jar
+*.mrpack
+*.zip
+.env
+.env.*
+!.env.example
+local.properties
+world/
+worlds/
+server/
+client/
+reports/
+packages/

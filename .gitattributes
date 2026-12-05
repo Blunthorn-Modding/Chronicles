@@ -1,8 +1,10 @@
-# Preserve the supplied brief bytes and its intentional Markdown hard breaks.
+* text=auto
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar -text
+*.png -text
+*.ogg -text
 docs/THE_LAST_COUNCIL_EVENT_BRIEF.md -text whitespace=-blank-at-eol
-
-# This third-party license has a pinned checksum; preserve its upstream bytes.
-core/src/main/resources/META-INF/licenses/snakeyaml-engine-LICENSE.txt -text
-
-# Pinned e4mc review-pack licence; dependency lock verifies these bytes.
+src/main/resources/META-INF/licenses/snakeyaml-engine-LICENSE.txt -text
 config/third-party/e4mc-LICENSE.txt text eol=lf
