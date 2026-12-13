@@ -29,15 +29,17 @@ public final class CoreMenuModel {
         SCENARIO_CONTENT_OPEN, SCENARIO_CONTENT_EXPORT, SCENARIO_CONTENT_CREATE,
         ENCOUNTER_NEW, ENCOUNTER_EDIT, ENCOUNTER_CREATE, ENCOUNTER_SAVE, ENCOUNTER_DELETE, EVENT_TEMPLATE_NEW,
         EVENT_ENCOUNTER_REVIEW, EVENT_ENCOUNTER_ACCEPT, PLAYER_EXTENSION, REGION_ACCESS_POINT_OPEN, REGION_ACCESS_POINT_SET,
-        SESSION_PREPARE_REPLAY
+        SESSION_PREPARE_REPLAY,
+        // Append-only: network action ordinals are compatibility-sensitive.
+        SITE_SUBTYPE_UPDATE
     }
     public record Entry(String id, String label, String description, String kind, String reference, long revision) {
         public Entry { text(id,320);text(label,160);text(description,2048);text(kind,32);text(reference,160);if(revision<0)throw new IllegalArgumentException("Invalid revision"); }
     }
     public record Fact(String label,String value) { public Fact {text(label,80);text(value,4096);} }
-    /** input is an allowlisted picker/form kind, never a command string. */
+    /** Input identifies a picker/form kind or a registered subtype. */
     public record Control(Action action,String label,boolean enabled,String reason,boolean confirm,String input) {
-        public Control {Objects.requireNonNull(action);text(label,96);text(reason,512);text(input,32);}
+        public Control {Objects.requireNonNull(action);text(label,96);text(reason,512);text(input,action==Action.SITE_SUBTYPE_UPDATE?160:32);}
     }
     public record EventForm(String mode,String region,String flag,long seconds,boolean configured,boolean cue,boolean hasSound) {
         public EventForm {text(mode,32);text(region,160);text(flag,160);if(seconds<0||seconds>604800)throw new IllegalArgumentException("Invalid timer");}

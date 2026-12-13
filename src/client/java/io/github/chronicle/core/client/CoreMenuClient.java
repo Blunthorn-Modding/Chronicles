@@ -23,6 +23,10 @@ public final class CoreMenuClient {
         io.github.chronicle.core.client.testing.EventEditorSmoke.onView(response.view());
         if (client.currentScreen instanceof CoreMenuScreen screen) {
             screen.accept(response.view());
+        } else if (client.currentScreen instanceof CompanionSetupScreen companion) {
+            CoreMenuScreen parent = companion.parentMenu();
+            if (parent != null) parent.acceptWhileEditorOpen(response.view());
+            else if (response.open() && response.view().token() != closedToken) client.setScreen(new CoreMenuScreen(response.view()));
         } else if (client.currentScreen instanceof CatalogAddPopup popup) {
             if (popup.parentScreen() instanceof EventEditorScreen editor) {
                 editor.parentMenu().acceptWhileEditorOpen(response.view());

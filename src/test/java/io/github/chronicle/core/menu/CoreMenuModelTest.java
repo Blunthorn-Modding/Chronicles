@@ -53,6 +53,16 @@ class CoreMenuModelTest {
         assertThrows(RuntimeException.class,()->gson.fromJson("{\"token\":0}",View.class));
     }
 
+    @Test void subtypeUpdateControlRetainsTheRegisteredIdentifier() {
+        String subtype = "test:" + "x".repeat(155);
+        var control = new Control(Action.SITE_SUBTYPE_UPDATE, "Update template", true, "", false, subtype);
+        assertEquals(control, gson.fromJson(gson.toJson(control), Control.class));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Control(Action.SITE_SUBTYPE_UPDATE, "Update template", true, "", false, subtype + "x"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Control(Action.SITE_SUBTYPES_OPEN, "Choose subtypes", true, "", false, subtype));
+    }
+
     @Test void typedBlockPolicyIsBoundedPrivateAndPartOfControlIdentity() {
         var type = new BlockLimitType("test:forge","test:forge","Forge","Station",1,2,false);
         var form = new BlockLimitsForm(4,true,"",true,"","test:forge",List.of(type));

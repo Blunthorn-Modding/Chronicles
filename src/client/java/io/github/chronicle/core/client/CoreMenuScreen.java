@@ -137,6 +137,9 @@ public final class CoreMenuScreen extends Screen {
     private EncounterEditorScreen pendingEncounterEditor;
     private ScenarioContentScreen pendingScenarioScreen;
     private String areaReviewState = "";
+    /** A companion can close while its launch acknowledgement is still in flight. */
+    private boolean returnFromCompanionPending;
+    private String companionRegionPending = "";
 
     public CoreMenuScreen(View initial) {
         super(Text.literal("Chronicle"));
@@ -163,6 +166,33 @@ public final class CoreMenuScreen extends Screen {
 
     public View state() { return state; }
     public boolean pending() { return pending; }
+
+    /**
+     * Restores this menu after a companion-owned Game setup child closes.
+     * This deliberately does not call {@link #close()}, so it cannot send a
+     * CLOSE action and cause a later authoritative response to reopen a menu
+     * the operator has already dismissed.
+     */
+    public void returnFromCompanion() {
+        client.setScreen(this);
+        if (pending) { returnFromCompanionPending = true; return; }
+        refreshGameSetupAfterCompanion();
+    }
+
+    /** Opens the selected Core Region detail from a companion setup screen. */
+    public void openRegion(String regionId) {
+        if (regionId == null || regionId.isBlank()) {
+            notice = "Choose an existing Region first.";
+            return;
+        }
+        client.setScreen(this);
+        detailOnCompact = true;
+        selected = regionId;
+        pageSelections.put(Page.REGIONS, regionId);
+        listOffset = detailScroll = 0;
+        if (pending) { companionRegionPending = regionId; return; }
+        request(Action.OPEN, Page.REGIONS, regionId, "", 0, "", "", false);
+    }
     /** Native-smoke hook for presentation-only fact visibility. */
     public List<String> debugVisibleFactLabelsForTest() {
         if (state.detail() == null) return List.of();
@@ -406,6 +436,7 @@ public final class CoreMenuScreen extends Screen {
             if(updated.detail()!=null&&updated.detail().loot()!=null)restoreLootHandoff(updated.detail().loot());
             clearAndInit();
         }
+        continueCompanionNavigation();
         if (close) client.setScreen(null);
     }
 
@@ -416,6 +447,28 @@ public final class CoreMenuScreen extends Screen {
         pending = false; refreshPending = false; pendingTicks = idleTicks = 0; requestedAction = null;
         if (!updated.selected().isBlank()) selected = updated.selected();
         if (!updated.message().isBlank()) notice = updated.message();
+        continueCompanionNavigation();
+    }
+
+    private void refreshGameSetupAfterCompanion() {
+        detailOnCompact = false;
+        request(Action.OPEN, Page.SETUP, state.selected(), "", 0, state.filter(), "", false);
+    }
+
+    /** Runs one deferred return/navigation only after the in-flight response refreshed authority. */
+    private void continueCompanionNavigation() {
+        if (pending) return;
+        if (!companionRegionPending.isBlank()) {
+            String regionId = companionRegionPending;
+            companionRegionPending = "";
+            detailOnCompact = true;
+            request(Action.OPEN, Page.REGIONS, regionId, "", 0, "", "", false);
+            return;
+        }
+        if (returnFromCompanionPending) {
+            returnFromCompanionPending = false;
+            refreshGameSetupAfterCompanion();
+        }
     }
 
     void acceptWhileScenarioOpen(ScenarioContentScreen popup, View updated) {
@@ -898,6 +951,9 @@ public final class CoreMenuScreen extends Screen {
         }
         if (control.action() == Action.SITE_SUBTYPES_OPEN) {
             request(control.action(), state.page(), detailId(), "", state.index(), state.filter(), "", false); return;
+        }
+        if (control.action() == Action.SITE_SUBTYPE_UPDATE) {
+            request(control.action(), state.page(), detailId(), control.input(), state.index(), state.filter(), "", false); return;
         }
         if (control.action() == Action.DEPARTURE_NEW || control.action() == Action.DEPARTURE_EDIT) {
             request(control.action(), state.page(), detailId(), "", state.index(), state.filter(), "", false); return;
