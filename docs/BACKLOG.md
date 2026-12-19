@@ -2,6 +2,8 @@
 
 ## Next Chronicle version: potential enhancements
 
+- **12 December 2026 — Player pronouns on nameplates (deferred).** Display each player's configured pronouns on a separate line below their in-world nameplate. Use Blood on the Clocktower as the visual reference.
+
 - **22 November 2026 — Scenario-specific books and loot catalogs (deferred candidate).** Consider isolating editable book definitions and loot tables by scenario within one Minecraft instance/server. Packaged defaults are scenario-specific, but ordinary edits currently use the shared `config/chronicle/books.json` and `config/chronicle/chest-loot.json`; existing configured entries are merged with the selected scenario's defaults and can remain when the configuration is reused for another scenario. Custom authoring profiles currently require a separate server/configuration environment. The owner accepts this limitation for the current version: it does not block the planned events. This is a potential enhancement for the next Chronicle version, outside the current bug-fix scope and not a release or testing blocker. Prioritize the remaining tests; no implementation, migration or storage redesign is authorized by this note.
 
 ## Historical tracking
