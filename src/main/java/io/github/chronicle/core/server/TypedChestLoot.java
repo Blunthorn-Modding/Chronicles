@@ -111,6 +111,37 @@ public final class TypedChestLoot {
     public static Map<String, LootType> types(MinecraftServer server) { return runtime(server).types; }
 
     /**
+     * Binds a loot table to a supplied physical container address. Unlike the
+     * look-target command this may address a loaded container in any server
+     * world, but retains the same author/operator checks and native block
+     * validation. An expected binding revision of zero requires the target to
+     * be unbound; otherwise it must match the existing typed binding exactly.
+     */
+    public static ChestBinding bindAt(ServerCommandSource source,String typeId,ChestTarget target,long expectedBindingRevision) throws IOException {
+        requireAuthor(source);
+        if(!source.hasPermissionLevel(2))throw new IllegalStateException("Loot chest authoring requires operator permission level 2.");
+        if(expectedBindingRevision<0)throw new IllegalArgumentException("Expected binding revision cannot be negative.");
+        if(!runtime(source.getServer()).types.containsKey(typeId))throw new IllegalArgumentException("Unknown loot type: "+typeId);
+        ChestAuthoring.resolve(source.getServer(),target);
+        ChestBinding existing=bindingAt(source.getServer(),target);
+        requireExpectedRevision(existing,expectedBindingRevision);
+        return ChestAuthoring.service(source.getServer()).putTypedBinding(typeId,target,existing!=null);
+    }
+
+    /** Removes a typed binding at a supplied loaded container address without changing its contents. */
+    public static ChestBinding unbindAt(ServerCommandSource source,ChestTarget target,long expectedBindingRevision) throws IOException {
+        requireAuthor(source);
+        if(!source.hasPermissionLevel(2))throw new IllegalStateException("Loot chest authoring requires operator permission level 2.");
+        if(expectedBindingRevision<1)throw new IllegalArgumentException("Choose the current bound chest before unbinding it.");
+        ChestAuthoring.resolve(source.getServer(),target);
+        ChestBinding existing=bindingAt(source.getServer(),target);
+        requireExpectedRevision(existing,expectedBindingRevision);
+        if(existing==null)throw new IllegalStateException("The selected container is not a bound loot chest.");
+        ChestAuthoring.service(source.getServer()).removeTypedBinding(existing.id());
+        return existing;
+    }
+
+    /**
      * Saves one full loot-table definition from the authoring UI. This leaves typed chest
      * bindings, refill cycles and receipts alone; only the effective type catalog is published
      * after the durable config replacement has succeeded.
@@ -174,6 +205,20 @@ public final class TypedChestLoot {
                 .filter(binding -> binding.directTarget().dimension().equals(dimension) && binding.directTarget().x() == pos.getX()
                         && binding.directTarget().y() == pos.getY() && binding.directTarget().z() == pos.getZ()).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("The targeted block is not a bound loot chest."));
+    }
+
+    private static ChestBinding bindingAt(MinecraftServer server,ChestTarget target) {
+        return ChestAuthoring.service(server).state().bindings().values().stream().filter(ChestBinding::typed)
+                .filter(binding -> binding.directTarget().dimension().equals(target.dimension())
+                        && binding.directTarget().x()==target.x() && binding.directTarget().y()==target.y() && binding.directTarget().z()==target.z())
+                .findFirst().orElse(null);
+    }
+    private static void requireExpectedRevision(ChestBinding existing,long expectedBindingRevision) {
+        if(expectedBindingRevision==0) {
+            if(existing!=null)throw new IllegalStateException("This container already has a typed loot binding; refresh and review it first.");
+            return;
+        }
+        if(existing==null||existing.revision()!=expectedBindingRevision)throw new IllegalStateException("The chest binding changed; refresh and review it first.");
     }
 
     private static int inspect(ServerCommandSource source) {

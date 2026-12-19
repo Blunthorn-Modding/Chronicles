@@ -3,12 +3,12 @@
 Chronicle Core is the shared Fabric runtime and authoring foundation for Chronicle companions.
 
 - Minecraft 1.21.10, Fabric Loader 0.19.5, Fabric API 0.138.4+1.21.10, Java 21.
-- Version: `0.3.4-split.1` (local migration prerelease; not a published release).
+- Version: `0.4.0`, the Core baseline for Journey development.
 - Source: `src/main` (common/server), `src/client` (client-only), tests under `src/test`.
 - Build: `./gradlew build` or Windows `./gradlew.bat build`.
 - Optional helper: `.\dev.ps1 -Task build -Offline`.
 
-Core is installed separately by companions. It is not bundled into them. Publish locally with `.\gradlew.bat publishMavenJavaPublicationToWorkspaceRepository`; the default repository is `../packages/maven`, overridable with `-Pchronicle_maven_url=file:///...`. Coordinates are `io.github.chronicle:chronicle_core:0.3.4-split.1`.
+Core is installed separately by companions. Stage it locally with `.\gradlew.bat publishMavenJavaPublicationToWorkspaceRepository`. The default repository is `../packages/maven` and can be overridden with `-Pchronicle_maven_url=file:///...`. The coordinates for this branch are `io.github.chronicle:chronicle_core:0.4.0`. Use the version declared by your companion when choosing which Core jar to install.
 
 Companion repositories: [The Last Council](https://github.com/Blunthorn-Modding/Chronicles-The-Last-Council), [The Quiet Below](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below), and [Journey](https://github.com/Blunthorn-Modding/Chronicles-Journey). Historical design and migration notes are indexed in [`docs/README.md`](docs/README.md).
 

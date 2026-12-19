@@ -246,6 +246,11 @@ public final class CoreMenuServer {
                 var results=SiteSubtypes.set(source,site,selected);if(results.contains(SiteSubtypes.Change.CONFIGURE_DEPARTURE)){if(!(site instanceof AuthoringSite.Anchor anchor))throw new IllegalStateException("Departure requires a bound Block site.");c.departureDraft=CoreDepartureMenu.bindSite(CoreDepartureMenu.fresh(),anchor);c.departureCreating=true;return "Configure this departure before saving its subtype.";}
                 c.departureDraft=null;return "Subtypes updated.";
             }
+            case SITE_SUBTYPE_UPDATE -> {
+                editor(player);if(c.page!=Page.REGIONS)throw new IllegalArgumentException("Configure Region subtypes under Regions.");
+                var site=sites(server).get(manualSiteId(server,id));if(!(site instanceof AuthoringSite.Region))throw new IllegalStateException("Choose an existing Region first.");
+                return SiteSubtypes.update(source,site,arg);
+            }
             case REGION_BEGIN -> {
                 editor(player);if(c.page!=Page.REGIONS||held(server))throw new IllegalStateException("Finish pending operations first.");var json=BookConfig.strictObject(arg);if(!json.keySet().equals(Set.of("name","savedStates","state"))||!json.get("name").isJsonPrimitive()||!json.getAsJsonPrimitive("name").isString()||!json.get("savedStates").isJsonPrimitive()||!json.getAsJsonPrimitive("savedStates").isBoolean()||!json.get("state").isJsonPrimitive()||!json.getAsJsonPrimitive("state").isString())throw new IllegalArgumentException("Invalid Region creation draft.");
                 String state=json.get("state").getAsString();boolean saved=json.get("savedStates").getAsBoolean();if(!saved&&!state.isBlank())throw new IllegalArgumentException("Ordinary Regions have no initial saved state.");c.selected=RegionAuthoringWorkflow.begin(source,json.get("name").getAsString(),saved?areaState(state):null);return "Select both corners with the Debug shovel, then /chronicle regions save.";
@@ -833,6 +838,7 @@ public final class CoreMenuServer {
                 if(!id.isBlank()&&sites(server).get(id) instanceof AuthoringSite.Region saved) {
                     title=saved.id();description="A named part of the world. Edit its bounds with the Debug shovel; optional subtypes add behavior.";facts.add(new Fact("Saved bounds",saved.min()+" to "+saved.max()));facts.add(regionUsage(server,id));facts.add(new Fact("Other references",nonRegionReferences(server,id)));
                     controls.add(control(Action.SHOW,"Preview bounding box",true,"",false,""));controls.add(control(Action.SITE_SUBTYPES_OPEN,"Choose subtypes",true,"",false,""));controls.add(control(Action.REGION_EDIT,"Edit region",canEdit,editReason,draft!=null&&!draft.id().equals(id),""));controls.add(control(Action.SITE_DELETE,"Delete region",canEdit,editReason,true,""));
+                    for(var update:SiteSubtypes.updateChoices(server,saved))controls.add(control(Action.SITE_SUBTYPE_UPDATE,update.label(),canEdit,editReason,false,update.id()));
                 }
                 var access=id.isBlank()?java.util.Optional.<io.github.chronicle.core.access.RegionAccessStore.Binding>empty():RegionAccess.binding(server,id);
                 if(access.isPresent()){var binding=access.get();controls.add(control(Action.REGION_ACCESS_POINT_OPEN,binding.outsidePointId().isBlank()?"Choose outside Point":shortText("Outside Point: "+binding.outsidePointId(),96),canEdit,editReason,false,""));}

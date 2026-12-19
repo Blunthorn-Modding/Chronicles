@@ -15,6 +15,10 @@ public final class SiteSubtypes {
     public interface Handler {
         boolean assigned(MinecraftServer server,AuthoringSite site);
         default String refusal(MinecraftServer server,AuthoringSite site,boolean enabling){return "";}
+        /** Empty means this subtype has no separate setup action. */
+        default String updateLabel(){return "";}
+        /** Performs subtype-owned setup only; it must not apply terrain. */
+        default String update(ServerCommandSource source,AuthoringSite site) throws Exception {throw new UnsupportedOperationException("This subtype has no setup action.");}
         Change change(ServerCommandSource source,AuthoringSite site,boolean enabled) throws Exception;
     }
     public record Definition(String id,String label,String description,Set<Kind> kinds,Handler handler){
@@ -64,6 +68,27 @@ public final class SiteSubtypes {
         }return List.copyOf(choices);
     }
     public static Set<String> assigned(MinecraftServer server,AuthoringSite site){Set<String> result=new LinkedHashSet<>();for(var d:TYPES.applicable(site))if(d.handler().assigned(server,site))result.add(d.id());return Set.copyOf(result);}
+    /** Assigned subtypes may offer a separate, non-terrain setup action in the Region detail. */
+    public static List<Entry> updateChoices(MinecraftServer server,AuthoringSite site){
+        List<Entry> result=new ArrayList<>();
+        for(var definition:TYPES.applicable(site))if(definition.handler().assigned(server,site)){
+            String label=definition.handler().updateLabel();
+            if(label!=null&&!label.isBlank())result.add(new Entry(definition.id(),label,definition.description(),"SUBTYPE_UPDATE",definition.id(),site.revision()));
+        }
+        return List.copyOf(result);
+    }
+    /** Runs an assigned subtype's optional setup operation under the normal authoring guard. */
+    public static String update(ServerCommandSource source,AuthoringSite site,String subtypeId)throws Exception{
+        if(!source.hasPermissionLevel(2)||source.getPlayer()==null||!AuthoringRuntime.isAuthor(source.getPlayer())||!AuthoringRuntime.editable(source.getServer()))throw new IllegalStateException("Subtype edits require non-active operator Editing.");
+        if(RuntimeHolds.reason(source.getServer())!=null)throw new IllegalStateException("Finish pending operations before changing subtypes.");
+        Definition definition=TYPES.get(subtypeId).orElseThrow(()->new IllegalArgumentException("Choose a registered subtype."));
+        if(!definition.kinds().contains(kind(site)))throw new IllegalArgumentException("Choose a subtype for this geometry kind.");
+        if(!definition.handler().assigned(source.getServer(),site))throw new IllegalStateException("Assign this subtype before configuring it.");
+        String label=definition.handler().updateLabel();
+        if(label==null||label.isBlank())throw new IllegalStateException("This subtype has no separate setup action.");
+        String result=definition.handler().update(source,site);
+        return result==null||result.isBlank()?"Subtype setup updated.":result;
+    }
     /** Preflight all changes first. Extension handlers retain their individual durable boundaries. */
     public static List<Change> set(ServerCommandSource source,AuthoringSite site,Set<String> desired)throws Exception{
         if(!source.hasPermissionLevel(2)||source.getPlayer()==null||!AuthoringRuntime.isAuthor(source.getPlayer())||!AuthoringRuntime.editable(source.getServer()))throw new IllegalStateException("Subtype edits require non-active operator Editing.");
