@@ -18,6 +18,7 @@ public final class ProfilePayloads {
         PayloadTypeRegistry.playS2C().register(View.ID, View.CODEC);
         PayloadTypeRegistry.playS2C().register(Notice.ID, Notice.CODEC);
         PayloadTypeRegistry.playS2C().register(DisplayName.ID, DisplayName.CODEC);
+        PayloadTypeRegistry.playS2C().register(Pronouns.ID, Pronouns.CODEC);
     }
 
     public record Request(UUID owner) implements CustomPayload {
@@ -61,6 +62,20 @@ public final class ProfilePayloads {
             buf.writeString(value.name(), 96);
         }, buf -> new DisplayName(buf.readUuid(), buf.readString(96)));
         @Override public Id<DisplayName> getId() { return ID; }
+    }
+
+    /** Additive public field update; existing display-name/card wire formats stay intact. */
+    public record Pronouns(UUID owner, String pronouns) implements CustomPayload {
+        public static final Id<Pronouns> ID = new Id<>(Identifier.of("chronicle_core", "profile_pronouns"));
+        public static final PacketCodec<RegistryByteBuf, Pronouns> CODEC = PacketCodec.ofStatic((buf, value) -> {
+            buf.writeUuid(value.owner());
+            buf.writeString(value.pronouns(), 64);
+        }, buf -> new Pronouns(buf.readUuid(), buf.readString(64)));
+        public Pronouns {
+            java.util.Objects.requireNonNull(owner, "profile owner");
+            pronouns = io.github.chronicle.core.profile.CharacterProfile.normalizePronouns(pronouns);
+        }
+        @Override public Id<Pronouns> getId() { return ID; }
     }
 
     public record Notice(String translationKey) implements CustomPayload {

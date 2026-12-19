@@ -17,7 +17,7 @@ This design adds one operator-facing **Books & Lore** section under the existing
 
 It deliberately does not add a second chest registry, another loot-table editor, recipe-only controls, graphical book art, a custom book reader, session-bound respawns, per-session quotas, or a lore-quest requirement. A discovered item still opens in Minecraft's ordinary written-book reader.
 
-The present Forge journals remain Quiet Below content. This screen is a general Core authoring surface; campaign packages register campaign defaults and retain ownership of their prose and meaning, while organizers may add custom registered books. The five anonymous `Field journal I-V` volumes therefore remain compatible with the lore contract in [RESEARCH_JOURNALS.md](RESEARCH_JOURNALS.md), including arbitrary discovery order and no recipe unlock on finding or reading.
+The present Forge journals remain Quiet Below content. This screen is a general Core authoring surface; campaign packages register campaign defaults and retain ownership of their prose and meaning, while organizers may add custom registered books. The five anonymous `Field journal I-V` volumes therefore remain compatible with the lore contract in [RESEARCH_JOURNALS.md](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/RESEARCH_JOURNALS.md), including arbitrary discovery order and no recipe unlock on finding or reading.
 
 ## Existing fit
 
@@ -29,7 +29,7 @@ The proposed screen follows the implemented Core menu rather than copying Minecr
 - Clean mode hides `Fact`s through `CoreMenuPresentation`; Debug is a local top-right preference. Book definitions must be readable in Clean mode through their description and intentional actions, while identifiers, revisions, component diagnostics and placement references remain Debug facts.
 - Existing typed chest binding already resolves a looked-at container, chooses a `LootType`, and distinguishes editing a table from binding a chest. Existing `LootType` entry rows show a written book's title or an item-ID fallback, which explains why generic `written_book` identification is insufficient for important named lore.
 
-The related Altar work confirms the product convention: show a concrete choice and cost/effect before an irreversible action, use normal native presentation, and keep campaign-specific meaning out of Core's generic UI ([M11_ALTAR_OPTIONS.md](M11_ALTAR_OPTIONS.md)).
+The related Altar work confirms the product convention: show a concrete choice and cost/effect before an irreversible action, use normal native presentation, and keep campaign-specific meaning out of Core's generic UI ([M11_ALTAR_OPTIONS.md](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M11_ALTAR_OPTIONS.md)).
 
 ## Information architecture
 

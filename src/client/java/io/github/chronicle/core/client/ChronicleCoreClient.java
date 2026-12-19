@@ -46,9 +46,12 @@ public final class ChronicleCoreClient implements ClientModInitializer {
                 (payload, context) -> context.client().execute(() -> receiveNotice(context.client(), payload)));
         ClientPlayNetworking.registerGlobalReceiver(ProfilePayloads.DisplayName.ID,
                 (payload, context) -> context.client().execute(() -> Profiles.receiveDisplayName(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(ProfilePayloads.Pronouns.ID,
+                (payload, context) -> context.client().execute(() -> Profiles.receivePronouns(payload)));
         ClientTickEvents.END_CLIENT_TICK.register(ChronicleCoreClient::openOwnDossierWhenRequested);
         DossierVisualSmoke.registerIfRequested();
         FabricRegressionSmoke.register();
+        io.github.chronicle.core.client.testing.PronounNameplateSmoke.register();
         io.github.chronicle.core.client.testing.CoreMenuSmoke.register();
         io.github.chronicle.core.client.testing.BooksLoreSmoke.register();
         io.github.chronicle.core.client.testing.PlayerRolesSmoke.register();

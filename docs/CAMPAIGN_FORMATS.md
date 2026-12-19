@@ -1,10 +1,14 @@
 # Chronicle campaign formats
 
+**Current status, 19 December 2026:** [Journey](https://github.com/Blunthorn-Modding/Chronicles-Journey/blob/main/docs/JOURNEY_IMPLEMENTATION_PLAN.md) now implements persistent vessel navigation, physical supplies, route discovery, transit incidents, return goals/harvest and portable ships. Council and Quiet Below also have their own implemented companion engines. Core supplies shared tools; the other format candidates below remain design possibilities. Current Core status is in [CURRENT_STATUS.md](CURRENT_STATUS.md).
+
+## Dated design history
+
 **6 December 2026:** [Journey](https://github.com/Blunthorn-Modding/Chronicles-Journey) is a separate companion repository. Its transfer pilot is implemented; the full expedition and navigation design remains planned. The dated entries below preserve the design history. Current setup and verification live with the companion.
 
 **3 December 2026 Journey update:** [The Journey design brief](https://github.com/Blunthorn-Modding/Chronicles-Journey/blob/main/docs/CHRONICLE_JOURNEY_DESIGN_BRIEF.md) supersedes the older one-world-per-session and required two-or-three-outcomes model. The expedition travels among prepared persistent destinations; a session may include several worlds or remain in one. This is an architecture-aligned design, not an installed mode or authorization to implement it.
 
-**4 November:** The Last Council is now the next concrete **Intrigue** campaign in a separate worktree. See [its work-package tree](work-packages/last-council/README.md). This promotes a demonstrated campaign need, not a universal politics engine or compulsory voting for other formats. The dated design discussion below remains historical; Quiet Below's remaining map/group gates are separate.
+**4 November:** The Last Council is now the next concrete **Intrigue** campaign in a separate worktree. See [its work-package tree](https://github.com/Blunthorn-Modding/Chronicles-The-Last-Council/blob/main/docs/work-packages/last-council/README.md). This promotes a demonstrated campaign need, not a universal politics engine or compulsory voting for other formats. The dated design discussion below remains historical; Quiet Below's remaining map/group gates are separate.
 
 Design direction, updated 20 October 2026. The operator and co-organizer identified four formats for Chronicle. “Werewolf” means the wider family of hidden-faction games, including Vampire SMP-style experiences; voting and round structure are optional. Two additional candidates are proposed below at the operator's invitation. This is a planning taxonomy, not six implemented game modes or a request to build six engines now.
 
@@ -67,7 +71,7 @@ Characters have a place, relationships and existing lives. A development disrupt
 
 **The Quiet Below is the current Situation campaign:** an unknown ancient city and expanding sculk create opportunities and costs for a community. Its departure option and lack of personal corruption remain intact. The goal is coherent situations and consequences, not quietly turning it into Werewolf with sculk-themed teams.
 
-Potential tools: named places, discoveries, timed/local cues, persistent consequences, bounded environmental stages and GM pacing. The current prototype demonstrates some of these primitives; it does not yet provide the authored campaign described in [The Quiet Below](THE_QUIET_BELOW.md).
+Potential tools: named places, discoveries, timed/local cues, persistent consequences, bounded environmental stages and GM pacing. The current prototype demonstrates some of these primitives; it does not yet provide the authored campaign described in [The Quiet Below](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/THE_QUIET_BELOW.md).
 
 ## Additional format candidates
 

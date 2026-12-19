@@ -38,6 +38,10 @@
     "VoiceRoomTransferMixin",
     "VoiceRoomPlayerManagerMixin"
   ],
+  "client": [
+    "PlayerPronounStateMixin",
+    "PlayerPronounRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -26,7 +26,7 @@ Supplied blocks register when placed; configure their maximum under **Game setup
 
 Updated 19 October 2026. The operator builds the map and defines its important places **inside that world**. The main workflow is select, name and bind; a world-copy/import pipeline is not a prerequisite. M6 implements geometry/selection, M7 adds typed loot and manual player moves, and CF-09 adds their shared screen. Trigger bindings remain later work. See [M6's exact commands and review checklist](M6_IMPLEMENTATION.md).
 
-The operator accepts this authoring direction for now. For [Quiet Below](THE_QUIET_BELOW.md), register key locations such as the source city, Relic Heart and ancient stations. Autonomous growth discovers cave/mine geometry itself; no painted sculk trail, patch graph, or region for every crop field/hazard is required. The generic selection/binding tools below remain useful without making all of them mandatory campaign setup.
+The operator accepts this authoring direction for now. For [Quiet Below](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/THE_QUIET_BELOW.md), register key locations such as the source city, Relic Heart and ancient stations. Autonomous growth discovers cave/mine geometry itself; no painted sculk trail, patch graph, or region for every crop field/hazard is required. The generic selection/binding tools below remain useful without making all of them mandatory campaign setup.
 
 ## Core authoring screen (CF-09)
 

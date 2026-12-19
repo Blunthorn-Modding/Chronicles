@@ -1,6 +1,6 @@
 # M18 / CF24 - Bundled custom event sounds
 
-4 November 2026. **Implemented in dev67; organizer audible review passed.** Eight organizer-selected Freesound clips are bundled with audited credits, strict assets/catalog validation, matching-client handshake and the existing Event picker/private preview. Native clients decoded all eight and verified private/live recipients; the organizer then confirmed the sounds are good. See [sources and licences](QUIET_BELOW_AUDIO_SOURCES.md), [setup guide](FINAL_DEFAULTS_GUIDE.md), and [results](FINAL_DEFAULTS_RESULTS.md). The original ordered design below remains the contract.
+4 November 2026. **Implemented in dev67; organizer audible review passed.** Eight organizer-selected Freesound clips are bundled with audited credits, strict assets/catalog validation, matching-client handshake and the existing Event picker/private preview. Native clients decoded all eight and verified private/live recipients; the organizer then confirmed the sounds are good. See [sources and licences](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/QUIET_BELOW_AUDIO_SOURCES.md), [setup guide](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/FINAL_DEFAULTS_GUIDE.md), and [results](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/FINAL_DEFAULTS_RESULTS.md). The original ordered design below remains the contract.
 
 ## Outcome and scope
 
@@ -42,4 +42,4 @@ Audio does not rewrite receipts or retry completed/uncertain Events. A pack upda
 - [x] The organizer confirmed the supplied sounds during the 4 November review. This is human acceptance, separate from the muted automated decoder checks.
 - [x] Asset preparation, supported format, attribution, packaging and client-update instructions are documented. Final audio content and map/group review remain separate from code completion.
 
-Implementation evidence is recorded in [the dev67 results](FINAL_DEFAULTS_RESULTS.md). The later organizer acceptance completes the initial audible review; map-specific/group audibility remains part of the eventual playtest.
+Implementation evidence is recorded in [the dev67 results](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/FINAL_DEFAULTS_RESULTS.md). The later organizer acceptance completes the initial audible review; map-specific/group audibility remains part of the eventual playtest.
