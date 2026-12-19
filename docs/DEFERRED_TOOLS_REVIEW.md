@@ -18,7 +18,7 @@ Interrupted encounter effects retain their exact planned UUIDs and stages. Inspe
 
 The first sheet keeps the two accepted lasting prayers. **More prayers…** opens four additional mysterious prayers without inventory slots or public numerical prices.
 
-For a practical review, bring damaged equipment in the activating hand, at least three XP levels and sixteen bread. A second injured participant is needed to test shared healing. Initial organizer terms are documented in [temporary Altar offerings](TEMPORARY_ALTAR_OFFERINGS.md); they can be tuned in the server configuration. These are provisional balance defaults.
+For a practical review, bring damaged equipment in the activating hand, at least three XP levels and sixteen bread. A second injured participant is needed to test shared healing. Initial organizer terms are documented in [temporary Altar offerings](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/TEMPORARY_ALTAR_OFFERINGS.md); they can be tuned in the server configuration. These are provisional balance defaults.
 
 Repair and cave-sight sacrifices survive death and reconnecting until occupied active-play expiry. Pause, empty-server time and downtime do not spend their timers. Ending the network removes ongoing benefits and sacrifices; consumed offerings and completed repairs/healing remain.
 

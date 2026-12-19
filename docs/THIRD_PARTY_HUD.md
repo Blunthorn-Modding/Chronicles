@@ -25,7 +25,7 @@ Both DSMSL versions permit an external dependency/addon arrangement and prohibit
 - Include our own dependency credit notice and license/project links in the prototype pack. Konkrete and Melody are also external references; we distribute no copies or derivative sources from those permissive dependencies. If that policy changes, review their full notice/license obligations before distribution.
 - Recheck official release metadata, license text and dependency closure before changing pins. Missing artifacts fail visibly; no unofficial mirrors or adjacent Minecraft versions as fallback. Requests outside the allowed integration require author permission; do not contact the author automatically.
 
-[hud_dependencies.py](../scripts/hud_dependencies.py) creates the separate prototype pack. It validates the four-project set, exact official URL structure, hashes and client-only/server-unsupported references. Its package verifier rejects unexpected overrides/jars. Before embedding our own artifacts it rejects known HUD vendor package/assets and unapproved nested jars. The sole Core exception is the separately pinned Apache-2.0 SnakeYAML Engine library described below. These checks supplement manual provenance/diff review; they cannot detect copied code that someone has renamed.
+hud_dependencies.py (retired monorepo tooling, preserved under `archive/monorepo/` in the workspace) creates the separate prototype pack. It validates the four-project set, exact official URL structure, hashes and client-only/server-unsupported references. Its package verifier rejects unexpected overrides/jars. Before embedding our own artifacts it rejects known HUD vendor package/assets and unapproved nested jars. The sole Core exception is the separately pinned Apache-2.0 SnakeYAML Engine library described below. These checks supplement manual provenance/diff review; they cannot detect copied code that someone has renamed.
 
 ## Reproducible prototype
 
@@ -37,11 +37,13 @@ python scripts/hud_smoke.py
 
 The pack is `../client/Chronicle-HUD-Prototype-1.21.10.mrpack`; it preserves the existing review pack. It includes only our two existing mod artifacts, initial client preferences and the dependency notice, plus official download references. Normal server bootstrap, production and authenticated review worlds are unchanged.
 
-The native smoke uses a fresh `../test-runs` world and client, fixed loopback TCP25575/UDP24455 and disposable offline identity; it never changes an authenticated server's settings. It compiles only our original [test helper](../testing/hud/HudPrototypeClient.java), which is excluded from every distributed pack and Chronicle artifact. It loads the pinned dependencies using Fabric's development remapper and exercises public APIs to open the real editor, build heart/food elements, save/reload movement and resize at GUI scale 2. It changes maximum health only in that disposable fixture. It does not claim physical mouse dragging or an authenticated launcher-import test.
+The native smoke uses a fresh `../test-runs` world and client, fixed loopback TCP25575/UDP24455 and disposable offline identity; it never changes an authenticated server's settings. It compiles only our original test helper (retired monorepo tooling, preserved under `archive/monorepo/` in the workspace), which is excluded from every distributed pack and Chronicle artifact. It loads the pinned dependencies using Fabric's development remapper and exercises public APIs to open the real editor, build heart/food elements, save/reload movement and resize at GUI scale 2. It changes maximum health only in that disposable fixture. It does not claim physical mouse dragging or an authenticated launcher-import test.
 
 Like other client mods, these jars execute inside the Minecraft process with the user's filesystem/network permissions. We inspect the pinned source/API and hashes before the explicit native test. FancyMenu can use remote resources/actions when configured; this prototype configures none.
 
-## Expanded hunger integration remains ours
+## Expanded hunger design (implemented after the prototype)
+
+The original Chronicle food element and native fallback are implemented in the current Core. The paragraphs below retain the prototype design and ownership constraints; they are not an outstanding implementation task. See [current status](CURRENT_STATUS.md).
 
 Pinned SpiffyHUD `PlayerFoodBarElement` uses a fixed ten slots and clamps the food value at20. FancyMenu's maximum-hunger placeholder also returns20. Icons-per-row is layout, not capacity. Its native heart element can represent a larger native max-health value; default untextured elements use colored cells, so Minecraft-style textures/presentation are still integration work.
 

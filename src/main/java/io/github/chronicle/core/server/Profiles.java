@@ -29,10 +29,12 @@ import static net.minecraft.server.command.CommandManager.literal;
 public final class Profiles {
     private static final Map<MinecraftServer, Profiles> SERVICES = new IdentityHashMap<>();
     private static final Map<UUID, String> CLIENT_NAMES = new HashMap<>();
+    private static final Map<UUID, String> CLIENT_PRONOUNS = new HashMap<>();
     private final ProfileService service;
     private final Map<UUID, Long> reads = new HashMap<>();
     private final Map<UUID, Long> writes = new HashMap<>();
     private final Map<UUID, String> displayNames = new HashMap<>();
+    private final Map<UUID, String> pronouns = new HashMap<>();
 
     private Profiles(MinecraftServer server) {
         service = new ProfileService(new ProfileStore(server.getSavePath(WorldSavePath.ROOT).resolve("chronicle/profiles")));
@@ -57,7 +59,14 @@ public final class Profiles {
         else CLIENT_NAMES.put(update.owner(), update.name());
     }
 
-    public static void clearClientNames() { CLIENT_NAMES.clear(); }
+    public static void receivePronouns(ProfilePayloads.Pronouns update) {
+        if (update.pronouns().isEmpty()) CLIENT_PRONOUNS.remove(update.owner());
+        else CLIENT_PRONOUNS.put(update.owner(), update.pronouns());
+    }
+
+    public static String clientPronouns(UUID owner) { return CLIENT_PRONOUNS.getOrDefault(owner, ""); }
+
+    public static void clearClientNames() { CLIENT_NAMES.clear(); CLIENT_PRONOUNS.clear(); }
 
     public static void joined(ServerPlayerEntity player) {
         var server = player.getEntityWorld().getServer();
@@ -65,9 +74,10 @@ public final class Profiles {
         if (profiles == null) return;
         profiles.displayNames.forEach((owner, name) ->
                 sendDisplayName(player, new ProfilePayloads.DisplayName(owner, name)));
+        profiles.pronouns.forEach((owner, value) -> sendPronouns(player, new ProfilePayloads.Pronouns(owner, value)));
         try {
             var card = profiles.service.get(player.getUuid(), player.getName().getString());
-            if (card.revision() > 0) profiles.updateDisplayName(server, card.owner(), card.name());
+            if (card.revision() > 0) profiles.updatePublicLabel(server, card);
         } catch (IOException exception) {
             ChronicleCore.LOGGER.warn("Could not load character display name for {}", player.getUuid(), exception);
         }
@@ -86,6 +96,22 @@ public final class Profiles {
         }
     }
 
+    private void updatePublicLabel(MinecraftServer server, CharacterProfile card) {
+        updateDisplayName(server, card.owner(), card.name());
+        updatePronouns(server, card.owner(), card.pronouns());
+    }
+
+    private void updatePronouns(MinecraftServer server, UUID owner, String value) {
+        String previous = value.isEmpty() ? pronouns.remove(owner) : pronouns.put(owner, value);
+        if (java.util.Objects.equals(previous, value) || (previous == null && value.isEmpty())) return;
+        var update = new ProfilePayloads.Pronouns(owner, value);
+        for (var player : server.getPlayerManager().getPlayerList()) sendPronouns(player, update);
+    }
+
+    private static void sendPronouns(ServerPlayerEntity player, ProfilePayloads.Pronouns update) {
+        if (ServerPlayNetworking.canSend(player, ProfilePayloads.Pronouns.ID)) ServerPlayNetworking.send(player, update);
+    }
+
     /** Public fields only, also usable for an offline character already linked by a scenario. */
     public static CharacterProfile publicCard(MinecraftServer server, UUID owner, String fallbackName) throws IOException {
         if (!server.isOnThread()) throw new IllegalStateException("Character cards require the server thread.");
@@ -99,6 +125,7 @@ public final class Profiles {
             profiles.reads.remove(player.getUuid());
             profiles.writes.remove(player.getUuid());
             profiles.updateDisplayName(player.getEntityWorld().getServer(), player.getUuid(), "");
+            profiles.updatePronouns(player.getEntityWorld().getServer(), player.getUuid(), "");
         }
     }
 
@@ -112,7 +139,7 @@ public final class Profiles {
             try {
                 CharacterProfile saved = profiles.service.update(player.getUuid(), payload.expectedRevision(),
                         payload.name(), payload.pronouns(), payload.description());
-                profiles.updateDisplayName(player.getEntityWorld().getServer(), saved.owner(), saved.name());
+                profiles.updatePublicLabel(player.getEntityWorld().getServer(), saved);
                 sendView(player, saved, true);
             } catch (IOException exception) {
                 failed(player, exception);
@@ -188,7 +215,7 @@ public final class Profiles {
             CharacterProfile saved = profiles.service.update(player.getUuid(), card.revision(),
                     field.equals("name") ? value : card.name(), field.equals("pronouns") ? value : card.pronouns(),
                     field.equals("description") ? value : card.description());
-            profiles.updateDisplayName(player.getEntityWorld().getServer(), saved.owner(), saved.name());
+            profiles.updatePublicLabel(player.getEntityWorld().getServer(), saved);
             source.sendFeedback(() -> Text.literal("Chronicle profile saved; revision=" + saved.revision() + "."), false);
             return 1;
         } catch (IOException exception) {

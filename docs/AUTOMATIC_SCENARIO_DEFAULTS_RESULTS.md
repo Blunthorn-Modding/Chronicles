@@ -1,6 +1,6 @@
 # Dev68 automatic scenario defaults
 
-4 November 2026. Branch `feat/world-ready-scenario-defaults`. The organizer accepted dev67's content and sounds, then requested automatic default Event/flag loading for both fresh and prepared maps. The [storage and behavior contract](AUTOMATIC_SCENARIO_DEFAULTS.md) and [current setup guide](FINAL_DEFAULTS_GUIDE.md) describe the resulting workflow.
+4 November 2026. Branch `feat/world-ready-scenario-defaults`. The organizer accepted dev67's content and sounds, then requested automatic default Event/flag loading for both fresh and prepared maps. The [storage and behavior contract](AUTOMATIC_SCENARIO_DEFAULTS.md) and [current setup guide](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/FINAL_DEFAULTS_GUIDE.md) describe the resulting workflow.
 
 ## Result
 

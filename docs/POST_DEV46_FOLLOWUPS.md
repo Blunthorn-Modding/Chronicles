@@ -1,6 +1,6 @@
 # Operator follow-ups after dev.46
 
-Recorded23 October2026; implementation authorized24 October. The original notes below are retained as acceptance context and are superseded by this status: all three functional corrections and four presentation items are implemented for one combined dev.47 review. Functional points received independent review; the UI received a dedicated design and lead review before implementation. See [pause contract](CF15_PAUSED_GAMEPLAY.md), [Heart burst](M12_HEART_LAST_STAND.md), [editor design](CF16_EDITOR_UI_DESIGN.md), [combined review](M12_COMBINED_REVIEW.md) and [current evidence](TEST_PLAN.md).
+Recorded23 October2026; implementation authorized24 October. The original notes below are retained as acceptance context and are superseded by this status: all three functional corrections and four presentation items are implemented for one combined dev.47 review. Functional points received independent review; the UI received a dedicated design and lead review before implementation. See [pause contract](CF15_PAUSED_GAMEPLAY.md), [Heart burst](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M12_HEART_LAST_STAND.md), [editor design](CF16_EDITOR_UI_DESIGN.md), [combined review](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M12_COMBINED_REVIEW.md) and [current evidence](TEST_PLAN.md).
 
 ## Next implementation work
 
@@ -19,11 +19,11 @@ Acceptance direction:
 
 ### Stronger Heart final burst (QB-13)
 
-The current attempt produces only a single vein. Make it visibly explosive and cover at least a5x5 area with veins/sculk according to the available surfaces. Preserve connected ecology, exclusions, restoration records and bounded work, with the existing sixty-second weakening, one Warden and ten occupied ACTIVE-minute cooldown. [Detailed acceptance criteria](M12_HEART_LAST_STAND.md#next-implementation-stronger-final-burst).
+The current attempt produces only a single vein. Make it visibly explosive and cover at least a5x5 area with veins/sculk according to the available surfaces. Preserve connected ecology, exclusions, restoration records and bounded work, with the existing sixty-second weakening, one Warden and ten occupied ACTIVE-minute cooldown. [Detailed acceptance criteria](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M12_HEART_LAST_STAND.md#next-implementation-stronger-final-burst).
 
 ### Block-limit configuration placement (CF-14)
 
-Move Block limits exclusively to Game setup. Remove both Locations copies and all placed-block links back to policy configuration. Locations remains a physical registry with count/cap and available/reached/over-limit status only. [Updated design](M12_AUTOMATIC_BLOCK_SITES.md#next-implementation-separate-limits-from-locations).
+Move Block limits exclusively to Game setup. Remove both Locations copies and all placed-block links back to policy configuration. Locations remains a physical registry with count/cap and available/reached/over-limit status only. [Updated design](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M12_AUTOMATIC_BLOCK_SITES.md#next-implementation-separate-limits-from-locations).
 
 ## After the main functionality
 

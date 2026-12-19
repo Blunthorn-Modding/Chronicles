@@ -14,11 +14,16 @@ public record CharacterProfile(UUID owner, String name, String pronouns, String 
             throw new IllegalArgumentException("profile owner is required");
         }
         name = requiredText(name, "name", NAME_LIMIT);
-        pronouns = optionalText(pronouns, "pronouns", PRONOUNS_LIMIT);
+        pronouns = normalizePronouns(pronouns);
         description = optionalText(description, "description", DESCRIPTION_LIMIT);
         if (revision < 0 || revision > REVISION_LIMIT) {
             throw new IllegalArgumentException("profile revision must be between 0 and " + REVISION_LIMIT);
         }
+    }
+
+    /** Shared validation for the saved field and its public nameplate update. */
+    public static String normalizePronouns(String value) {
+        return optionalText(value, "pronouns", PRONOUNS_LIMIT);
     }
 
     private static String requiredText(String value, String field, int limit) {

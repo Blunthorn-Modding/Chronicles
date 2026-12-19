@@ -1,8 +1,8 @@
 # Core workstation transaction contract - dev.40
 
 This replaces the dev.36/37 derived-preview and custom Take protocol. The
-operator approved the [vertical ritual design](M11_FORGE_RITUAL_DESIGN.md) on
-23 October. [Implementation boundary](M11_FORGE_RITUAL_IMPLEMENTATION.md).
+operator approved the [vertical ritual design](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M11_FORGE_RITUAL_DESIGN.md) on
+23 October. [Implementation boundary](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below/blob/main/docs/M11_FORGE_RITUAL_IMPLEMENTATION.md).
 
 Core owns a native 38-slot handler: entry 0, owned output 1, player inventory
 2..37. Both offerings use the same entry sequentially. Native slot limits and
