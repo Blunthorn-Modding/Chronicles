@@ -76,6 +76,7 @@ public final class ChronicleCore implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> CoreMenuCommands.register(dispatcher));
         MenuPlayerDestinations.register();
         io.github.chronicle.core.server.EnchantmentCapRuntime.register();
+        io.github.chronicle.core.server.VillagerTradeRuntime.register();
         io.github.chronicle.core.enchanting.EnchantmentCapsTrial.register();
         io.github.chronicle.core.server.testing.SessionPauseTrial.register();
         io.github.chronicle.core.server.testing.RegressionTrial.register();

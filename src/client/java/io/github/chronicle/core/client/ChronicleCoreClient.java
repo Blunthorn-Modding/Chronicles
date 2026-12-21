@@ -35,6 +35,7 @@ public final class ChronicleCoreClient implements ClientModInitializer {
         AuthoringPreviewRenderer.register();
         AuthoringUiClient.register();
         CoreMenuClient.register();
+        VillagerTradeEditorClient.register();
         EventPoolEditorClient.register();
         ItemEnchantingClient.register();
         OfferingScreen.register();
