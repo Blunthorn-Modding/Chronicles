@@ -13,6 +13,10 @@ Core is the shared Fabric runtime for Chronicle campaigns. The current source ba
 - Companion-owned setup screens, Region subtype controls and revision-checked typed chest binding APIs.
 - Optional public pronouns on a separate in-world nameplate line.
 
+## Unreleased development
+
+- [Villager trades](VILLAGER_TRADES.md) provides profession and level trade pools, the shared item picker, explicit saved-offer rebuilds and scenario content export. The feature was reviewed in the 0.4.1-dev.1 test pack and is queued for a future Core release.
+
 ## Pronoun nameplates
 
 Use the existing public character card to set up to 32 Unicode code points of plain-text pronouns. A blank field hides the extra line. `/chronicle players card set pronouns they/them` and `/chronicle players card clear pronouns` use the same validated profile field as the editor. Edits synchronize to connected clients even when the character name is unchanged; late joins and server restarts load saved values.
