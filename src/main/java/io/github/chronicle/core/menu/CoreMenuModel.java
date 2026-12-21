@@ -8,7 +8,7 @@ import java.util.Objects;
 /** Private operator presentation. Every mutation is still authorized and validated on the server. */
 public final class CoreMenuModel {
     private CoreMenuModel() { }
-    public enum Page { SESSION, PLAYERS, EVENTS, CHESTS, LOOT_TABLES, REGIONS, LOCATIONS, SETUP, BOOKS_LORE, PLAYER_ROLES, AREA_CHANGES, DEPARTURES, FLAGS, ENCOUNTER_GROUPS }
+    public enum Page { SESSION, PLAYERS, EVENTS, CHESTS, LOOT_TABLES, REGIONS, LOCATIONS, SETUP, BOOKS_LORE, PLAYER_ROLES, AREA_CHANGES, DEPARTURES, FLAGS, ENCOUNTER_GROUPS, DEATH }
     public enum Action {
         OPEN, REOPEN, REFRESH, OPTIONS, CLOSE, EDIT_ON, EDIT_OFF, SESSION_START, SESSION_PAUSE, SESSION_RESUME, SESSION_END,
         PARTICIPANT_ADD, PARTICIPANT_REMOVE, LEAVE, CARD_OPEN,
@@ -31,7 +31,7 @@ public final class CoreMenuModel {
         EVENT_ENCOUNTER_REVIEW, EVENT_ENCOUNTER_ACCEPT, PLAYER_EXTENSION, REGION_ACCESS_POINT_OPEN, REGION_ACCESS_POINT_SET,
         SESSION_PREPARE_REPLAY,
         // Append-only: network action ordinals are compatibility-sensitive.
-        SITE_SUBTYPE_UPDATE
+        SITE_SUBTYPE_UPDATE, DEATH_POLICY_SET, DEATH_RESTORE
     }
     public record Entry(String id, String label, String description, String kind, String reference, long revision) {
         public Entry { text(id,320);text(label,160);text(description,2048);text(kind,32);text(reference,160);if(revision<0)throw new IllegalArgumentException("Invalid revision"); }

@@ -10,6 +10,7 @@ Only `/chronicle` is registered. `/chronicles`, `/quiet_below`, `/chronicle auth
 | --- | --- | --- |
 | `/chronicle session` | Play controls and activity | Public status; operator level 2 for administration/history |
 | `/chronicle players` | Participation, character cards, destinations and role assignment | Own participation/card public; administration requires operator level 2 |
+| `/chronicle death` | Default and conditional death outcomes, respawn destinations and temporary spectator restoration | Operator level 2 |
 | `/chronicle events` | Create/edit Events, preview media, configure triggers and saved Region changes, and deliberately run events | Operator level 2 |
 | `/chronicle chests` | Physical bound containers and their table/direct-book settings | Operator level 2 |
 | `/chronicle loot-tables` | Item and lore distributions | Operator level 2 |

@@ -1,5 +1,11 @@
 # Verification
 
+## Death & Respawn development - 21 December 2026
+
+- Core 0.4.1-dev.3 passed the full offline build with 641 passing Java tests and six existing skips. The added tests cover defaults, overlapping rules, persisted settings/outcomes, invalid configuration and replay archival.
+- A disposable server using the final remapped Core jar and two native development clients passed policy editing, ordinary respawn, sculk and ground-facing vein deaths, temporary spectator restoration, player-kill permanent death, refused self-enrollment and restart enforcement. A simulated interruption between the durable death outcome and membership update recovered at startup.
+- Both destination choices were saved through the native editor. Actual authored-destination respawns, vanilla hardcore-world play and companion group acceptance were outside this focused native run. See `reports/death-respawn-2026-12-21/REVIEW.md` in the shared workspace.
+
 ## Public countdown development - 21 December 2026
 
 - Core 0.4.1-dev.2 passed the offline build and all 635 executable Java tests, with six existing skipped tests.

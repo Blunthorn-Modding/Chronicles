@@ -206,6 +206,17 @@ public final class CoreMenuServer {
     private static String act(ServerPlayerEntity player,Request request,Context c) throws Exception {
         var source=player.getCommandSource();var server=source.getServer();String id=c.selected,arg=request.argument();
         switch(request.action()) {
+            case DEATH_POLICY_SET -> {
+                editor(player);
+                if(c.page!=Page.DEATH)throw new IllegalArgumentException("Choose Death & Respawn.");
+                return CoreDeathMenu.set(player,id,arg);
+            }
+            case DEATH_RESTORE -> {
+                if(c.page!=Page.DEATH||!id.startsWith("death:"))throw new IllegalArgumentException("Choose a recorded spectator.");
+                DeathRuntime.restore(player,UUID.fromString(id.substring(6)));
+                c.selected="default";
+                return "Participation restored.";
+            }
             case SCENARIO_CONTENT_OPEN -> {
                 c.scenarioPinned=ScenarioContentRuntime.open(server,request.id());
                 c.scenarioResult=new ScenarioResult("PREVIEW","",request.id(),request.token());
@@ -652,6 +663,7 @@ public final class CoreMenuServer {
                 yield result.stream().filter(entry->CoreMenuFilters.acceptsEvent(filter,entry)).toList();
             }
             case FLAGS -> CoreFlagMenu.entries(server);
+            case DEATH -> CoreDeathMenu.entries(server);
             case ENCOUNTER_GROUPS -> CoreEncounterMenu.entries(server);
             case CHESTS -> ChestAuthoring.service(server).state().bindings().values().stream().filter(ChestBinding::typed).map(b->{var t=b.directTarget();var table=TypedChestLoot.types(server).get(b.lootType());return entry(b.id(),(table==null?b.lootType():table.label())+" @ "+t.x()+" "+t.y()+" "+t.z(),"Bound container · "+t.dimension(),"CHEST",b.lootType(),b.revision());}).toList();
             case PLAYER_ROLES -> !PlayerRoles.ready(server)?List.of():PlayerRoles.definitions(server).values().stream().map(r->entry(r.id(),r.name(),r.description(),"PLAYER_ROLE",r.id(),0)).toList();
@@ -746,7 +758,9 @@ public final class CoreMenuServer {
                 var play=PlayRuntime.available(server);boolean member=play!=null&&play.participants().contains(uuid);
                 facts.add(new Fact("Connection",target==null?"Offline":"Online"));facts.add(new Fact("Participation",member?"Participating":"Not participating"));
                 facts.add(new Fact("Eligible now",PlayRuntime.eligibleIds(server).contains(uuid)?"Yes":"No: must be participating, online, alive, not spectating or editing"));
-                controls.add(control(member?Action.PARTICIPANT_REMOVE:Action.PARTICIPANT_ADD,member?"Remove participation":"Add participation",!gm||canEdit,editReason,member,""));
+                boolean deathExcluded=DeathRuntime.excluded(server,uuid);
+                if(deathExcluded)description="This character is spectating after death. The game master can review the outcome under Death & Respawn.";
+                controls.add(control(member?Action.PARTICIPANT_REMOVE:Action.PARTICIPANT_ADD,member?"Remove participation":"Add participation",(!gm||canEdit)&&(member||!deathExcluded),deathExcluded?"Participation is blocked by the recorded death outcome.":editReason,member,""));
                 controls.add(control(Action.CARD_OPEN,uuid.equals(player.getUuid())?"Edit my character card":"Read character card",target!=null,"Select an online account for the card screen.",false,""));
                 if(uuid.equals(player.getUuid()))controls.add(control(Action.LEAVE,"Leave Chronicle",true,"",true,""));
                 if(PlayerRoles.ready(server)){
@@ -774,6 +788,7 @@ public final class CoreMenuServer {
                 }
             }
             case FLAGS -> {return CoreFlagMenu.detail(player,id);}
+            case DEATH -> {return CoreDeathMenu.detail(player,id);}
             case ENCOUNTER_GROUPS -> {return CoreEncounterMenu.detail(player,id);}
             case EVENTS -> {
                 if(id.isBlank())return CoreMenuFilters.REGION_CHANGES.equals(c.filter)?new Detail("","Region Changes","Apply saved Start or End states. Create Regions and capture their states under Regions.",List.of(),List.of(),null,null,null):CoreEventMenu.detail(player,"",false);
@@ -964,6 +979,7 @@ public final class CoreMenuServer {
     private static Object optional(Supplier<?> operation){try{return operation.get();}catch(IllegalArgumentException|IllegalStateException e){return "unavailable:"+e.getMessage();}}
     private static Map<String,Object> toolRevisions(ServerPlayerEntity player) {
         var revisions=new TreeMap<String,Object>();var source=player.getCommandSource();
+        revisions.put("chronicle_core:death_policy",List.of(DeathRuntime.ready(source.getServer()),DeathRuntime.policy(source.getServer()),DeathRuntime.records(source.getServer())));
         for(var tool:GameSetupTools.menuTools()) {
             try {revisions.put(tool.id(),GameSetupTools.status(source,tool.id()).controlRevision());}
             catch(RuntimeException exception) {revisions.put(tool.id(),"unavailable:"+shortText(exception.getMessage(),512));}

@@ -156,7 +156,7 @@ public final class PlayRuntime {
         requireAuthor(source);
         Objects.requireNonNull(player, "participant UUID is required");
         Departures.requireNoPending(source.getServer());
-        if (participating) Departures.requireParticipation(source.getServer(), player);
+        if (participating) { Departures.requireParticipation(source.getServer(), player); DeathRuntime.requireParticipation(source.getServer(), player); }
         write(source.getServer(), () -> service(source.getServer()).setParticipant(player, participating));
     }
 
@@ -165,7 +165,7 @@ public final class PlayRuntime {
         Objects.requireNonNull(player, "player is required");
         MinecraftServer server = player.getEntityWorld().getServer();
         Departures.requireNoPending(server);
-        if (participating) Departures.requireParticipation(server, player.getUuid());
+        if (participating) { Departures.requireParticipation(server, player.getUuid()); DeathRuntime.requireParticipation(server, player.getUuid()); }
         write(server, () -> service(server).setParticipant(player.getUuid(), participating));
     }
 
@@ -238,6 +238,7 @@ public final class PlayRuntime {
                 .filter(player -> state.participants().contains(player.getUuid()))
                 .filter(ServerPlayerEntity::isAlive)
                 .filter(player -> !player.isSpectator())
+                .filter(player -> !DeathRuntime.excluded(server, player.getUuid()))
                 .filter(player -> !AuthoringRuntime.isAuthor(player))
                 .filter(player -> departureAllows(true,false,departures.isDeparted(player.getUuid())))
                 .sorted(Comparator.comparing(player -> player.getUuid().toString()))

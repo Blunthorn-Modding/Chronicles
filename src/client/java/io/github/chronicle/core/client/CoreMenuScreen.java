@@ -54,10 +54,11 @@ public final class CoreMenuScreen extends Screen {
     private static final Identifier POPUP = Identifier.ofVanilla("popup/background");
     private static final int RESPONSE_TIMEOUT = 20 * 10;
     private static final int REFRESH_TICKS = 20 * 2;
-    private static final Page[] NAVIGATION = {Page.SESSION, Page.PLAYERS, Page.EVENTS, Page.CHESTS,
+    private static final int MAIN_NAVIGATION_COUNT = 4;
+    private static final Page[] NAVIGATION = {Page.SESSION, Page.PLAYERS, Page.DEATH, Page.EVENTS, Page.CHESTS,
             Page.LOOT_TABLES, Page.BOOKS_LORE, Page.REGIONS, Page.LOCATIONS, Page.PLAYER_ROLES,
             Page.ENCOUNTER_GROUPS,Page.FLAGS, Page.SETUP};
-    private static final String[] NAVIGATION_LABELS = {"Session", "Players", "Events", "Chests",
+    private static final String[] NAVIGATION_LABELS = {"Session", "Players", "Death & Respawn", "Events", "Chests",
             "Loot Tables", "Books & Lore", "Regions", "Locations", "Player Roles", "Encounter groups", "Flags", "Game setup"};
 
     private View state;
@@ -561,25 +562,25 @@ public final class CoreMenuScreen extends Screen {
             button("Players", layout.content().x(), top, navWidth, 18, () -> open(Page.PLAYERS),
                     state.page() == Page.PLAYERS ? "Current page" : "", true);
         } else {
-            for (int index = 0; index < 3; index++) {
+            for (int index = 0; index < MAIN_NAVIGATION_COUNT; index++) {
                 Page page = NAVIGATION[index];
                 button(navigationLabel(page), layout.content().x(), top + index * 19, navWidth, 18, () -> open(page),
                         page == state.page() ? "Current page" : "", true);
             }
-            int advancedY = top + 3 * 19 + 10;
-            drawLine("Advanced", layout.content().x(), top + 3 * 19, navWidth, 0xFFA0A0A0);
-            int advancedTotal = NAVIGATION.length - 3;
+            int advancedY = top + MAIN_NAVIGATION_COUNT * 19 + 10;
+            drawLine("Advanced", layout.content().x(), top + MAIN_NAVIGATION_COUNT * 19, navWidth, 0xFFA0A0A0);
+            int advancedTotal = NAVIGATION.length - MAIN_NAVIGATION_COUNT;
             int advancedRows = Math.max(1, Math.min(advancedTotal, (layout.bodyBottom() - advancedY - 20) / 19));
             advancedNavOffset = Math.clamp(advancedNavOffset, 0, Math.max(0, advancedTotal - advancedRows));
             if (advancedNavPage != state.page()) {
-                for (int index = 0; index < advancedTotal; index++) if (NAVIGATION[index + 3] == state.page()
+                for (int index = 0; index < advancedTotal; index++) if (NAVIGATION[index + MAIN_NAVIGATION_COUNT] == state.page()
                         && (index < advancedNavOffset || index >= advancedNavOffset + advancedRows)) {
                     advancedNavOffset = Math.clamp(index, 0, Math.max(0, advancedTotal - advancedRows));
                 }
                 advancedNavPage = state.page();
             }
             for (int row = 0; row < advancedRows; row++) {
-                Page page = NAVIGATION[3 + advancedNavOffset + row];
+                Page page = NAVIGATION[MAIN_NAVIGATION_COUNT + advancedNavOffset + row];
                 button(navigationLabel(page), layout.content().x(), advancedY + row * 19, navWidth, 18, () -> open(page),
                         page == state.page() ? "Current page" : "", true);
             }
@@ -1002,6 +1003,7 @@ public final class CoreMenuScreen extends Screen {
         }
         if (control.action() == Action.CHEST_BOOK_SET) { beginPicker(new PendingPicker(Action.CHEST_BOOK_SET, detailId(), "BOOKS")); return; }
         String input = control.input();
+        if (control.action() == Action.DEATH_POLICY_SET) { applyControl(control, detailId(), input); return; }
         if (control.action() == Action.PLAYER_EXTENSION && input.startsWith("PLAYER_EXTENSION:")) {
             request(control.action(), Page.PLAYERS, detailId(), input.substring("PLAYER_EXTENSION:".length()), state.index(), state.filter(), "", false);
             return;
