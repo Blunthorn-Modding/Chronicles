@@ -24,6 +24,7 @@ public final class ChronicleCoreClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CountdownClient.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.chronicle.core.network.SessionStatePayload.ID,
                 (payload, context) -> context.client().execute(() ->
                         io.github.chronicle.core.server.SessionGameplay.clientSurvivalState(payload.survivalFrozen())));

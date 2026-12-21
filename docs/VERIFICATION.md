@@ -1,5 +1,11 @@
 # Verification
 
+## Public countdown development - 21 December 2026
+
+- Core 0.4.1-dev.2 passed the offline build and all 635 executable Java tests, with six existing skipped tests.
+- A disposable server using the remapped Core jar and two native development clients passed the U hotkey, operator authority, forged guest request rejection, public boss bar, pause/resume, saved restart, replacement, expiry without ending play, and dismissal.
+- The final matching Council development build passed its 263 tests and the native Chancellor/header/Election regression. See the shared workspace report at `reports/public-countdown-2026-12-21/REVIEW.md`.
+
 ## Unreleased villager trade editor - 21 December 2026
 
 - The 0.4.1-dev.1 review build passed the full Java 21 offline build with 632 passing tests and six existing skips.

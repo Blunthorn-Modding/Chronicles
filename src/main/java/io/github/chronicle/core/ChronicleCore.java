@@ -116,6 +116,7 @@ public final class ChronicleCore implements ModInitializer {
         TypedChestLoot.register();
         SpawnAuthoring.register();
         PlayRuntime.register();
+        io.github.chronicle.core.server.CountdownRuntime.register();
         io.github.chronicle.core.server.AreaChanges.register();
         io.github.chronicle.core.server.WorldAreaOperations.register();
         io.github.chronicle.core.server.EventWorldBatches.register();

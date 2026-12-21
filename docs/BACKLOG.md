@@ -6,6 +6,8 @@
 
 ## Next Chronicle version: potential enhancements
 
+- **21 December 2026 — Death and respawn rules (deferred design).** Consider a dedicated left-side main editor entry for reusable death and respawn policies. Allow an organizer to select normal respawn, permanent death/hardcore, or moving a dead player to Spectator, and configure the conditions for each outcome, such as any death, a death on sculk, or being killed by another player. Reconcile existing scenario-specific behavior, including Council's ordinary deaths, Quiet Below's sculk-related rules and Journey's requested hardcore option. Define respawn destinations, rule precedence and spectator/participation integration during the design pass. No implementation is authorized by this backlog entry.
+
 - **22 November 2026 — Scenario-specific books and loot catalogs (deferred candidate).** Consider isolating editable book definitions and loot tables by scenario within one Minecraft instance/server. Packaged defaults are scenario-specific, but ordinary edits currently use the shared `config/chronicle/books.json` and `config/chronicle/chest-loot.json`; existing configured entries are merged with the selected scenario's defaults and can remain when the configuration is reused for another scenario. Custom authoring profiles currently require a separate server/configuration environment. The owner accepts this limitation for the current version: it does not block the planned events. This is a potential enhancement for the next Chronicle version, outside the current bug-fix scope and not a release or testing blocker. Prioritize the remaining tests; no implementation, migration or storage redesign is authorized by this note.
 
 ## Historical tracking

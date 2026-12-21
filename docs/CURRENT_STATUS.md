@@ -15,6 +15,8 @@ Core is the shared Fabric runtime for Chronicle campaigns. The current source ba
 
 ## Unreleased development
 
+- [Public countdown](PUBLIC_COUNTDOWN.md) adds shared game-master controls and a public boss bar driven by the active-play clock. Core development version 0.4.1-dev.2 exposes the API for companion screens.
+
 - [Villager trades](VILLAGER_TRADES.md) provides profession and level trade pools, the shared item picker, explicit saved-offer rebuilds and scenario content export. The feature was reviewed in the 0.4.1-dev.1 test pack and is queued for a future Core release.
 
 ## Pronoun nameplates
