@@ -33,6 +33,7 @@ public final class CoreMenuClient {
                 popup.acceptServerView(response.view());
             } else if(popup.parentScreen() instanceof EncounterEditorScreen editor){editor.parentMenu().acceptWhileEditorOpen(response.view());popup.acceptServerView(response.view());} else {
                 if(popup.parentScreen() instanceof PlayerRoleEditorScreen editor&&editor.parentMenu()!=null){editor.parentMenu().acceptWhileEditorOpen(response.view());editor.serverUpdated(response.view());}
+                else if(popup.parentScreen() instanceof CompanionSetupScreen companion&&companion.parentMenu()!=null){companion.parentMenu().acceptWhileEditorOpen(response.view());}
                 popup.acceptServerView(response.view());
             }
         } else if (client.currentScreen instanceof EventEditorScreen editor) {

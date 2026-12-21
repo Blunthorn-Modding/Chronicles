@@ -1,5 +1,14 @@
 # Verification
 
+## Unreleased villager trade editor - 21 December 2026
+
+- The 0.4.1-dev.1 review build passed the full Java 21 offline build with 632 passing tests and six existing skips.
+- The native client opened all 65 vanilla profession-level catalogs, added a custom trade using the shared catalog picker, edited a native price and removed a native offer. Newly generated offers reflected the saved pool.
+- An existing villager retained its saved offers until an explicit rebuild. A real trade interaction applied the rebuild, preserved experience, and saved the resulting offers across a dedicated server restart. Reopening the editor from Game setup also passed.
+- The operator reviewed the test pack and approved the feature for the next release. Scenario exports capture the trade policy without pending rebuild generations, covered by the policy round-trip test.
+
+The review pack receipt and native test evidence are in `../reports/villager-trades-dev1/`. The feature is queued in source with the existing Core version.
+
 ## Current 0.4.0 release preparation - 19 December 2026
 
 - Full Java 21 offline build passed: **630 tests passed, 6 existing skips**, no failures or errors. Common/client compilation and the remapped production jar passed. Companion builds use their checked-in exact Core 0.4.0 pins, without version overrides.
