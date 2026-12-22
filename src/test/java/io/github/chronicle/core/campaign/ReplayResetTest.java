@@ -109,7 +109,7 @@ class ReplayResetTest {
         var store = new io.github.chronicle.core.death.DeathStore(live);
         store.loadPolicy(); store.loadOutcomes();
         var policy = new io.github.chronicle.core.death.DeathPolicy(io.github.chronicle.core.death.DeathPolicy.Outcome.PERMANENT,
-                null, null, io.github.chronicle.core.death.DeathPolicy.Respawn.VANILLA);
+                List.of());
         store.savePolicy(policy);
         store.saveOutcomes(Map.of(participant, new io.github.chronicle.core.death.DeathStore.Record(
                 io.github.chronicle.core.death.DeathPolicy.Outcome.PERMANENT, "Player", "survival")));

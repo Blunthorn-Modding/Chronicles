@@ -1,5 +1,13 @@
 # Verification
 
+## Granular death rules - 22 December 2026
+
+- Core 0.4.1-dev.4 passed the full Java 21 offline build and Maven staging, with 643 passing tests and six existing skips. Council 0.4.1-dev.2, Quiet Below 0.2.1-dev.1 and Journey 0.1.1-dev.1 passed their exact-pin builds with 263, 241 and 66 passing tests respectively, and one existing Quiet Below skip.
+- The final remapped Core jar passed nine native editor/runtime checks with two Minecraft clients. The checks cover an empty standalone policy, combined rules, multi-selection across searches, ordering, recent-attacker precedence, temporary spectator restoration, respawn exceptions and permanent exclusion.
+- A separate two-client fixture passed three contextual rule checks: a nonmatching Region prevents an ALL rule, exact attacker/Region/dimension/biome/effect/role match together, and ANY matching works when one condition matches. The Java tests cover strict decoding, old policy migration, saved records, default seeding and replay archival.
+- Dedicated online-mode startup checks used all three companion jars together and selected each packaged scenario in turn. Only its registered death policy was initialized. All three stopped cleanly without authentication errors. Full companion gameplay review, including the banquet poisoning sequence with adjusted outcomes, remains pending.
+- See the shared workspace report at `reports/death-rules-2026-12-22/REVIEW.md` for native screenshots and individual results.
+
 ## Death & Respawn development - 21 December 2026
 
 - Core 0.4.1-dev.3 passed the full offline build with 641 passing Java tests and six existing skips. The added tests cover defaults, overlapping rules, persisted settings/outcomes, invalid configuration and replay archival.

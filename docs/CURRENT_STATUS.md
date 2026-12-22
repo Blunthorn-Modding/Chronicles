@@ -15,7 +15,7 @@ Core is the shared Fabric runtime for Chronicle campaigns. The current source ba
 
 ## Unreleased development
 
-- [Death & Respawn](DEATH_AND_RESPAWN.md) adds reusable world-owned rules and run-owned death records. Core development version 0.4.1-dev.3 retains the ordinary respawn default.
+- [Death](DEATH_AND_RESPAWN.md) adds an ordered rule editor with dynamic damage causes, contextual conditions and run-owned death records. Core development version 0.4.1-dev.4 retains the ordinary respawn default.
 
 - [Public countdown](PUBLIC_COUNTDOWN.md) adds shared game-master controls and a public boss bar driven by the active-play clock. Core development version 0.4.1-dev.2 exposes the API for companion screens.
 

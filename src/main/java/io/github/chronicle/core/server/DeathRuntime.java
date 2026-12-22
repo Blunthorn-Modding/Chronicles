@@ -7,20 +7,16 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -29,8 +25,7 @@ import java.util.UUID;
 /** Server-owned, run-scoped death outcomes. Vanilla still owns inventory loss and respawn screens. */
 public final class DeathRuntime {
     private static final String HOLD = "chronicle_core:death";
-    public static final TagKey<Block> SCULK = TagKey.of(RegistryKeys.BLOCK,
-            Identifier.of("chronicle_core", "permanent_death_sculk"));
+    private static final long MAX_RECENT_TICKS = 20L * 60L;
     private static final Map<MinecraftServer, Runtime> WORLDS = new IdentityHashMap<>();
 
     private DeathRuntime() { }
@@ -38,23 +33,32 @@ public final class DeathRuntime {
     public static void register() {
         CampaignRuntimeLifecycle.onLoad(DeathRuntime::load);
         CampaignRuntimeLifecycle.onClose(WORLDS::remove);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            if (entity instanceof ServerPlayerEntity player && damage > 0.0F && !blocked) damaged(player, source);
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayerEntity player) died(player, source);
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> enforce(player));
+        ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
+            clearRecent(player.getEntityWorld().getServer(), player.getUuid());
+            enforce(player);
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> enforce(handler.player));
+        ServerDisconnects.register((handler, server) -> clearRecent(server, handler.player.getUuid()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Runtime runtime = WORLDS.get(server);
-            if (runtime != null && !runtime.records.isEmpty()) {
-                for (UUID id : runtime.records.keySet()) enforce(server.getPlayerManager().getPlayer(id));
-            }
+            if (runtime == null) return;
+            pruneRecent(server, runtime);
+            if (!runtime.records.isEmpty()) for (UUID id : runtime.records.keySet()) enforce(server.getPlayerManager().getPlayer(id));
         });
     }
 
     private static void load(MinecraftServer server) {
         try {
             var store = new DeathStore(server.getSavePath(WorldSavePath.ROOT).resolve("chronicle"));
-            var runtime = new Runtime(store, store.loadPolicy(), store.loadOutcomes());
+            var initial = PackagedScenarios.selected().filter(PackagedScenarios::defaultsFor)
+                    .flatMap(io.github.chronicle.core.death.DeathDefaults::forScenario).orElse(null);
+            var runtime = new Runtime(store, store.loadPolicy(initial), store.loadOutcomes());
             WORLDS.put(server, runtime);
             // A shutdown between the outcome write and participation update is recoverable.
             if (runtime.records.values().stream().anyMatch(record -> record.outcome() == DeathPolicy.Outcome.PERMANENT)) {
@@ -82,7 +86,7 @@ public final class DeathRuntime {
     public static boolean excluded(MinecraftServer server, UUID id) { return records(server).containsKey(id); }
 
     public static void requireParticipation(MinecraftServer server, UUID id) {
-        if (excluded(server, id)) throw new IllegalStateException("This character is spectating after death. Review Death & Respawn.");
+        if (excluded(server, id)) throw new IllegalStateException("This character is spectating after death. Review Death.");
     }
 
     public static void configure(ServerPlayerEntity actor, DeathPolicy value) throws IOException {
@@ -103,11 +107,13 @@ public final class DeathRuntime {
         if (runtime == null || play == null || SessionGameplay.frozen(server) || AuthoringRuntime.isAuthor(player)
                 || !play.participants().contains(player.getUuid()) || player.isSpectator()
                 || excluded(server, player.getUuid()) || Departures.departed(server, player.getUuid())) return;
-        DeathPolicy.Outcome outcome = runtime.policy.resolve(onSculk(player),
-                source.getAttacker() instanceof ServerPlayerEntity attacker && !attacker.getUuid().equals(player.getUuid()));
-        if (server.isHardcore()) outcome = DeathPolicy.Outcome.PERMANENT;
+        DeathPolicy.Decision decision = runtime.policy.resolve(condition ->
+                DeathConditionMatcher.matches(server, player, source, runtime.recent, condition));
+        DeathPolicy.Outcome outcome = server.isHardcore() ? DeathPolicy.Outcome.PERMANENT : decision.outcome();
+        clearRecent(server, player.getUuid());
         if (outcome == DeathPolicy.Outcome.RESPAWN) return;
-        var record = new DeathStore.Record(outcome, player.getName().getString(), player.interactionManager.getGameMode().asString());
+        var record = new DeathStore.Record(outcome, player.getName().getString(), player.interactionManager.getGameMode().asString(),
+                server.isHardcore() ? "Vanilla hardcore" : decision.ruleName(), DeathConditionMatcher.causeId(source));
         var next = new HashMap<>(runtime.records);
         next.put(player.getUuid(), record);
         try {
@@ -124,18 +130,39 @@ public final class DeathRuntime {
         }
     }
 
-    private static boolean onSculk(ServerPlayerEntity player) {
-        var bounds = player.getBoundingBox();
-        var world = player.getEntityWorld();
-        for (int x = (int)Math.floor(bounds.minX + 0.001); x <= (int)Math.floor(bounds.maxX - 0.001); x++) {
-            for (int z = (int)Math.floor(bounds.minZ + 0.001); z <= (int)Math.floor(bounds.maxZ - 0.001); z++) {
-                var support = new BlockPos(x, (int)Math.floor(bounds.minY - 0.05), z);
-                if (world.getBlockState(support).isIn(SCULK)) return true;
-                var feet = world.getBlockState(support.up());
-                if (feet.isIn(SCULK) && feet.contains(Properties.DOWN) && feet.get(Properties.DOWN)) return true;
-            }
+    private static void damaged(ServerPlayerEntity player, DamageSource source) {
+        var server = player.getEntityWorld().getServer();
+        Runtime runtime = WORLDS.get(server);
+        var play = PlayRuntime.available(server);
+        if (runtime == null || play == null || !player.isAlive() || SessionGameplay.frozen(server) || AuthoringRuntime.isAuthor(player)
+                || !play.participants().contains(player.getUuid()) || player.isSpectator()
+                || excluded(server, player.getUuid()) || Departures.departed(server, player.getUuid())) return;
+        var attacker = DeathConditionMatcher.attacker(player, source, PlayRuntime.elapsedTicks(server));
+        if (attacker == null) return;
+        Deque<DeathConditionMatcher.RecentAttacker> history = runtime.recent.computeIfAbsent(player.getUuid(), ignored -> new ArrayDeque<>());
+        // The entity registry and the finite attacker flags bound distinct signatures. Keep only the newest hit for each.
+        history.removeIf(previous -> previous.sameKind(attacker));
+        history.addLast(attacker);
+    }
+
+    private static void clearRecent(MinecraftServer server, UUID id) {
+        Runtime runtime = WORLDS.get(server);
+        if (runtime != null) runtime.recent.remove(id);
+    }
+
+    private static void pruneRecent(MinecraftServer server, Runtime runtime) {
+        var campaign = ChronicleRuntime.available(server);
+        if (campaign == null || campaign.state().phase() == io.github.chronicle.core.campaign.SessionPhase.INACTIVE
+                || campaign.state().phase() == io.github.chronicle.core.campaign.SessionPhase.ENDED) {
+            runtime.recent.clear();
+            return;
         }
-        return false;
+        long minimum = PlayRuntime.elapsedTicks(server) - MAX_RECENT_TICKS;
+        runtime.recent.entrySet().removeIf(entry -> {
+            Deque<DeathConditionMatcher.RecentAttacker> history = entry.getValue();
+            while (!history.isEmpty() && history.peekFirst().atTicks() < minimum) history.removeFirst();
+            return history.isEmpty();
+        });
     }
 
     private static void enforce(ServerPlayerEntity player) {
@@ -189,6 +216,7 @@ public final class DeathRuntime {
         final DeathStore store;
         DeathPolicy policy;
         Map<UUID, DeathStore.Record> records;
+        final Map<UUID, Deque<DeathConditionMatcher.RecentAttacker>> recent = new HashMap<>();
         Runtime(DeathStore store, DeathPolicy policy, Map<UUID, DeathStore.Record> records) {
             this.store = store; this.policy = policy; this.records = records;
         }

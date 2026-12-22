@@ -178,8 +178,7 @@ public final class AutomaticPlayerSpawns {
         var server = player.getEntityWorld().getServer();
         var state = available(server);
         if (state == null || !active(server) || !eligible(player) || server.isHardcore()
-                || DeathRuntime.excluded(server, player.getUuid())
-                || DeathRuntime.policy(server).respawn() == io.github.chronicle.core.death.DeathPolicy.Respawn.VANILLA) return;
+                || DeathRuntime.excluded(server, player.getUuid())) return;
         var policy = state.policies().get(player.getUuid());
         var role=PlayerRoles.roleFor(server,player.getUuid());
         boolean manual=policy!=null&&policy.respawn()!=null;
