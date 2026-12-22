@@ -40,6 +40,7 @@ public final class CoreMenuCommands {
         canonical.addChild(literal("game").requires(CoreMenuCommands::isGm).build());
         canonical.addChild(session().build());
         canonical.addChild(players().build());
+        canonical.addChild(literal("death").requires(CoreMenuCommands::isGm).executes(context -> CoreMenuServer.open(context.getSource(), Page.DEATH)).build());
         canonical.addChild(events().build());
         canonical.addChild(literal("chests").requires(CoreMenuCommands::isGm).executes(context -> CoreMenuServer.open(context.getSource(), Page.CHESTS))
                 .then(literal("inspect").requires(CoreMenuCommands::isGm).then(argument("chest", StringArgumentType.string()).suggests((c, b) -> chests(c.getSource(), b))

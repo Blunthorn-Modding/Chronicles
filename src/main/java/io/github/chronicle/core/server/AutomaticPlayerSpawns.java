@@ -177,7 +177,8 @@ public final class AutomaticPlayerSpawns {
     private static void respawn(ServerPlayerEntity player) {
         var server = player.getEntityWorld().getServer();
         var state = available(server);
-        if (state == null || !active(server) || !eligible(player)) return;
+        if (state == null || !active(server) || !eligible(player) || server.isHardcore()
+                || DeathRuntime.excluded(server, player.getUuid())) return;
         var policy = state.policies().get(player.getUuid());
         var role=PlayerRoles.roleFor(server,player.getUuid());
         boolean manual=policy!=null&&policy.respawn()!=null;

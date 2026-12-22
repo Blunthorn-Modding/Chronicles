@@ -18,6 +18,7 @@ import io.github.chronicle.core.menu.CoreMenuModel.Entry;
 import io.github.chronicle.core.menu.CoreMenuModel.EventForm;
 import io.github.chronicle.core.menu.EventEditorForm;
 import io.github.chronicle.core.menu.EncounterEditorForm;
+import io.github.chronicle.core.menu.DeathEditorForm;
 import io.github.chronicle.core.menu.CoreMenuModel.Page;
 import io.github.chronicle.core.menu.CoreMenuModel.Picker;
 import io.github.chronicle.core.menu.CoreMenuModel.RegionForm;
@@ -54,10 +55,11 @@ public final class CoreMenuScreen extends Screen {
     private static final Identifier POPUP = Identifier.ofVanilla("popup/background");
     private static final int RESPONSE_TIMEOUT = 20 * 10;
     private static final int REFRESH_TICKS = 20 * 2;
-    private static final Page[] NAVIGATION = {Page.SESSION, Page.PLAYERS, Page.EVENTS, Page.CHESTS,
+    private static final int MAIN_NAVIGATION_COUNT = 4;
+    private static final Page[] NAVIGATION = {Page.SESSION, Page.PLAYERS, Page.DEATH, Page.EVENTS, Page.CHESTS,
             Page.LOOT_TABLES, Page.BOOKS_LORE, Page.REGIONS, Page.LOCATIONS, Page.PLAYER_ROLES,
             Page.ENCOUNTER_GROUPS,Page.FLAGS, Page.SETUP};
-    private static final String[] NAVIGATION_LABELS = {"Session", "Players", "Events", "Chests",
+    private static final String[] NAVIGATION_LABELS = {"Session", "Players", "Death", "Events", "Chests",
             "Loot Tables", "Books & Lore", "Regions", "Locations", "Player Roles", "Encounter groups", "Flags", "Game setup"};
 
     private View state;
@@ -135,6 +137,7 @@ public final class CoreMenuScreen extends Screen {
     /** Kept only while this exact child has an in-flight editor request. */
     private EventEditorScreen pendingEventEditor;
     private EncounterEditorScreen pendingEncounterEditor;
+    private DeathRuleEditorScreen pendingDeathRuleEditor;
     private ScenarioContentScreen pendingScenarioScreen;
     private String areaReviewState = "";
     /** A companion can close while its launch acknowledgement is still in flight. */
@@ -321,6 +324,10 @@ public final class CoreMenuScreen extends Screen {
             return;
         }
         if((receivedFor==Action.ENCOUNTER_NEW||receivedFor==Action.ENCOUNTER_EDIT)&&updated.success()&&updated.encounterEditor()!=null){openEncounterEditor(updated.encounterEditor());return;}
+        if ((receivedFor == Action.DEATH_RULE_NEW || receivedFor == Action.DEATH_RULE_EDIT) && updated.success() && updated.deathEditor() != null) {
+            openDeathRuleEditor(updated.deathEditor());
+            return;
+        }
         if (receivedFor == Action.BOOK_CREATE && updated.success() && updated.detail() != null && updated.detail().book() != null) {
             failedBookEditor = null;
             openBookEditor(updated.detail().book(), BookEditorScreen.Mode.PAGES, false);
@@ -528,6 +535,22 @@ public final class CoreMenuScreen extends Screen {
 
     void acceptWhileEncounterEditorOpen(EncounterEditorScreen editor,View updated){Action received=requestedAction;long prior=state.token();boolean owned=pendingEncounterEditor==editor;acceptWhileEditorOpen(updated);if(!owned){editor.serverUpdated(updated);return;}if(received==Action.ENCOUNTER_CREATE||received==Action.ENCOUNTER_SAVE){pendingEncounterEditor=null;if(updated.success()){detailOnCompact=true;client.setScreen(this);clearAndInit();}else editor.rejected(blank(updated.message(),"The server rejected this encounter draft."),prior!=updated.token());return;}editor.serverUpdated(updated);}
 
+    /** Keeps a death-rule draft open across catalogue replies and server-side validation failures. */
+    void acceptWhileDeathRuleEditorOpen(DeathRuleEditorScreen editor, View updated) {
+        Action received = requestedAction;
+        long prior = state.token();
+        boolean owned = pendingDeathRuleEditor == editor;
+        acceptWhileEditorOpen(updated);
+        if (!owned) { editor.serverUpdated(updated); return; }
+        if (received == Action.DEATH_RULE_SAVE) {
+            pendingDeathRuleEditor = null;
+            if (updated.success()) { detailOnCompact = true; client.setScreen(this); clearAndInit(); }
+            else editor.rejected(blank(updated.message(), "The server rejected this death rule draft."), prior != updated.token());
+            return;
+        }
+        editor.serverUpdated(updated);
+    }
+
     /** Used by child popups to keep their parent current while a background refresh arrives. */
     long token() { return state.token(); }
 
@@ -561,25 +584,25 @@ public final class CoreMenuScreen extends Screen {
             button("Players", layout.content().x(), top, navWidth, 18, () -> open(Page.PLAYERS),
                     state.page() == Page.PLAYERS ? "Current page" : "", true);
         } else {
-            for (int index = 0; index < 3; index++) {
+            for (int index = 0; index < MAIN_NAVIGATION_COUNT; index++) {
                 Page page = NAVIGATION[index];
                 button(navigationLabel(page), layout.content().x(), top + index * 19, navWidth, 18, () -> open(page),
                         page == state.page() ? "Current page" : "", true);
             }
-            int advancedY = top + 3 * 19 + 10;
-            drawLine("Advanced", layout.content().x(), top + 3 * 19, navWidth, 0xFFA0A0A0);
-            int advancedTotal = NAVIGATION.length - 3;
+            int advancedY = top + MAIN_NAVIGATION_COUNT * 19 + 10;
+            drawLine("Advanced", layout.content().x(), top + MAIN_NAVIGATION_COUNT * 19, navWidth, 0xFFA0A0A0);
+            int advancedTotal = NAVIGATION.length - MAIN_NAVIGATION_COUNT;
             int advancedRows = Math.max(1, Math.min(advancedTotal, (layout.bodyBottom() - advancedY - 20) / 19));
             advancedNavOffset = Math.clamp(advancedNavOffset, 0, Math.max(0, advancedTotal - advancedRows));
             if (advancedNavPage != state.page()) {
-                for (int index = 0; index < advancedTotal; index++) if (NAVIGATION[index + 3] == state.page()
+                for (int index = 0; index < advancedTotal; index++) if (NAVIGATION[index + MAIN_NAVIGATION_COUNT] == state.page()
                         && (index < advancedNavOffset || index >= advancedNavOffset + advancedRows)) {
                     advancedNavOffset = Math.clamp(index, 0, Math.max(0, advancedTotal - advancedRows));
                 }
                 advancedNavPage = state.page();
             }
             for (int row = 0; row < advancedRows; row++) {
-                Page page = NAVIGATION[3 + advancedNavOffset + row];
+                Page page = NAVIGATION[MAIN_NAVIGATION_COUNT + advancedNavOffset + row];
                 button(navigationLabel(page), layout.content().x(), advancedY + row * 19, navWidth, 18, () -> open(page),
                         page == state.page() ? "Current page" : "", true);
             }
@@ -638,9 +661,15 @@ public final class CoreMenuScreen extends Screen {
             button("Block sites", x + w / 2, y, w / 2 - 2, () -> locations("BLOCK"), "Named blocks, including optional vanilla references", true);
             y += 20; h -= 20;
         }
+        if (state.page() == Page.DEATH && state.picker() == null) {
+            int ruleWidth = w / 3;
+            button("Rules", x, y, ruleWidth - 2, () -> death("RULES"), "Ordered rules; the first matching rule decides the outcome", true);
+            button("Affected players", x + ruleWidth, y, w - ruleWidth, () -> death("PLAYERS"), "Recorded death outcomes and temporary spectator restores", true);
+            y += 20; h -= 20;
+        }
         if (state.picker() == null && state.detail() != null) {
             for (Control creator : state.detail().controls()) {
-                if (creator.action() == Action.ENCOUNTER_NEW || creator.action() == Action.EVENT_TEMPLATE_NEW || creator.action() == Action.FLAG_CREATE || creator.action() == Action.LOOT_NEW || creator.action() == Action.EVENT_NEW || creator.action() == Action.REGION_NEW || creator.action() == Action.CHEST_BIND || creator.action() == Action.POINT_CREATE || creator.action() == Action.BLOCK_CREATE || creator.action() == Action.BOOK_NEW || creator.action() == Action.ROLE_NEW || creator.action() == Action.AREA_NEW || creator.action() == Action.DEPARTURE_NEW) {
+                if (creator.action() == Action.ENCOUNTER_NEW || creator.action() == Action.EVENT_TEMPLATE_NEW || creator.action() == Action.FLAG_CREATE || creator.action() == Action.LOOT_NEW || creator.action() == Action.EVENT_NEW || creator.action() == Action.REGION_NEW || creator.action() == Action.CHEST_BIND || creator.action() == Action.POINT_CREATE || creator.action() == Action.BLOCK_CREATE || creator.action() == Action.BOOK_NEW || creator.action() == Action.ROLE_NEW || creator.action() == Action.AREA_NEW || creator.action() == Action.DEPARTURE_NEW || creator.action() == Action.DEATH_RULE_NEW) {
                     control(creator, x, y, w); y += 21; h -= 21;
                 }
             }
@@ -661,7 +690,7 @@ public final class CoreMenuScreen extends Screen {
         }
         if (entries.isEmpty()) drawLine(state.page() == Page.LOCATIONS && "BLOCK".equals(state.filter()) ? "No managed blocks or manual block sites." : "Nothing is available here yet.", x, y + 22, w, 0xFFA0A0A0);
         if (state.picker() != null) pickerControls(x, y + 18 + rows * 20, w);
-        else pageControls(x, y + 18 + rows * 20, w);
+        else if (state.page() != Page.DEATH || state.pages() > 1) pageControls(x, y + 18 + rows * 20, w);
     }
 
     private void pickerControls(int x, int y, int w) {
@@ -727,7 +756,8 @@ public final class CoreMenuScreen extends Screen {
             drawLine("Keeping: " + keep.status() + " · " + keep.tableLabel(), x, cursor, w, 0xFFCCCCCC); cursor += 10;
             if (debug && !keep.location().isBlank()) { drawLine("Kept copy: " + keep.location(), x, cursor, w, 0xFFA0A0A0); cursor += 10; }
         }
-        for (var fact : detail.facts()) if (CoreMenuPresentation.showFact(fact, debug)) {
+        for (var fact : detail.facts()) if (CoreMenuPresentation.showFact(fact, debug) || state.page() == Page.DEATH
+                && (List.of("Outcome", "Match", "Rule", "Cause").contains(fact.label()) || fact.label().startsWith("Condition "))) {
             cursor = wrapped(fact.label() + ": " + fact.value(), x, cursor, w, 0xFFCCCCCC, 8);
         }
         if (state.page() == Page.EVENTS && detail.event() != null) cursor = eventForm(detail.event(), x, cursor, w);
@@ -753,7 +783,7 @@ public final class CoreMenuScreen extends Screen {
             cursor = wrapped("Unavailable: " + unavailable.reason(), x, cursor, w, 0xFFFFCC66, 2); break;
         }
         for (Control control : detail.controls()) {
-            if (control.action()==Action.ENCOUNTER_NEW || control.action()==Action.EVENT_TEMPLATE_NEW || control.action()==Action.FLAG_CREATE || control.action()==Action.LOOT_NEW || control.action()==Action.EVENT_NEW || control.action()==Action.REGION_NEW || control.action()==Action.POINT_CREATE || control.action()==Action.BLOCK_CREATE || control.action()==Action.BOOK_NEW || control.action() == Action.ROLE_NEW || control.action() == Action.AREA_NEW || control.action() == Action.DEPARTURE_NEW || detail.region() != null && control.action() == Action.REGION_CONTINUE) continue;
+            if (control.action()==Action.ENCOUNTER_NEW || control.action()==Action.EVENT_TEMPLATE_NEW || control.action()==Action.FLAG_CREATE || control.action()==Action.LOOT_NEW || control.action()==Action.EVENT_NEW || control.action()==Action.REGION_NEW || control.action()==Action.POINT_CREATE || control.action()==Action.BLOCK_CREATE || control.action()==Action.BOOK_NEW || control.action() == Action.ROLE_NEW || control.action() == Action.AREA_NEW || control.action() == Action.DEPARTURE_NEW || control.action() == Action.DEATH_RULE_NEW || detail.region() != null && control.action() == Action.REGION_CONTINUE) continue;
             control(control, x, cursor, w); cursor += 20;
         }
         detailContentHeight = cursor + detailScroll - y;
@@ -922,6 +952,10 @@ public final class CoreMenuScreen extends Screen {
             request(control.action(), Page.EVENTS, detailId(), "", state.index(), state.filter(), "", false);
             return;
         }
+        if (control.action() == Action.DEATH_RULE_NEW || control.action() == Action.DEATH_RULE_EDIT) {
+            request(control.action(), Page.DEATH, detailId(), "", state.index(), state.filter(), "", false);
+            return;
+        }
         if(control.action()==Action.ENCOUNTER_NEW||control.action()==Action.ENCOUNTER_EDIT){request(control.action(),Page.ENCOUNTER_GROUPS,detailId(),"",state.index(),state.filter(),"",false);return;}
         if (control.action() == Action.REGION_NEW) {
             long editorToken = state.token(); int index = state.index(); String filter = state.filter();
@@ -1002,6 +1036,7 @@ public final class CoreMenuScreen extends Screen {
         }
         if (control.action() == Action.CHEST_BOOK_SET) { beginPicker(new PendingPicker(Action.CHEST_BOOK_SET, detailId(), "BOOKS")); return; }
         String input = control.input();
+        if (control.action() == Action.DEATH_POLICY_SET || control.action() == Action.DEATH_RULE_MOVE) { applyControl(control, detailId(), input); return; }
         if (control.action() == Action.PLAYER_EXTENSION && input.startsWith("PLAYER_EXTENSION:")) {
             request(control.action(), Page.PLAYERS, detailId(), input.substring("PLAYER_EXTENSION:".length()), state.index(), state.filter(), "", false);
             return;
@@ -1477,9 +1512,10 @@ public final class CoreMenuScreen extends Screen {
         if (state.page() == Page.EVENTS) eventSelections.put(state.filter(), new EventNavigation(id, state.index()));
         request(Action.OPEN, state.page(), id, "", state.index(), state.filter(), "", false);
     }
-    private void open(Page page) { if (page == Page.LOCATIONS) { locations(locationFilter.isBlank() ? "POINT" : locationFilter); return; } if(page==Page.EVENTS){events(eventFilter);return;} detailOnCompact = false; selected = pageSelections.getOrDefault(page, ""); listOffset = detailScroll = 0; request(Action.OPEN, page, selected, "", 0, "", "", false); }
+    private void open(Page page) { if (page == Page.LOCATIONS) { locations(locationFilter.isBlank() ? "POINT" : locationFilter); return; } if(page==Page.EVENTS){events(eventFilter);return;} if(page==Page.DEATH){death("RULES");return;} detailOnCompact = false; selected = pageSelections.getOrDefault(page, ""); listOffset = detailScroll = 0; request(Action.OPEN, page, selected, "", 0, "", "", false); }
     private void rememberEventNavigation() { if(state.page()==Page.EVENTS){eventFilter=CoreMenuFilters.normalize(Page.EVENTS,state.filter());eventSelections.put(eventFilter,new EventNavigation(state.selected(),state.index()));} }
     private void events(String filter) { rememberEventNavigation(); eventFilter=CoreMenuFilters.normalize(Page.EVENTS,filter);var saved=eventSelections.getOrDefault(eventFilter,new EventNavigation("",0));selected=saved.selected();detailOnCompact=false;listOffset=detailScroll=0;request(Action.OPEN,Page.EVENTS,selected,"",saved.index(),eventFilter,"",false); }
+    private void death(String filter) { selected = pageSelections.getOrDefault(Page.DEATH, ""); detailOnCompact = false; listOffset = detailScroll = 0; request(Action.OPEN, Page.DEATH, selected, "", 0, filter, "", false); }
     private void locations(String filter) { locationFilter = filter; selected = locationSelections.getOrDefault(filter, ""); detailOnCompact = false; listOffset = detailScroll = 0; request(Action.OPEN, Page.LOCATIONS, selected, "", 0, filter, "", false); }
     private void page(int delta) { listOffset=0;request(Action.OPEN, state.page(), selected, "", Math.max(0, Math.min(state.pages() - 1, state.index() + delta)), state.filter(), "", false); }
     private void pickerPage(int delta) { if (state.picker() != null) {listOffset=0;request(Action.OPTIONS, state.page(), detailId(), state.picker().kind(), Math.max(0, Math.min(state.picker().pages() - 1, state.picker().page() + delta)), state.filter(), pickerSearch, false);} }
@@ -1603,6 +1639,30 @@ public final class CoreMenuScreen extends Screen {
     }
 
     private void openEncounterEditor(EncounterEditorForm form){EncounterEditorScreen[] editor=new EncounterEditorScreen[1];editor[0]=new EncounterEditorScreen(this,form,new EncounterEditorScreen.Transport(){@Override public void catalog(CatalogAddPopup popup,String kind,String query,int page){if(editor[0].openingToken()!=state.token()){popup.markStale();return;}if(pending)return;pendingEncounterEditor=editor[0];request(Action.OPTIONS,Page.ENCOUNTER_GROUPS,state.selected(),kind,editor[0].openingToken(),page,state.filter(),query,false);}@Override public void save(EncounterEditorForm value){if(editor[0].openingToken()!=state.token()){editor[0].rejected("Chronicle changed. Reopen the encounter group before saving.",true);return;}if(pending)return;pendingEncounterEditor=editor[0];request(value.creating()?Action.ENCOUNTER_CREATE:Action.ENCOUNTER_SAVE,Page.ENCOUNTER_GROUPS,value.id(),new Gson().toJson(value),editor[0].openingToken(),state.index(),state.filter(),"",false);}});client.setScreen(editor[0]);}
+
+    private void openDeathRuleEditor(DeathEditorForm form) {
+        DeathRuleEditorScreen[] editor = new DeathRuleEditorScreen[1];
+        editor[0] = new DeathRuleEditorScreen(this, form, new DeathRuleEditorScreen.Transport() {
+            @Override public void catalog(DeathRuleEditorScreen source, io.github.chronicle.core.death.DeathPolicy.Kind kind, String query, int page) {
+                if (source.openingToken() != state.token()) { source.rejected("Chronicle changed. Reopen the death rule before searching.", true); return; }
+                if (pending) { source.rejected("Wait for the current Chronicle request.", false); return; }
+                pendingDeathRuleEditor = source;
+                request(Action.OPTIONS, Page.DEATH, state.selected(), "DEATH_" + kind.name(), source.openingToken(), page, state.filter(), query, false);
+            }
+            @Override public void save(DeathRuleEditorScreen source, io.github.chronicle.core.death.DeathPolicy.Rule value) {
+                if (source.openingToken() != state.token()) { source.rejected("Chronicle changed. Reopen the death rule before saving.", true); return; }
+                if (pending) { source.rejected("Wait for the current Chronicle request.", false); return; }
+                pendingDeathRuleEditor = source;
+                request(Action.DEATH_RULE_SAVE, Page.DEATH, state.selected(), new Gson().toJson(value), source.openingToken(), state.index(), "RULES", "", false);
+            }
+            @Override public void cancel(DeathRuleEditorScreen source) {
+                pendingDeathRuleEditor = null;
+                client.setScreen(CoreMenuScreen.this);
+                request(Action.OPEN, Page.DEATH, state.selected(), "", state.index(), "RULES", "", false);
+            }
+        });
+        client.setScreen(editor[0]);
+    }
 
     private void requestEventCatalog(EventEditorScreen editor, CatalogAddPopup popup, String kind, String query, int page) {
         if (editor.openingToken() != state.token()) { popup.markStale(); return; }

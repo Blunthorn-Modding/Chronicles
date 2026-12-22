@@ -102,6 +102,25 @@ class ReplayResetTest {
         assertEquals(SessionPhase.ACTIVE, store.load().phase());
     }
 
+    @Test void replayKeepsDeathRulesAndClearsRecordedDeaths() throws IOException {
+        Path live = Files.createDirectory(world.resolve("chronicle"));
+        UUID participant = UUID.randomUUID();
+        finish(live, participant);
+        var store = new io.github.chronicle.core.death.DeathStore(live);
+        store.loadPolicy(); store.loadOutcomes();
+        var policy = new io.github.chronicle.core.death.DeathPolicy(io.github.chronicle.core.death.DeathPolicy.Outcome.PERMANENT,
+                List.of());
+        store.savePolicy(policy);
+        store.saveOutcomes(Map.of(participant, new io.github.chronicle.core.death.DeathStore.Record(
+                io.github.chronicle.core.death.DeathPolicy.Outcome.PERMANENT, "Player", "survival")));
+        UUID id = ReplayReset.schedule(world);
+        ReplayReset.apply(world, (previous, next, run) -> assertTrue(ReplayContents.write(previous, next, run, Map.of()).contains(participant)));
+        var reset = new io.github.chronicle.core.death.DeathStore(live);
+        assertEquals(policy, reset.loadPolicy());
+        assertTrue(reset.loadOutcomes().isEmpty());
+        assertTrue(new io.github.chronicle.core.death.DeathStore(archive(id)).loadOutcomes().containsKey(participant));
+    }
+
     private static void finish(Path live, UUID participant) throws IOException {
         var store = new CampaignStore(live.resolve("campaign-state.json"));
         store.load();

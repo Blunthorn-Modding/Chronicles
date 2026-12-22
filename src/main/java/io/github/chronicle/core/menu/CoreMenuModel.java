@@ -8,7 +8,7 @@ import java.util.Objects;
 /** Private operator presentation. Every mutation is still authorized and validated on the server. */
 public final class CoreMenuModel {
     private CoreMenuModel() { }
-    public enum Page { SESSION, PLAYERS, EVENTS, CHESTS, LOOT_TABLES, REGIONS, LOCATIONS, SETUP, BOOKS_LORE, PLAYER_ROLES, AREA_CHANGES, DEPARTURES, FLAGS, ENCOUNTER_GROUPS }
+    public enum Page { SESSION, PLAYERS, EVENTS, CHESTS, LOOT_TABLES, REGIONS, LOCATIONS, SETUP, BOOKS_LORE, PLAYER_ROLES, AREA_CHANGES, DEPARTURES, FLAGS, ENCOUNTER_GROUPS, DEATH }
     public enum Action {
         OPEN, REOPEN, REFRESH, OPTIONS, CLOSE, EDIT_ON, EDIT_OFF, SESSION_START, SESSION_PAUSE, SESSION_RESUME, SESSION_END,
         PARTICIPANT_ADD, PARTICIPANT_REMOVE, LEAVE, CARD_OPEN,
@@ -31,7 +31,8 @@ public final class CoreMenuModel {
         EVENT_ENCOUNTER_REVIEW, EVENT_ENCOUNTER_ACCEPT, PLAYER_EXTENSION, REGION_ACCESS_POINT_OPEN, REGION_ACCESS_POINT_SET,
         SESSION_PREPARE_REPLAY,
         // Append-only: network action ordinals are compatibility-sensitive.
-        SITE_SUBTYPE_UPDATE
+        SITE_SUBTYPE_UPDATE, DEATH_POLICY_SET, DEATH_RESTORE,
+        DEATH_RULE_NEW, DEATH_RULE_EDIT, DEATH_RULE_SAVE, DEATH_RULE_MOVE, DEATH_RULE_DELETE
     }
     public record Entry(String id, String label, String description, String kind, String reference, long revision) {
         public Entry { text(id,320);text(label,160);text(description,2048);text(kind,32);text(reference,160);if(revision<0)throw new IllegalArgumentException("Invalid revision"); }
@@ -114,7 +115,14 @@ public final class CoreMenuModel {
                        boolean editing,boolean editable,boolean operator,String hold,String clock,String message,boolean success,
                        List<Entry> entries,Detail detail,Picker picker,boolean close,BlockLimitsForm blockLimits,EventEditorForm eventEditor,
                        List<ScenarioExportPreview> scenarioProviders,ScenarioExportPreview scenarioPreview,
-                       EncounterEditorForm encounterEditor,ScenarioResult scenarioResult) {
+                       EncounterEditorForm encounterEditor,ScenarioResult scenarioResult,DeathEditorForm deathEditor) {
+        public View(long token,Page page,int index,int pages,String filter,String selected,String phase,int session,
+                    boolean editing,boolean editable,boolean operator,String hold,String clock,String message,boolean success,
+                    List<Entry> entries,Detail detail,Picker picker,boolean close,BlockLimitsForm blockLimits,EventEditorForm eventEditor,
+                    List<ScenarioExportPreview> scenarioProviders,ScenarioExportPreview scenarioPreview,
+                    EncounterEditorForm encounterEditor,ScenarioResult scenarioResult) {
+            this(token,page,index,pages,filter,selected,phase,session,editing,editable,operator,hold,clock,message,success,entries,detail,picker,close,blockLimits,eventEditor,scenarioProviders,scenarioPreview,encounterEditor,scenarioResult,null);
+        }
         public View(long token,Page page,int index,int pages,String filter,String selected,String phase,int session,
                     boolean editing,boolean editable,boolean operator,String hold,String clock,String message,boolean success,
                     List<Entry> entries,Detail detail,Picker picker,boolean close,BlockLimitsForm blockLimits,EventEditorForm eventEditor,
@@ -147,6 +155,7 @@ public final class CoreMenuModel {
             if(blockLimits!=null&&page!=Page.SETUP)throw new IllegalArgumentException("Block-limit forms belong to Game setup");
             if(eventEditor!=null&&page!=Page.EVENTS)throw new IllegalArgumentException("Event editors belong to Events");
             if(encounterEditor!=null&&page!=Page.ENCOUNTER_GROUPS)throw new IllegalArgumentException("Encounter editors belong to Encounter groups");
+            if(deathEditor!=null&&(page!=Page.DEATH||!operator))throw new IllegalArgumentException("Death editors require operator management.");
             if(scenarioProviders.size()>16)throw new IllegalArgumentException("Too many scenario providers");
             if(scenarioPreview!=null&&!scenarioProviders.stream().anyMatch(provider->provider.providerId().equals(scenarioPreview.providerId())))throw new IllegalArgumentException("Scenario preview provider was not advertised");
             if(!operator) {
@@ -156,7 +165,7 @@ public final class CoreMenuModel {
                 if(detail!=null&&detail.roleAssignment()!=null&&(detail.roleAssignment().canAssign()||!detail.roleAssignment().playerId().equals(selected)||!detail.roleAssignment().pendingRoleId().isEmpty()))throw new IllegalArgumentException("Public role form contains management data");
             }
         }
-        public boolean sameControls(View other) {return other!=null&&token==other.token&&page==other.page&&index==other.index&&pages==other.pages&&filter.equals(other.filter)&&selected.equals(other.selected)&&phase.equals(other.phase)&&session==other.session&&editing==other.editing&&editable==other.editable&&operator==other.operator&&hold.equals(other.hold)&&entries.equals(other.entries)&&Objects.equals(detail,other.detail)&&Objects.equals(picker,other.picker)&&Objects.equals(blockLimits,other.blockLimits)&&Objects.equals(eventEditor,other.eventEditor)&&Objects.equals(encounterEditor,other.encounterEditor)&&scenarioProviders.equals(other.scenarioProviders)&&Objects.equals(scenarioPreview,other.scenarioPreview);}
+        public boolean sameControls(View other) {return other!=null&&token==other.token&&page==other.page&&index==other.index&&pages==other.pages&&filter.equals(other.filter)&&selected.equals(other.selected)&&phase.equals(other.phase)&&session==other.session&&editing==other.editing&&editable==other.editable&&operator==other.operator&&hold.equals(other.hold)&&entries.equals(other.entries)&&Objects.equals(detail,other.detail)&&Objects.equals(picker,other.picker)&&Objects.equals(blockLimits,other.blockLimits)&&Objects.equals(eventEditor,other.eventEditor)&&Objects.equals(encounterEditor,other.encounterEditor)&&Objects.equals(deathEditor,other.deathEditor)&&scenarioProviders.equals(other.scenarioProviders)&&Objects.equals(scenarioPreview,other.scenarioPreview);}
     }
     private static void text(String value,int max) {if(value==null||value.length()>max||value.indexOf('\0')>=0)throw new IllegalArgumentException("Menu text exceeds bounds");}
 }

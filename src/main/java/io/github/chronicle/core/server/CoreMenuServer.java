@@ -11,6 +11,7 @@ import io.github.chronicle.core.books.*;
 import io.github.chronicle.core.menu.CoreMenuModel.*;
 import io.github.chronicle.core.menu.EventEditorForm;
 import io.github.chronicle.core.menu.EncounterEditorForm;
+import io.github.chronicle.core.menu.DeathEditorForm;
 import io.github.chronicle.core.menu.CoreMenuFilters;
 import io.github.chronicle.core.managed.*;
 import io.github.chronicle.core.network.CoreMenuPayloads.*;
@@ -113,10 +114,16 @@ public final class CoreMenuServer {
         if(++context.requests>20)return;
         boolean gm=player.getCommandSource().hasPermissionLevel(2);
         boolean eventRead=request.action()==Action.EVENT_DRAFT_PREVIEW||request.action()==Action.EVENT_SHOW_BOUNDS;
+        boolean deathRead=request.action()==Action.OPTIONS&&request.argument().startsWith("DEATH_");
         boolean read=switch(request.action()){case OPEN,REFRESH,OPTIONS,EVENT_PREVIEW,EVENT_AUDIO,EVENT_CHECK,EVENT_DRAFT_PREVIEW,EVENT_SHOW_BOUNDS->true;default->false;};
         try {
             if(!gm&&!publicAction(request.action()))throw new IllegalStateException("Operator permission level 2 is required for management.");
             Frame current=frame(player);
+            if(deathRead&&(request.token()!=context.token||!Objects.equals(current,context.frame)||!context.visible
+                    ||context.deathEditor==null||request.page()!=Page.DEATH||context.page!=Page.DEATH
+                    ||!context.selected.equals(request.id())||!CoreMenuFilters.DEATH_RULES.equals(context.filter))){
+                invalidate(context);send(player,context,"Death rule editor changed. Reopen it before choosing conditions.",false,false,false);return;
+            }
             if(eventRead&&(request.token()!=context.token||!Objects.equals(current,context.frame))){invalidate(context);send(player,context,"Server state changed. Reopen the Event editor before previewing.",false,false,false);return;}
             if(!read&&(request.token()!=context.token||!Objects.equals(current,context.frame))){invalidate(context);send(player,context,"Server state changed. Review the refreshed selection before retrying.",false,false,false);return;}
             if(request.action()==Action.PLAYER_EXTENSION && (!context.visible || context.page!=Page.PLAYERS || request.page()!=Page.PLAYERS || !context.selected.equals(request.id())))throw new IllegalStateException("Select the player again before opening this extension.");
@@ -125,6 +132,7 @@ public final class CoreMenuServer {
             String priorSelection=context.selected;
             context.page=gm?request.page():Page.PLAYERS;
             context.filter=CoreMenuFilters.normalize(context.page,gm?request.filter():"");
+            if(context.page!=Page.DEATH||!CoreMenuFilters.DEATH_RULES.equals(context.filter))context.deathEditor=null;
             context.index=request.index();
             context.selected=gm?request.id():player.getUuidAsString();
             if(request.action()==Action.SCENARIO_CONTENT_OPEN||request.action()==Action.SCENARIO_CONTENT_EXPORT||request.action()==Action.SCENARIO_CONTENT_CREATE){context.selected=priorSelection;context.scenarioResult=null;}
@@ -139,6 +147,7 @@ public final class CoreMenuServer {
             if(request.action()==Action.OPTIONS){
                 if(!gm)throw new IllegalStateException("Management selectors require operator permission.");
                 if(request.argument().equals("BLOCK_LIMIT_TYPE")&&context.page!=Page.SETUP)throw new IllegalArgumentException("Block limits are under Game setup.");
+                if(deathRead){editor(player);if(context.deathEditor==null||!CoreMenuFilters.DEATH_RULES.equals(context.filter))throw new IllegalStateException("Open a death rule to choose conditions.");}
                 context.picker=picker(player,request.argument(),request.query(),request.index());
                 context.index=0;
             } else if(!read || eventRead || request.action()==Action.EVENT_PREVIEW || request.action()==Action.EVENT_AUDIO || request.action()==Action.EVENT_CHECK) {
@@ -165,7 +174,7 @@ public final class CoreMenuServer {
     private static io.github.chronicle.core.areas.AreaChange area(MinecraftServer server,String id){return Optional.ofNullable(AreaChanges.catalog(server).areas().get(id)).orElseThrow(()->new IllegalStateException("Choose an existing Area change."));}
     private static void requireAreaOperator(ServerPlayerEntity player){if(!player.getCommandSource().hasPermissionLevel(2)||(!ChronicleRuntime.service(player.getEntityWorld().getServer()).state().phase().name().equals("ACTIVE")&&!AuthoringRuntime.isAuthor(player)))throw new IllegalStateException("Enable Editing, or apply during active play.");}
     private static boolean publicAction(Action action){return switch(action){case OPEN,REOPEN,REFRESH,CARD_OPEN,PARTICIPANT_ADD,PARTICIPANT_REMOVE,LEAVE,ROLE_CHOICE_OPEN,ROLE_CHOOSE->true;default->false;};}
-    private static void invalidate(Context c){c.accessPoints=Map.of();c.accessRegion="";c.token=0;c.observation=null;c.eventReview=null;c.reviewId="";c.reviewFrame=null;c.reviewTime=0;c.sourceReview=null;c.sourceReviewEvent="";c.encounterReview=null;c.encounterReviewEvent="";c.encounterReviewAt=0;c.scenarioPinned=null;clearGive(c);c.pendingRole="";c.roleReview=null;}
+    private static void invalidate(Context c){c.accessPoints=Map.of();c.accessRegion="";c.token=0;c.observation=null;c.eventReview=null;c.reviewId="";c.reviewFrame=null;c.reviewTime=0;c.sourceReview=null;c.sourceReviewEvent="";c.encounterReview=null;c.encounterReviewEvent="";c.encounterReviewAt=0;c.scenarioPinned=null;clearGive(c);c.pendingRole="";c.roleReview=null;c.deathEditor=null;}
 
     static void replayChanged(MinecraftServer server) {
         var sessions = WORLDS.get(server);
@@ -206,6 +215,37 @@ public final class CoreMenuServer {
     private static String act(ServerPlayerEntity player,Request request,Context c) throws Exception {
         var source=player.getCommandSource();var server=source.getServer();String id=c.selected,arg=request.argument();
         switch(request.action()) {
+            case DEATH_POLICY_SET -> {
+                deathRuleEditor(player,c);
+                if(!id.equals("default"))throw new IllegalArgumentException("Choose the default death outcome.");
+                CoreDeathMenu.setDefault(player,arg);return "Default death outcome saved.";
+            }
+            case DEATH_RULE_NEW,DEATH_RULE_EDIT -> {
+                deathRuleEditor(player,c);
+                c.deathEditor=request.action()==Action.DEATH_RULE_NEW?CoreDeathMenu.create(server):CoreDeathMenu.edit(server,id);
+                return "";
+            }
+            case DEATH_RULE_SAVE -> {
+                deathRuleEditor(player,c);
+                var rule=io.github.chronicle.core.death.DeathStore.decodeRule(arg);
+                CoreDeathMenu.save(player,c.deathEditor,rule);
+                c.deathEditor=null;c.selected=CoreDeathMenu.key(rule.id());c.index=(CoreDeathMenu.index(DeathRuntime.policy(server),c.selected)+1)/12;
+                return "Death rule saved.";
+            }
+            case DEATH_RULE_MOVE -> {
+                deathRuleEditor(player,c);CoreDeathMenu.move(player,id,arg);c.deathEditor=null;
+                c.index=(CoreDeathMenu.index(DeathRuntime.policy(server),id)+1)/12;return "Rule priority updated.";
+            }
+            case DEATH_RULE_DELETE -> {
+                deathRuleEditor(player,c);CoreDeathMenu.delete(player,id);c.deathEditor=null;c.selected="default";c.index=0;
+                return "Death rule deleted.";
+            }
+            case DEATH_RESTORE -> {
+                if(c.page!=Page.DEATH||!CoreMenuFilters.DEATH_PLAYERS.equals(c.filter)||!id.startsWith("death:"))throw new IllegalArgumentException("Choose a recorded spectator.");
+                DeathRuntime.restore(player,UUID.fromString(id.substring(6)));
+                c.selected="";c.index=0;
+                return "Participation restored.";
+            }
             case SCENARIO_CONTENT_OPEN -> {
                 c.scenarioPinned=ScenarioContentRuntime.open(server,request.id());
                 c.scenarioResult=new ScenarioResult("PREVIEW","",request.id(),request.token());
@@ -595,13 +635,13 @@ public final class CoreMenuServer {
         if(c.page==Page.REGIONS&&c.selected.isBlank()&&gm&&AuthoringRuntime.isAuthor(player))AuthoringRuntime.get(server).regionDraft(player.getUuid()).ifPresent(d->c.selected=d.id());
         boolean selectedManualAlias=c.page==Page.LOCATIONS&&"BLOCK".equals(c.filter)&&c.selected.startsWith("manual:")&&sites(server).get(c.selected.substring("manual:".length())) instanceof AuthoringSite.Anchor;
 
-        if((c.page==Page.LOCATIONS||c.page==Page.EVENTS||c.page==Page.FLAGS||c.page==Page.ENCOUNTER_GROUPS)&&!c.selected.isBlank()&&!selectedManualAlias&&all.stream().noneMatch(e->e.id().equals(c.selected)))c.selected="";
+        if((c.page==Page.LOCATIONS||c.page==Page.EVENTS||c.page==Page.FLAGS||c.page==Page.ENCOUNTER_GROUPS||c.page==Page.DEATH)&&!c.selected.isBlank()&&!selectedManualAlias&&all.stream().noneMatch(e->e.id().equals(c.selected)))c.selected="";
         if(c.selected.isBlank()&&!all.isEmpty())c.selected=all.get(c.index*12).id();
         Detail detail;
         try{detail=detail(player,c);if(gm&&c.page==Page.EVENTS&&CoreMenuFilters.GAME_EVENTS.equals(c.filter))detail=CoreEventMenu.withCreator(player,detail);}catch(RuntimeException exception){ChronicleCore.LOGGER.warn("Chronicle menu detail unavailable for page {} selection {}",c.page,c.selected,exception);detail=new Detail(c.selected,"Service unavailable",shortText(Objects.requireNonNullElse(exception.getMessage(),"The selected editor is unavailable. Inspect the server log."),2048),List.of(),List.of(),null,null,null);}
         var campaign=ChronicleRuntime.service(server).state();
         String clock=gm?"Active play: "+PlayRuntime.elapsedTicks(server)/20+"s":"";
-        var view=new View(c.token,c.page,c.index,pages,c.filter,c.selected,campaign.phase().name(),campaign.sessionNumber(),gm&&AuthoringRuntime.isAuthor(player),gm&&AuthoringRuntime.editable(server),gm,gm?Objects.requireNonNullElse(RuntimeHolds.reason(server),""):"",clock,shortText(message,4096),success,all.subList(c.index*12,Math.min((c.index+1)*12,all.size())),detail,c.picker,close,blockLimitsForm(player,c),gm?c.eventEditor:null,gm?ScenarioContentRuntime.previews(server):List.of(),gm&&c.scenarioPinned!=null?c.scenarioPinned.preview():null,gm?c.encounterEditor:null,gm?c.scenarioResult:null);
+        var view=new View(c.token,c.page,c.index,pages,c.filter,c.selected,campaign.phase().name(),campaign.sessionNumber(),gm&&AuthoringRuntime.isAuthor(player),gm&&AuthoringRuntime.editable(server),gm,gm?Objects.requireNonNullElse(RuntimeHolds.reason(server),""):"",clock,shortText(message,4096),success,all.subList(c.index*12,Math.min((c.index+1)*12,all.size())),detail,c.picker,close,blockLimitsForm(player,c),gm?c.eventEditor:null,gm?ScenarioContentRuntime.previews(server):List.of(),gm&&c.scenarioPinned!=null?c.scenarioPinned.preview():null,gm?c.encounterEditor:null,gm?c.scenarioResult:null,gm&&c.page==Page.DEATH?c.deathEditor:null);
         if(c.picker==null&&(c.visible||close))c.navigation=new Navigation(c.page,c.selected,c.index,c.filter);
         ServerPlayNetworking.send(player,new Response(view,open));
     }
@@ -652,6 +692,7 @@ public final class CoreMenuServer {
                 yield result.stream().filter(entry->CoreMenuFilters.acceptsEvent(filter,entry)).toList();
             }
             case FLAGS -> CoreFlagMenu.entries(server);
+            case DEATH -> CoreDeathMenu.entries(server,filter);
             case ENCOUNTER_GROUPS -> CoreEncounterMenu.entries(server);
             case CHESTS -> ChestAuthoring.service(server).state().bindings().values().stream().filter(ChestBinding::typed).map(b->{var t=b.directTarget();var table=TypedChestLoot.types(server).get(b.lootType());return entry(b.id(),(table==null?b.lootType():table.label())+" @ "+t.x()+" "+t.y()+" "+t.z(),"Bound container · "+t.dimension(),"CHEST",b.lootType(),b.revision());}).toList();
             case PLAYER_ROLES -> !PlayerRoles.ready(server)?List.of():PlayerRoles.definitions(server).values().stream().map(r->entry(r.id(),r.name(),r.description(),"PLAYER_ROLE",r.id(),0)).toList();
@@ -746,7 +787,9 @@ public final class CoreMenuServer {
                 var play=PlayRuntime.available(server);boolean member=play!=null&&play.participants().contains(uuid);
                 facts.add(new Fact("Connection",target==null?"Offline":"Online"));facts.add(new Fact("Participation",member?"Participating":"Not participating"));
                 facts.add(new Fact("Eligible now",PlayRuntime.eligibleIds(server).contains(uuid)?"Yes":"No: must be participating, online, alive, not spectating or editing"));
-                controls.add(control(member?Action.PARTICIPANT_REMOVE:Action.PARTICIPANT_ADD,member?"Remove participation":"Add participation",!gm||canEdit,editReason,member,""));
+                boolean deathExcluded=DeathRuntime.excluded(server,uuid);
+                if(deathExcluded)description="This character is spectating after death. The game master can review the outcome under Death.";
+                controls.add(control(member?Action.PARTICIPANT_REMOVE:Action.PARTICIPANT_ADD,member?"Remove participation":"Add participation",(!gm||canEdit)&&(member||!deathExcluded),deathExcluded?"Participation is blocked by the recorded death outcome.":editReason,member,""));
                 controls.add(control(Action.CARD_OPEN,uuid.equals(player.getUuid())?"Edit my character card":"Read character card",target!=null,"Select an online account for the card screen.",false,""));
                 if(uuid.equals(player.getUuid()))controls.add(control(Action.LEAVE,"Leave Chronicle",true,"",true,""));
                 if(PlayerRoles.ready(server)){
@@ -774,6 +817,7 @@ public final class CoreMenuServer {
                 }
             }
             case FLAGS -> {return CoreFlagMenu.detail(player,id);}
+            case DEATH -> {return CoreDeathMenu.detail(player,id,c.filter);}
             case ENCOUNTER_GROUPS -> {return CoreEncounterMenu.detail(player,id);}
             case EVENTS -> {
                 if(id.isBlank())return CoreMenuFilters.REGION_CHANGES.equals(c.filter)?new Detail("","Region Changes","Apply saved Start or End states. Create Regions and capture their states under Regions.",List.of(),List.of(),null,null,null):CoreEventMenu.detail(player,"",false);
@@ -930,6 +974,7 @@ public final class CoreMenuServer {
     }
 
     private static Picker picker(ServerPlayerEntity player,String kind,String query,int index) {
+        if(kind.startsWith("DEATH_"))return DeathRuleCatalog.picker(player.getEntityWorld().getServer(),kind,query,index);
         var server=player.getEntityWorld().getServer();String search=(kind.equals("EVENT_TARGET")||kind.equals("EVENT_ACTIVITY"))&&query.contains("|")?query.substring(query.indexOf('|')+1):query;String needle=search.toLowerCase(Locale.ROOT);var choices=new ArrayList<Entry>();
         switch(kind) {
             case "EVENT_SOUND","EVENT_REGION","EVENT_FLAG","EVENT_STATE","EVENT_ENCOUNTER_GROUP","EVENT_POINT","EVENT_TEMPLATE" -> choices.addAll(CoreEventMenu.catalog(server,kind));
@@ -964,6 +1009,7 @@ public final class CoreMenuServer {
     private static Object optional(Supplier<?> operation){try{return operation.get();}catch(IllegalArgumentException|IllegalStateException e){return "unavailable:"+e.getMessage();}}
     private static Map<String,Object> toolRevisions(ServerPlayerEntity player) {
         var revisions=new TreeMap<String,Object>();var source=player.getCommandSource();
+        revisions.put("chronicle_core:death_policy",List.of(DeathRuntime.ready(source.getServer()),DeathRuntime.policy(source.getServer()),DeathRuntime.records(source.getServer())));
         for(var tool:GameSetupTools.menuTools()) {
             try {revisions.put(tool.id(),GameSetupTools.status(source,tool.id()).controlRevision());}
             catch(RuntimeException exception) {revisions.put(tool.id(),"unavailable:"+shortText(exception.getMessage(),512));}
@@ -1089,6 +1135,7 @@ public final class CoreMenuServer {
     private static Entry entry(String id,String label,String description,String kind,String reference,long revision){return new Entry(id,shortText(label,160),shortText(description,2048),kind,reference,revision);}
     private static Control control(Action action,String label,boolean enabled,String reason,boolean confirm,String input){return new Control(action,label,enabled,enabled?"":reason,confirm,input);}
     private static void editor(ServerPlayerEntity player){if(RuntimeHolds.reason(player.getEntityWorld().getServer())!=null)throw new IllegalStateException("Finish pending operations first.");if(!player.getCommandSource().hasPermissionLevel(2)||!AuthoringRuntime.isAuthor(player)||!AuthoringRuntime.editable(player.getEntityWorld().getServer()))throw new IllegalStateException("Pause or stop play, then enable Editing. Operator permission is required.");}
+    private static void deathRuleEditor(ServerPlayerEntity player,Context c){editor(player);if(c.page!=Page.DEATH||!CoreMenuFilters.DEATH_RULES.equals(c.filter)||!DeathRuntime.ready(player.getEntityWorld().getServer()))throw new IllegalStateException("Choose Death → Rules.");}
     private static boolean held(MinecraftServer server){return RuntimeHolds.reason(server)!=null;}
     private static String quote(String value){return StringArgumentType.escapeIfRequired(value);}
     private static String shortText(String value,int max){return value==null?"":value.substring(0,Math.min(value.length(),max));}
@@ -1104,7 +1151,7 @@ public final class CoreMenuServer {
         String accessRegion="";Map<String,Long> accessPoints=Map.of();
         Navigation navigation=new Navigation(Page.SESSION,"",0,"POINT");
         long token,window,reviewTime,managedPolicyRevision;int requests,index;Page page=Page.SESSION;String filter="POINT",selected="",reviewId="",keepBook="",keepTable="";Frame frame,reviewFrame;
-        PlayRuntime.Preview observation;EventRuntime.Review eventReview;EventConfiguration expectedEvent;EventEditorForm eventEditor;EncounterEditorForm encounterEditor;String eventSelection="";LootType expectedLoot;BookDefinition expectedBook,giveDefinition;Picker picker;ScenarioContentRuntime.Pinned scenarioPinned;ScenarioResult scenarioResult;
+        PlayRuntime.Preview observation;EventRuntime.Review eventReview;EventConfiguration expectedEvent;EventEditorForm eventEditor;EncounterEditorForm encounterEditor;DeathEditorForm deathEditor;String eventSelection="";LootType expectedLoot;BookDefinition expectedBook,giveDefinition;Picker picker;ScenarioContentRuntime.Pinned scenarioPinned;ScenarioResult scenarioResult;
         String giveBook="",giveTarget="";long giveAt;
         io.github.chronicle.core.progression.SourceLedger.Receipt sourceReview;String sourceReviewEvent="";long sourceReviewAt;
         Encounters.Review encounterReview;String encounterReviewEvent="";long encounterReviewAt;

@@ -35,7 +35,7 @@ public final class ReplayContents {
             "region-access.json", "region-access.initialized", "voice-rooms.json", "voice-rooms.initialized",
             "managed-blocks.json", "encounter-authoring.json", "encounter-authoring.initialized",
             "encounter-groups.json", "encounter-bindings.json",
-            "area-changes/catalog.bin", "area-changes/snapshots");
+            "area-changes/catalog.bin", "area-changes/snapshots", "death-policy.json");
 
     private ReplayContents() { }
 
@@ -76,7 +76,9 @@ public final class ReplayContents {
         var spawns = new AutomaticSpawnStore(previous.resolve("automatic-spawns.json")).load();
         new AutomaticSpawnStore(next.resolve("automatic-spawns.json")).save(
                 new AutomaticSpawnState(spawns.revision(), spawns.policies(), Map.of()));
-        return writeDepartures(previous, next);
+        var spectators = new java.util.HashSet<>(writeDepartures(previous, next));
+        spectators.addAll(new io.github.chronicle.core.death.DeathStore(previous).loadOutcomes().keySet());
+        return Set.copyOf(spectators);
     }
 
     private static Set<UUID> writeDepartures(Path previous, Path next) throws IOException {

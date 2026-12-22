@@ -40,6 +40,8 @@ public final class CoreMenuClient {
             editor.parentMenu().acceptWhileEventEditorOpen(editor, response.view());
         } else if(client.currentScreen instanceof EncounterEditorScreen editor){
             editor.parentMenu().acceptWhileEncounterEditorOpen(editor,response.view());
+        } else if(client.currentScreen instanceof DeathRuleEditorScreen editor){
+            editor.parentMenu().acceptWhileDeathRuleEditorOpen(editor,response.view());
         } else if (client.currentScreen instanceof PlayerRoleEditorScreen editor && editor.parentMenu() != null) {
             editor.parentMenu().acceptWhileEditorOpen(response.view()); editor.serverUpdated(response.view());
         } else if (client.currentScreen instanceof PlayerRoleChoiceScreen choice && choice.parentMenu() instanceof CoreMenuScreen parent) {

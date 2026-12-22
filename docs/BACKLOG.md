@@ -4,7 +4,14 @@
 
 - **Player pronouns on nameplates.** The public character card's optional pronouns appear on their own line below the player name/score labels. Live edits, clearing, joins and reconnects synchronize the field. Blank values draw no extra line; vanilla nameplate visibility and sneaking rules still apply. The 12 December request is implemented without changing saved character cards. See [current status](CURRENT_STATUS.md) and [verification](VERIFICATION.md).
 
-## Next Chronicle version: potential enhancements
+## Delivered in Core 0.4.1
+
+- Villager trade authoring and saved-offer rebuilds.
+- Shared public countdown controls.
+
+- **21 December 2026 — Death rules.** See [Death](DEATH_AND_RESPAWN.md) for configurable rule priority, registered damage types, contextual conditions, companion defaults, spectator restoration and replay behavior. Group acceptance remains pending.
+
+## Potential enhancements
 
 - **22 November 2026 — Scenario-specific books and loot catalogs (deferred candidate).** Consider isolating editable book definitions and loot tables by scenario within one Minecraft instance/server. Packaged defaults are scenario-specific, but ordinary edits currently use the shared `config/chronicle/books.json` and `config/chronicle/chest-loot.json`; existing configured entries are merged with the selected scenario's defaults and can remain when the configuration is reused for another scenario. Custom authoring profiles currently require a separate server/configuration environment. The owner accepts this limitation for the current version: it does not block the planned events. This is a potential enhancement for the next Chronicle version, outside the current bug-fix scope and not a release or testing blocker. Prioritize the remaining tests; no implementation, migration or storage redesign is authorized by this note.
 

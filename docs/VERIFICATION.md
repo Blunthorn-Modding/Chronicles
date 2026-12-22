@@ -1,5 +1,34 @@
 # Verification
 
+## 0.4.1 release preparation — 22 December 2026
+
+- Full Java 21 offline build passed with **643 tests passed and 6 existing skips**, no failures or errors. Production artifact metadata declares the final version and exact matching Core dependency where applicable.
+- The final release JAR matches the gameplay-reviewed artifact byte for byte except for release metadata. The combined online-mode dedicated-server tests passed for all three selected scenarios and Core alone. Each scenario initialized its own registered death defaults.
+- The previously reviewed villager trade editor and countdown are included, together with the new Death editor. Twelve native Core death checks and the companion review passed.
+- Across the four mods, 1,213 Java tests passed with 7 existing skips. The companion death review passed 44 checks. Campaign-scale map, balance and group/voice acceptance remain pending.
+
+Workspace evidence: `reports/modrinth-2026-12-22/`, `reports/death-rules-2026-12-22/`, and `reports/death-companion-review-2026-12-22/`. Use the matching version's Modrinth upload guide for the final release package.
+
+## Granular death rules - 22 December 2026
+
+- Core 0.4.1-dev.4 passed the full Java 21 offline build and Maven staging, with 643 passing tests and six existing skips. Council 0.4.1-dev.2, Quiet Below 0.2.1-dev.1 and Journey 0.1.1-dev.1 passed their exact-pin builds with 263, 241 and 66 passing tests respectively, and one existing Quiet Below skip.
+- The final remapped Core jar passed nine native editor/runtime checks with two Minecraft clients. The checks cover an empty standalone policy, combined rules, multi-selection across searches, ordering, recent-attacker precedence, temporary spectator restoration, respawn exceptions and permanent exclusion.
+- A separate two-client fixture passed three contextual rule checks: a nonmatching Region prevents an ALL rule, exact attacker/Region/dimension/biome/effect/role match together, and ANY matching works when one condition matches. The Java tests cover strict decoding, old policy migration, saved records, default seeding and replay archival.
+- Dedicated online-mode startup checks used all three companion jars together and selected each packaged scenario in turn. Only its registered death policy was initialized. All three stopped cleanly without authentication errors. Full companion gameplay review, including the banquet poisoning sequence with adjusted outcomes, remains pending.
+- See the shared workspace report at `reports/death-rules-2026-12-22/REVIEW.md` for native screenshots and individual results.
+
+## Death & Respawn development - 21 December 2026
+
+- Core 0.4.1-dev.3 passed the full offline build with 641 passing Java tests and six existing skips. The added tests cover defaults, overlapping rules, persisted settings/outcomes, invalid configuration and replay archival.
+- A disposable server using the final remapped Core jar and two native development clients passed policy editing, ordinary respawn, sculk and ground-facing vein deaths, temporary spectator restoration, player-kill permanent death, refused self-enrollment and restart enforcement. A simulated interruption between the durable death outcome and membership update recovered at startup.
+- Both destination choices were saved through the native editor. Actual authored-destination respawns, vanilla hardcore-world play and companion group acceptance were outside this focused native run. See `reports/death-respawn-2026-12-21/REVIEW.md` in the shared workspace.
+
+## Public countdown development - 21 December 2026
+
+- Core 0.4.1-dev.2 passed the offline build and all 635 executable Java tests, with six existing skipped tests.
+- A disposable server using the remapped Core jar and two native development clients passed the U hotkey, operator authority, forged guest request rejection, public boss bar, pause/resume, saved restart, replacement, expiry without ending play, and dismissal.
+- The final matching Council development build passed its 263 tests and the native Chancellor/header/Election regression. See the shared workspace report at `reports/public-countdown-2026-12-21/REVIEW.md`.
+
 ## Unreleased villager trade editor - 21 December 2026
 
 - The 0.4.1-dev.1 review build passed the full Java 21 offline build with 632 passing tests and six existing skips.
