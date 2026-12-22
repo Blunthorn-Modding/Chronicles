@@ -1,8 +1,8 @@
 # Outstanding work
 
-## Current Core baseline - 19 December 2026
+## Current Core baseline - 22 December 2026
 
-Core 0.4.0 supplies the implemented shared campaign tools, optional public pronoun nameplates and the companion setup APIs. Council, Quiet Below and Journey all require this Core baseline. Current implementation and verification are recorded in [CURRENT_STATUS.md](CURRENT_STATUS.md) and [VERIFICATION.md](VERIFICATION.md).
+Core 0.4.1 supplies the implemented shared campaign tools, countdown, villager trade editor, granular death rules, optional public pronoun nameplates and companion setup APIs. Council, Quiet Below and Journey all require this Core baseline. Current implementation and verification are recorded in [CURRENT_STATUS.md](CURRENT_STATUS.md) and [VERIFICATION.md](VERIFICATION.md).
 
 The remaining Core feature candidate is scenario-specific editable book/loot catalogs, explicitly deferred in [BACKLOG.md](BACKLOG.md). Shared UI, permissions and optional voice still need acceptance in real campaign groups. Normal builds and synthetic/native checks do not replace those playtests.
 

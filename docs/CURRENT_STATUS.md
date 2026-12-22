@@ -1,6 +1,6 @@
-# Core 0.4.0 status
+# Core 0.4.1 status
 
-Core is the shared Fabric runtime for Chronicle campaigns. The current source baseline is on `main`; source changes go through pull requests. Core stays at 0.4.0 for this release. The matching Modrinth preparation uses Council 0.4.0, Quiet Below 0.2.0 and Journey 0.1.0, with exact Core 0.4.0 requirements on clients and servers.
+Core is the shared Fabric runtime for Chronicle campaigns. The current source baseline is on `main`; source changes go through pull requests. The matching Modrinth preparation uses Core 0.4.1, Council 0.4.1, Quiet Below 0.2.1 and Journey 0.1.1, with exact Core 0.4.1 requirements on clients and servers.
 
 ## Implemented shared tools
 
@@ -13,13 +13,13 @@ Core is the shared Fabric runtime for Chronicle campaigns. The current source ba
 - Companion-owned setup screens, Region subtype controls and revision-checked typed chest binding APIs.
 - Optional public pronouns on a separate in-world nameplate line.
 
-## Unreleased development
+## Changes in 0.4.1
 
-- [Death](DEATH_AND_RESPAWN.md) adds an ordered rule editor with dynamic damage causes, contextual conditions and run-owned death records. Core development version 0.4.1-dev.4 retains the ordinary respawn default.
+- [Death](DEATH_AND_RESPAWN.md) adds an ordered rule editor with dynamic damage causes, contextual conditions and run-owned death records. Core retains the ordinary respawn default.
 
-- [Public countdown](PUBLIC_COUNTDOWN.md) adds shared game-master controls and a public boss bar driven by the active-play clock. Core development version 0.4.1-dev.2 exposes the API for companion screens.
+- [Public countdown](PUBLIC_COUNTDOWN.md) adds shared game-master controls and a public boss bar driven by the active-play clock. The API is available to companion screens.
 
-- [Villager trades](VILLAGER_TRADES.md) provides profession and level trade pools, the shared item picker, explicit saved-offer rebuilds and scenario content export. The feature was reviewed in the 0.4.1-dev.1 test pack and is queued for a future Core release.
+- [Villager trades](VILLAGER_TRADES.md) provides profession and level trade pools, the shared item picker, explicit saved-offer rebuilds and scenario content export. The feature passed the organizer review and is included in this release.
 
 ## Pronoun nameplates
 
@@ -33,4 +33,4 @@ Editable book and loot catalogs can retain entries when the same server configur
 
 Core tools and companion compatibility have automated coverage. Final native UI, information-boundary, multiplayer/voice and production-map acceptance still belongs to each real campaign. Companion geography, narrative content and balance are not missing Core engines. Journey's implementation is owned by its separate repository; historical references calling it future work are superseded.
 
-See [verification](VERIFICATION.md), the [backlog](BACKLOG.md), [release notes](releases/0.4.0/CHANGELOG.md) and [release upload guide](releases/0.4.0/PUBLISHING.md). Older milestone notes are retained as dated history; moved companion documents link to their owning repositories.
+See [verification](VERIFICATION.md), the [backlog](BACKLOG.md), [release notes](releases/0.4.1/CHANGELOG.md) and [release upload guide](releases/0.4.1/PUBLISHING.md). Older milestone notes are retained as dated history; moved companion documents link to their owning repositories.

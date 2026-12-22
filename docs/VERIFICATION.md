@@ -1,5 +1,14 @@
 # Verification
 
+## 0.4.1 release preparation — 22 December 2026
+
+- Full Java 21 offline build passed with **643 tests passed and 6 existing skips**, no failures or errors. Production artifact metadata declares the final version and exact matching Core dependency where applicable.
+- The final release JAR matches the gameplay-reviewed artifact byte for byte except for release metadata. The combined online-mode dedicated-server tests passed for all three selected scenarios and Core alone. Each scenario initialized its own registered death defaults.
+- The previously reviewed villager trade editor and countdown are included, together with the new Death editor. Twelve native Core death checks and the companion review passed.
+- Across the four mods, 1,213 Java tests passed with 7 existing skips. The companion death review passed 44 checks. Campaign-scale map, balance and group/voice acceptance remain pending.
+
+Workspace evidence: `reports/modrinth-2026-12-22/`, `reports/death-rules-2026-12-22/`, and `reports/death-companion-review-2026-12-22/`. Use the matching version's Modrinth upload guide for the final release package.
+
 ## Granular death rules - 22 December 2026
 
 - Core 0.4.1-dev.4 passed the full Java 21 offline build and Maven staging, with 643 passing tests and six existing skips. Council 0.4.1-dev.2, Quiet Below 0.2.1-dev.1 and Journey 0.1.1-dev.1 passed their exact-pin builds with 263, 241 and 66 passing tests respectively, and one existing Quiet Below skip.
