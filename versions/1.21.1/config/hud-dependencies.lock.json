@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "minecraft": "1.21.1",
+  "resolved": "2026-12-23",
+  "distribution": "official-download-references-only",
+  "mods": [
+    {
+      "slug": "spiffyhud",
+      "project_id": "wtOPHICQ",
+      "version_id": "2AJhcLr4",
+      "version": "3.2.0-1.21.1-fabric",
+      "filename": "spiffyhud_fabric_3.2.0_MC_1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/wtOPHICQ/versions/2AJhcLr4/spiffyhud_fabric_3.2.0_MC_1.21.1.jar",
+      "size": 1024466,
+      "sha1": "1c234d3da80cb3403fc36eaf3bc989bf73c36cbc",
+      "sha512": "6811237da1e369f9593cd572743fb0ab751bdeca1fa177316fb9c83d37ed979b972a230069118cf90b987da9b8f645758862472faadb914919a67fdd2c436be2",
+      "license": "DSMSLv3",
+      "license_url": "https://github.com/Keksuccino/SpiffyHUD/blob/main/LICENSE.md",
+      "project_url": "https://modrinth.com/mod/spiffyhud",
+      "reviewed_license_sha256": "e1c0ba24ad4a5798ab2e170db12f83509551cf4de5cb94b0139627a7e6214104",
+      "reviewed_license_git_blob": "3ceda00c418620e7962badcc8cd93cea9f5b5389"
+    },
+    {
+      "slug": "fancymenu",
+      "project_id": "Wq5SjeWM",
+      "version_id": "TigJYIK4",
+      "version": "3.11.2-1.21.1-fabric",
+      "filename": "fancymenu_fabric_3.11.2_MC_1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/Wq5SjeWM/versions/TigJYIK4/fancymenu_fabric_3.11.2_MC_1.21.1.jar",
+      "size": 38594875,
+      "sha1": "6a552809f1ee0341775dbfbc7116100358d17e96",
+      "sha512": "ad38069aca486cd60ac3285965ca823f0689e31246b65d543b5b9ed3162e75dcacb0ef116387891a48e6d9a80d5835f69c2de0ea5aa14adee8e8dc95ecca80b5",
+      "license": "DSMSLv3.1",
+      "license_url": "https://github.com/Keksuccino/FancyMenu/blob/master/LICENSE.md",
+      "project_url": "https://modrinth.com/mod/fancymenu",
+      "reviewed_license_sha256": "19e0880abd16bf2093df1e07eee34ed2aa32af15c1d8321181a554a64f9ff59a",
+      "reviewed_license_git_blob": "113dceaed68e2130559496f74049c446901e5a16",
+      "artifact_license": "DSMSLv3"
+    },
+    {
+      "slug": "konkrete",
+      "project_id": "J81TRJWm",
+      "version_id": "Qvrc7DuG",
+      "version": "1.9.9-1.21-fabric",
+      "filename": "konkrete_fabric_1.9.9_MC_1.21.jar",
+      "url": "https://cdn.modrinth.com/data/J81TRJWm/versions/Qvrc7DuG/konkrete_fabric_1.9.9_MC_1.21.jar",
+      "size": 786695,
+      "sha1": "c521e23a8be17a941f4f95a76feba9df5e3de5d0",
+      "sha512": "6d4c65a0a9d51b2b956ba61f926f642e901573c9621289cf7a387996370fcab23c69ee6e698596965e9bd68b86b1e96e44295172a880a979105347719228ecf8",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/Keksuccino/Konkrete/blob/main/LICENSE",
+      "project_url": "https://modrinth.com/mod/konkrete",
+      "reviewed_license_sha256": "c531b1da416c9efc58c54b781985ae313f152227448b9a643ee82d4c31e4c452",
+      "reviewed_license_git_blob": "d763780316dc78087a628b862803d270c52cf4e0"
+    },
+    {
+      "slug": "melody",
+      "project_id": "CVT4pFB2",
+      "version_id": "OqxSeb4n",
+      "version": "1.0.10-1.21-fabric",
+      "filename": "melody_fabric_1.0.10_MC_1.21.jar",
+      "url": "https://cdn.modrinth.com/data/CVT4pFB2/versions/OqxSeb4n/melody_fabric_1.0.10_MC_1.21.jar",
+      "size": 188035,
+      "sha1": "5624eea73f251c70a9489192d326f9b4aab3b13c",
+      "sha512": "a7e13e66d3d406b26ee7e5394ae84653d1b9a4f1e4151a2f925fb07869576d6a3b419ba5702bd1ff5bad91054a66f5071720e17f85e1579e8e4f83664bc3dc5e",
+      "license": "MIT",
+      "license_url": "https://github.com/Keksuccino/Melody/blob/main/LICENSE",
+      "project_url": "https://modrinth.com/mod/melody",
+      "reviewed_license_sha256": "e28c703bd9d2c033e68748fd5fbd7d77bf83fed4ef32403609425f182d974e63",
+      "reviewed_license_git_blob": "46ba47ccbe960aa70a7603a1f59460550e9257b0"
+    }
+  ]
+}
