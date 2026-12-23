@@ -1,5 +1,12 @@
 # Core 0.4.1 status
 
+## Minecraft 1.21.1 and 1.21.10 targets
+
+The multi-version build now checks both Fabric targets with one shared mod version. See [the layout and commands](MULTIVERSION.md). The 1.21.10 gameplay classes remain byte-identical to the 22 December release. The 1.21.1 port passed its ordinary Java suite, native synthetic character-card UI, all mixin-target class loads and combined online-mode server startup with each campaign selected. The optional FancyMenu/SpiffyHUD stack also initialized in the native client.
+
+The 1.21.1 release record is `reports/mc-1.21.1-2026-12-23/REVIEW.md` in the parent workspace. This verification does not replace full multiplayer campaign, production-map, cross-world travel or live voice acceptance on 1.21.1. Existing detailed gameplay evidence below applies to its recorded Minecraft version.
+
+
 Core is the shared Fabric runtime for Chronicle campaigns. The current source baseline is on `main`; source changes go through pull requests. The matching Modrinth preparation uses Core 0.4.1, Council 0.4.1, Quiet Below 0.2.1 and Journey 0.1.1, with exact Core 0.4.1 requirements on clients and servers.
 
 ## Implemented shared tools
