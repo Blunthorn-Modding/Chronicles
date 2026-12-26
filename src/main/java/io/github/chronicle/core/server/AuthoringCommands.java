@@ -74,11 +74,11 @@ public final class AuthoringCommands {
                                 .suggests((context, builder) -> suggest(context.getSource(), AuthoringCatalog.Kind.REGION, true, builder))
                                 .executes(context -> remove(context.getSource(), id(context), AuthoringCatalog.Kind.REGION))))
                 .then(literal("validate").requires(AuthoringCommands::isGm).executes(context -> validateSites(context.getSource(),AuthoringCatalog.Kind.REGION)))
-                .then(regionStates());
+                .then(regionStates()).then(RegionSubtypeCommands.tree());
 
         var locations = literal("locations").requires(AuthoringCommands::isGm).executes(context -> CoreMenuServer.open(context.getSource(), Page.LOCATIONS));
         var points = literal("points").requires(AuthoringCommands::isGm);
-        var blocks = literal("blocks").requires(AuthoringCommands::isGm);
+        var blocks = literal("blocks").requires(AuthoringCommands::isGm).then(ManagedBlockSetupCommands.tree());
         for (boolean replace : new boolean[]{false, true}) {
             String pointVerb = replace ? "replace" : "save";
             points.then(literal(pointVerb).then(argument("id", StringArgumentType.string())
@@ -335,7 +335,7 @@ public final class AuthoringCommands {
         if (!world.getWorldBorder().contains(position)) throw new IllegalArgumentException("Position outside world border.");
     }
 
-    private static BlockPos target(ServerCommandSource source) {
+    static BlockPos target(ServerCommandSource source) {
         var player = player(source);
         var start = player.getEyePos();
         var end = start.add(player.getRotationVec(1).multiply(6));

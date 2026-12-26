@@ -15,6 +15,9 @@ public final class SiteSubtypes {
     public interface Handler {
         boolean assigned(MinecraftServer server,AuthoringSite site);
         default String refusal(MinecraftServer server,AuthoringSite site,boolean enabling){return "";}
+        /** Existing handlers remain UI-only unless they opt into a complete, single-step command mutation. */
+        default boolean commandEditable(){return false;}
+        default String updateRefusal(MinecraftServer server,AuthoringSite site){return "";}
         /** Empty means this subtype has no separate setup action. */
         default String updateLabel(){return "";}
         /** Performs subtype-owned setup only; it must not apply terrain. */
@@ -37,10 +40,27 @@ public final class SiteSubtypes {
         public List<Definition> definitions(){return List.copyOf(definitions.values());}
         public Optional<Definition> get(String id){return Optional.ofNullable(definitions.get(id));}
         public List<Definition> applicable(AuthoringSite site){return definitions.values().stream().filter(d->d.kinds().contains(kind(site))).toList();}
+        String changeOne(MinecraftServer server,ServerCommandSource source,AuthoringSite site,String id,boolean enabled)throws Exception{
+            var definition=get(id).orElseThrow(()->new IllegalArgumentException("Choose a registered subtype."));
+            if(!definition.kinds().contains(kind(site)))throw new IllegalArgumentException("Choose a subtype for this geometry kind.");
+            var handler=definition.handler();
+            if(handler.assigned(server,site)==enabled)return definition.label()+" is already "+(enabled?"assigned.":"removed.");
+            if(!handler.commandEditable())throw new IllegalStateException("Use Choose subtypes in the Region or Location editor; this capability requires its existing UI workflow.");
+            String reason=handler.refusal(server,site,enabled);if(!reason.isBlank())throw new IllegalStateException(reason);
+            if(handler.change(source,site,enabled)!=Change.APPLIED)throw new IllegalStateException("This handler requires its editor workflow.");
+            return definition.label()+" "+(enabled?"assigned":"removed")+"; other subtypes were retained.";
+        }
     }
     private static final Registry TYPES=new Registry();
     private SiteSubtypes(){}
     public static void register(Definition definition){TYPES.register(definition);}
+    public static List<Definition> definitions(){return TYPES.definitions();}
+    public static String changeOne(ServerCommandSource source,AuthoringSite site,String id,boolean enabled)throws Exception{
+        requireEditor(source);return TYPES.changeOne(source.getServer(),source,site,id,enabled);
+    }
+    public static String updateProblem(MinecraftServer server,AuthoringSite site,String id){
+        return TYPES.get(id).orElseThrow(()->new IllegalArgumentException("Choose a registered subtype.")).handler().updateRefusal(server,site);
+    }
     public static void registerBuiltins(){
         register(new Definition(SAVED_STATES,"Saved states","Capture and apply Start and End states of this Region.",Set.of(Kind.REGION),new Handler(){
             public boolean assigned(MinecraftServer server,AuthoringSite site){return AreaChanges.forRegion(server,site.id()).isPresent();}
@@ -79,24 +99,27 @@ public final class SiteSubtypes {
     }
     /** Runs an assigned subtype's optional setup operation under the normal authoring guard. */
     public static String update(ServerCommandSource source,AuthoringSite site,String subtypeId)throws Exception{
-        if(!source.hasPermissionLevel(2)||source.getPlayer()==null||!AuthoringRuntime.isAuthor(source.getPlayer())||!AuthoringRuntime.editable(source.getServer()))throw new IllegalStateException("Subtype edits require non-active operator Editing.");
-        if(RuntimeHolds.reason(source.getServer())!=null)throw new IllegalStateException("Finish pending operations before changing subtypes.");
+        requireEditor(source);
         Definition definition=TYPES.get(subtypeId).orElseThrow(()->new IllegalArgumentException("Choose a registered subtype."));
         if(!definition.kinds().contains(kind(site)))throw new IllegalArgumentException("Choose a subtype for this geometry kind.");
         if(!definition.handler().assigned(source.getServer(),site))throw new IllegalStateException("Assign this subtype before configuring it.");
         String label=definition.handler().updateLabel();
         if(label==null||label.isBlank())throw new IllegalStateException("This subtype has no separate setup action.");
+        String reason=definition.handler().updateRefusal(source.getServer(),site);if(!reason.isBlank())throw new IllegalStateException(reason);
         String result=definition.handler().update(source,site);
         return result==null||result.isBlank()?"Subtype setup updated.":result;
     }
     /** Preflight all changes first. Extension handlers retain their individual durable boundaries. */
     public static List<Change> set(ServerCommandSource source,AuthoringSite site,Set<String> desired)throws Exception{
-        if(!source.hasPermissionLevel(2)||source.getPlayer()==null||!AuthoringRuntime.isAuthor(source.getPlayer())||!AuthoringRuntime.editable(source.getServer()))throw new IllegalStateException("Subtype edits require non-active operator Editing.");
-        if(RuntimeHolds.reason(source.getServer())!=null)throw new IllegalStateException("Finish pending operations before changing subtypes.");
+        requireEditor(source);
         Set<String> before=assigned(source.getServer(),site);var applicable=TYPES.applicable(site);Set<String> allowed=new HashSet<>();for(var d:applicable)allowed.add(d.id());if(!allowed.containsAll(desired))throw new IllegalArgumentException("Choose registered subtypes for this geometry kind.");
         var changes=applicable.stream().filter(d->before.contains(d.id())!=desired.contains(d.id())).toList();
         if(before.contains(SAVED_STATES)&&!desired.contains(SAVED_STATES))throw new IllegalStateException("Choose which saved state to leave before removing Saved states.");
         for(var d:changes){String refusal=d.handler().refusal(source.getServer(),site,desired.contains(d.id()));if(!refusal.isBlank())throw new IllegalStateException(refusal);}
         List<Change> result=new ArrayList<>();for(var d:changes)result.add(d.handler().change(source,site,desired.contains(d.id())));return List.copyOf(result);
+    }
+    private static void requireEditor(ServerCommandSource source){
+        if(!source.hasPermissionLevel(2)||source.getPlayer()==null||!AuthoringRuntime.isAuthor(source.getPlayer())||!AuthoringRuntime.editable(source.getServer()))throw new IllegalStateException("Subtype edits require non-active operator Editing.");
+        if(RuntimeHolds.reason(source.getServer())!=null)throw new IllegalStateException("Finish pending operations before changing subtypes.");
     }
 }

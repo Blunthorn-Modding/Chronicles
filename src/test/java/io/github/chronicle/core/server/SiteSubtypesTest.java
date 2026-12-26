@@ -7,6 +7,29 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SiteSubtypesTest {
+    @Test void commandChangesOneCapabilityWithoutReplacingOthersAndRefusesUiOnlyHandlers() throws Exception {
+        var registry = new SiteSubtypes.Registry();
+        var selected = new java.util.HashSet<>(Set.of("test:existing"));
+        var region = new AuthoringSite.Region("r", "minecraft:overworld", 1, new BlockPosition(0,0,0), new BlockPosition(1,1,1));
+        registry.register(new SiteSubtypes.Definition("test:new", "New", "", Set.of(SiteSubtypes.Kind.REGION), new SiteSubtypes.Handler() {
+            public boolean assigned(net.minecraft.server.MinecraftServer s, AuthoringSite site) { return selected.contains("test:new"); }
+            public boolean commandEditable() { return true; }
+            public SiteSubtypes.Change change(net.minecraft.server.command.ServerCommandSource s, AuthoringSite site, boolean on) {
+                if (on) selected.add("test:new"); else selected.remove("test:new");
+                return SiteSubtypes.Change.APPLIED;
+            }
+        }));
+        registry.changeOne(null, null, region, "test:new", true);
+        assertEquals(Set.of("test:existing", "test:new"), selected);
+        registry.changeOne(null, null, region, "test:new", false);
+        assertEquals(Set.of("test:existing"), selected);
+        registry.register(new SiteSubtypes.Definition("test:review", "Review", "", Set.of(SiteSubtypes.Kind.REGION), new SiteSubtypes.Handler() {
+            public boolean assigned(net.minecraft.server.MinecraftServer s, AuthoringSite site) { return false; }
+            public SiteSubtypes.Change change(net.minecraft.server.command.ServerCommandSource s, AuthoringSite site, boolean on) { fail("UI-only handler executed"); return null; }
+        }));
+        assertThrows(IllegalStateException.class, () -> registry.changeOne(null, null, region, "test:review", true));
+        assertEquals(Set.of("test:existing"), selected);
+    }
     private static SiteSubtypes.Handler handler(){return new SiteSubtypes.Handler(){public boolean assigned(net.minecraft.server.MinecraftServer server,AuthoringSite site){return true;}public SiteSubtypes.Change change(net.minecraft.server.command.ServerCommandSource source,AuthoringSite site,boolean enabled){return SiteSubtypes.Change.APPLIED;}};}
     @Test void independentlyRegisteredRegionCapabilitiesCoexistAndFreeze(){
         var registry=new SiteSubtypes.Registry();

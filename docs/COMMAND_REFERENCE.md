@@ -60,6 +60,30 @@ Player destination policies use `players starting-position set|disable|reset`, `
 
 ## Regions and Locations
 
+Registered companion region capabilities use the existing subtype workflow. Handlers that opt into a complete command operation support:
+
+```text
+/chronicle regions subtypes list city
+/chronicle regions subtypes add city "companion:purpose"
+/chronicle regions subtypes remove city "companion:purpose"
+/chronicle regions subtypes update city "companion:purpose"
+```
+
+Add/remove changes only that capability and retains other subtypes. Existing handlers remain UI-only unless their owner opts in; operations requiring Saved-states removal review or a Departure form direct you to their existing editor. Update invokes only an advertised, guarded update action.
+
+Managed Block sites can expose opt-in companion setup actions on their existing detail page. For the looked-at physical managed block:
+
+```text
+/chronicle locations blocks setup inspect
+/chronicle locations blocks setup review "companion:action"
+/chronicle locations blocks setup confirm
+/chronicle locations blocks setup cancel
+```
+
+Review is read-only. Confirmation requires the same player, exact physical block and unchanged reviewed authority within 30 seconds. It never force-loads a block or places a second one. Missing/unloaded/changed targets refuse. Existing managed types show no new action unless their owner registers one.
+
+`/chronicle setup check` retains assignment-integrity checks and additionally reports preparation issues from active opt-in companion providers. Required missing/stale setup produces failure; warnings remain distinct. The Game setup overview displays the same findings. No check acquires a gameplay hold or gates session start.
+
 ```
 /chronicle editing on
 /chronicle regions create Courtyard

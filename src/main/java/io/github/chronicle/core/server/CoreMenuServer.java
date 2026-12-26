@@ -99,7 +99,7 @@ public final class CoreMenuServer {
     private static void handle(ServerPlayerEntity player,Request request) {
         var server=player.getEntityWorld().getServer();
         var context=WORLDS.computeIfAbsent(server,s->new HashMap<>()).computeIfAbsent(player.getUuid(),id->new Context());
-        if(request.action()==Action.CLOSE){context.visible=false;invalidate(context);return;}
+        if(request.action()==Action.CLOSE){ManagedBlockSetup.discard(player.getCommandSource());context.visible=false;invalidate(context);return;}
         if(request.action()==Action.REOPEN){
             var nav=context.navigation;String selection=nav.selected();
             try{
@@ -128,7 +128,7 @@ public final class CoreMenuServer {
             if(!read&&(request.token()!=context.token||!Objects.equals(current,context.frame))){invalidate(context);send(player,context,"Server state changed. Review the refreshed selection before retrying.",false,false,false);return;}
             if(request.action()==Action.PLAYER_EXTENSION && (!context.visible || context.page!=Page.PLAYERS || request.page()!=Page.PLAYERS || !context.selected.equals(request.id())))throw new IllegalStateException("Select the player again before opening this extension.");
             if(!Objects.equals(current,context.frame))invalidate(context);
-            if(request.action()==Action.OPEN){invalidate(context);context.roleReview=null;context.roleReviewAt=0;context.roleTarget="";context.token=0;context.visible=true;context.keepBook="";context.keepTable="";clearGive(context);}
+            if(request.action()==Action.OPEN){ManagedBlockSetup.discard(player.getCommandSource());invalidate(context);context.roleReview=null;context.roleReviewAt=0;context.roleTarget="";context.token=0;context.visible=true;context.keepBook="";context.keepTable="";clearGive(context);}
             String priorSelection=context.selected;
             context.page=gm?request.page():Page.PLAYERS;
             context.filter=CoreMenuFilters.normalize(context.page,gm?request.filter():"");
@@ -594,6 +594,15 @@ public final class CoreMenuServer {
             }
             case BLOCK_LIMITS -> {if(c.page!=Page.SETUP)throw new IllegalArgumentException("Block limits are under Game setup.");if(ManagedBlocks.snapshot(server).types().stream().noneMatch(type->type.typeId().equals(arg)))throw new IllegalArgumentException("Choose a registered managed block type.");c.selected="limit:"+arg;return "Opened managed block limit.";}
             case BLOCK_LIMIT_SET -> {editor(player);if(c.page!=Page.SETUP)throw new IllegalArgumentException("Block limits are under Game setup.");if(!id.startsWith("limit:"))throw new IllegalArgumentException("Choose a managed block type.");int value=Integer.parseInt(arg);ManagedBlocks.setLimit(source,id.substring("limit:".length()),value,c.managedPolicyRevision);return "Managed block limit saved. Existing blocks remain in place.";}
+            case MANAGED_SETUP_REVIEW -> {
+                editor(player);if(c.page!=Page.LOCATIONS||!"BLOCK".equals(c.filter)||!id.startsWith("managed:"))throw new IllegalArgumentException("Choose a managed Block site.");
+                return ManagedBlockSetup.review(source,UUID.fromString(id.substring(8)),arg);
+            }
+            case MANAGED_SETUP_CONFIRM -> {
+                editor(player);if(c.page!=Page.LOCATIONS||!"BLOCK".equals(c.filter)||!id.startsWith("managed:"))throw new IllegalArgumentException("Choose a managed Block site.");
+                return ManagedBlockSetup.confirm(source,UUID.fromString(id.substring(8)));
+            }
+            case MANAGED_SETUP_CANCEL -> {ManagedBlockSetup.discard(source);return "Block setup review cancelled; no setup changed.";}
             case MANAGED_SHOW -> {if(!id.startsWith("managed:"))throw new IllegalArgumentException("Choose a managed block site.");ManagedBlocks.preview(player,UUID.fromString(id.substring("managed:".length())));return "Private managed block-site outline shown without loading chunks.";}
             case MANUAL_REFERENCES -> {if(!id.startsWith("managed:")||!arg.startsWith("manual:"))throw new IllegalArgumentException("Choose a manual reference from this managed block site.");var instance=managedInstance(server,id);String alias=arg.substring("manual:".length());if(manualAliases(server,instance).stream().noneMatch(anchor->anchor.id().equals(alias)))throw new IllegalArgumentException("That manual reference is no longer at this managed block site.");c.selected=arg;return "Opened manual reference.";}
             case SITE_DELETE -> {var key=manualSiteId(server,id);if(sites(server).get(key) instanceof AuthoringSite.Region&&AreaChanges.forRegion(server,key).isPresent())throw new IllegalStateException("Remove Saved states before deleting this Region.");return command(source,"chronicle "+(sites(server).get(key) instanceof AuthoringSite.Region?"regions":"locations")+" remove "+quote(key));}
@@ -881,8 +890,8 @@ public final class CoreMenuServer {
                 var unassigned=ChronicleCore.authoring().roles().stream().filter(role->role.kind()==AuthoringCatalog.Kind.REGION).filter(role->!MapSiteAssignments.bindings(server).containsKey(role.id())).map(AuthoringCatalog.Role::label).toList();
                 if(!id.isBlank()&&sites(server).get(id) instanceof AuthoringSite.Region saved) {
                     title=saved.id();description="A named part of the world. Edit its bounds with the Debug shovel; optional subtypes add behavior.";facts.add(new Fact("Saved bounds",saved.min()+" to "+saved.max()));facts.add(regionUsage(server,id));facts.add(new Fact("Other references",nonRegionReferences(server,id)));
-                    controls.add(control(Action.SHOW,"Preview bounding box",true,"",false,""));controls.add(control(Action.SITE_SUBTYPES_OPEN,"Choose subtypes",true,"",false,""));controls.add(control(Action.REGION_EDIT,"Edit region",canEdit,editReason,draft!=null&&!draft.id().equals(id),""));controls.add(control(Action.SITE_DELETE,"Delete region",canEdit,editReason,true,""));
-                    for(var update:SiteSubtypes.updateChoices(server,saved))controls.add(control(Action.SITE_SUBTYPE_UPDATE,update.label(),canEdit,editReason,false,update.id()));
+                    controls.add(control(Action.SHOW,"Preview bounding box",true,"",false,""));controls.add(control(Action.SITE_SUBTYPES_OPEN,"Choose subtypes",true,"",false,""));String geometryProblem=ManagedBlocks.authoringProblem(server,id);if(geometryProblem!=null)facts.add(new Fact("Geometry protection",geometryProblem));controls.add(control(Action.REGION_EDIT,"Edit region",canEdit&&geometryProblem==null,geometryProblem==null?editReason:geometryProblem,draft!=null&&!draft.id().equals(id),""));controls.add(control(Action.SITE_DELETE,"Delete region",canEdit&&geometryProblem==null,geometryProblem==null?editReason:geometryProblem,true,""));
+                    for(var update:SiteSubtypes.updateChoices(server,saved)){String problem=SiteSubtypes.updateProblem(server,saved,update.id());controls.add(control(Action.SITE_SUBTYPE_UPDATE,update.label(),canEdit&&problem.isBlank(),problem.isBlank()?editReason:problem,false,update.id()));}
                 }
                 var access=id.isBlank()?java.util.Optional.<io.github.chronicle.core.access.RegionAccessStore.Binding>empty():RegionAccess.binding(server,id);
                 if(access.isPresent()){var binding=access.get();controls.add(control(Action.REGION_ACCESS_POINT_OPEN,binding.outsidePointId().isBlank()?"Choose outside Point":shortText("Outside Point: "+binding.outsidePointId(),96),canEdit,editReason,false,""));}
@@ -913,7 +922,7 @@ public final class CoreMenuServer {
                 else controls.add(control(Action.POINT_CREATE,"Save my position…",canEdit,editReason,false,"ID"));
                 var selectedDeparture=locationDeparture(server,id);
                 if(selectedDeparture!=null||c.departureDraft!=null){var def=c.departureDraft!=null?c.departureDraft:selectedDeparture;var departure=CoreDepartureMenu.detail(player,def.id(),c.departureDraft,c.departureCreating);departureForm=locationDepartureForm(server,id,departure.departure());facts.addAll(departure.facts());controls.add(control(Action.DEPARTURE_EDIT,"Configure departure",canEdit&&!Departures.state(server).usedByDefinition().containsKey(def.id()),editReason,false,""));if(id.startsWith("unbound:")){title=def.name();description="Departure settings waiting for a physical control block. Configure and bind the control to finish this Location.";break;}}
-                if(block&&id.startsWith("managed:")){title=managedInstance(server,id).label();managedDetail(server,c,id,facts,controls,canEdit,editReason);break;}
+                if(block&&id.startsWith("managed:")){title=managedInstance(server,id).label();managedDetail(source,server,c,id,facts,controls,canEdit,editReason);break;}
                 var site=sites(server).get(manualSiteId(server,id));if(site!=null){title=site.id();controls.add(control(Action.SITE_SUBTYPES_OPEN,"Choose subtypes",true,"",false,""));facts.add(new Fact("Location",describe(site)));facts.add(new Fact("Used by",references(server,site.id())));controls.add(control(Action.SHOW,block?"Show block site":"Show point",true,"",false,""));controls.add(control(block?Action.BLOCK_UPDATE:Action.POINT_UPDATE,block?"Replace block site":"Update to my position",canEdit,editReason,true,""));controls.add(control(Action.SITE_DELETE,"Delete location",canEdit,editReason,true,""));if(!block&&!pointRoles().isEmpty()){controls.add(control(Action.POINT_ASSIGN,"Use for…",canEdit,editReason,true,"POINT_PURPOSE"));if(pointPurposeCount(server,site.id())>0)controls.add(control(Action.POINT_UNASSIGN,"Clear use…",canEdit,editReason,true,"POINT_BOUND"));}}
                 facts.add(new Fact("Behavior",block?"Game blocks register when placed. A manual reference only marks a location.":"Saving a point moves nobody. Choose player travel destinations under Players."));
             }
@@ -938,13 +947,13 @@ public final class CoreMenuServer {
                                 String denied=GameSetupTools.guardReason(source,verb.guard());
                                 String unavailable=status.disabledReasons().get(verb.id());
                                 String reason=denied!=null?denied:unavailable;
-                                controls.add(control(Action.TOOL_ACTION,verb.label(),reason==null||reason.isBlank(),reason==null?"":reason,verb.confirm(),"TOOL:"+verb.id()));
+                                boolean enabled=reason==null||reason.isBlank();String explanation=enabled&&verb.confirm()?GameSetupTools.confirmation(source,tool.id(),verb.id()):reason==null?"":reason;controls.add(new Control(Action.TOOL_ACTION,verb.label(),enabled,explanation,verb.confirm(),"TOOL:"+verb.id()));
                             }
                         } catch(RuntimeException exception) {
                             facts.add(new Fact("Service","Unavailable: "+shortText(exception.getMessage(),512)));
                         }
                     }
-                } else facts.add(new Fact("Scope","Only installed global tools appear here. Hidden-faction voting, Journey chapters and future campaign tools are not required here."));
+                } else {facts.add(new Fact("Scope","Only installed global tools appear here. Hidden-faction voting, Journey chapters and future campaign tools are not required here."));facts.addAll(SetupChecks.check(server).facts());}
             }
         }
         if(SessionBuilding.enabled(server)&&facts.stream().noneMatch(f->f.label().equals("Building Mode")))
@@ -1075,10 +1084,14 @@ public final class CoreMenuServer {
         if(aliases.size()>1)throw new IllegalStateException("Choose a specific manual reference first.");
         return aliases.getFirst().id();
     }
-    private static void managedDetail(MinecraftServer server,Context context,String id,List<Fact> facts,List<Control> controls,boolean canEdit,String editReason) {
+    private static void managedDetail(ServerCommandSource source,MinecraftServer server,Context context,String id,List<Fact> facts,List<Control> controls,boolean canEdit,String editReason) {
         var instance=managedInstance(server,id);var type=ManagedBlocks.snapshot(server).types().stream().filter(candidate->candidate.typeId().equals(instance.typeId())).findFirst().orElse(null);
         facts.add(new Fact("Status",instance.status().name()));facts.add(new Fact("Block",instance.actualBlock()));facts.add(new Fact("Location",instance.dimension()+" · "+coordinates(instance.position())));
         if(type!=null)facts.add(new Fact("Capacity",type.count()+" / "+type.limit()+" - "+limitStatus(type)));
+        for(var action:ManagedBlockSetup.choices(source,instance.id())) {
+            facts.add(new Fact(action.label(),action.refusal().isBlank()?action.description():action.refusal()));
+            controls.add(control(Action.MANAGED_SETUP_REVIEW,action.label(),canEdit&&action.refusal().isBlank(),action.refusal().isBlank()?editReason:action.refusal(),false,action.id()));
+        }
         var aliases=manualAliases(server,instance);
         controls.add(control(Action.MANAGED_SHOW,"Show block site",true,"",false,""));
         if(aliases.size()==1) {

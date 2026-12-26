@@ -162,7 +162,9 @@ public final class CoreMenuCommands {
             for (String message : messages) source.sendFeedback(() -> Text.literal(message), false);
             String summary = "Game setup: assigned=" + assigned + "; stale=" + stale + ".";
             source.sendFeedback(() -> Text.literal(summary), false);
-            return stale == 0 ? 1 : 0;
+            var checks = SetupChecks.check(source.getServer());
+            for (var finding : checks.findings()) source.sendFeedback(() -> Text.literal(finding.severity() + " · " + finding.label() + ": " + finding.message()), false);
+            return stale == 0 && checks.ready() ? 1 : 0;
         } catch (IllegalArgumentException | IllegalStateException exception) { source.sendError(Text.literal(exception.getMessage())); return 0; }
     }
 
