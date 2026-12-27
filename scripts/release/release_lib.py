@@ -64,6 +64,8 @@ def controlled(root, relative):
 def notes(text):
     require(isinstance(text, str) and 0 < len(text.strip()) <= 60000, "Write a non-empty version changelog (at most 60,000 characters).")
     require(not INTERNAL_PROSE.search(text), "Release notes contain internal development or verification prose. Follow docs/RELEASE_NOTES.md; put evidence in docs/VERIFICATION.md.")
+    require(not re.search(r"\]\((?!https?://|#|mailto:)[^)]+\)", text),
+            "Public release notes need complete change text and absolute documentation links, not a relative-link wrapper.")
     return text.strip() + "\n"
 
 
@@ -89,15 +91,17 @@ def configuration(root, repository, project_override=""):
         require(bool(VERSION.fullmatch(core_version)) and props.get("core_dependency") == "=" + core_version,
                 "Companions must retain an exact matching Core build/runtime pin.")
         require(bool(SHA.fullmatch(config["core_source_ref"] or "")), "Pin core_source_ref to the immutable commit for the required Core version.")
-    changelog = controlled(root, config["changelog"].format(version=version))
-    require(changelog.is_file(), "The selected version needs its committed changelog.")
-    notes(changelog.read_text(encoding="utf-8"))
+    changelogs = {}
     for mc in TARGETS:
+        changelog = controlled(root, config["changelog"].format(version=version, minecraft=mc))
+        require(changelog.is_file(), "The selected version needs its committed changelog for Minecraft " + mc + ".")
+        notes(changelog.read_text(encoding="utf-8"))
+        changelogs[mc] = changelog
         target = properties(root / "versions" / mc / "gradle.properties")
         require(target.get("minecraft_version") == mc, "Minecraft target configuration differs from the release target.")
     return {"repository": repository, "mod": mod, "title": title, "project": identifier,
             "version": version, "core_version": core_version, "core_source_ref": config["core_source_ref"],
-            "changelog": changelog}
+            "changelogs": changelogs}
 
 
 def context(root, repository, ref, publishing=False, project_override=""):
@@ -169,7 +173,7 @@ def make_plan(root, repository, source_sha, mc, channel, output, project_overrid
     for path, kind in ((jar, "mod"), (sources, "sources")):
         shutil.copyfile(path, output / path.name)
         files.append({"name": path.name, "kind": kind, "bytes": path.stat().st_size, "hashes": hashes(path)})
-    (output / "CHANGELOG.md").write_text(notes(config["changelog"].read_text(encoding="utf-8")), encoding="utf-8")
+    (output / "CHANGELOG.md").write_text(notes(config["changelogs"][mc].read_text(encoding="utf-8")), encoding="utf-8")
     plan = {"schema": 1, **{k: config[k] for k in ("repository", "mod", "title", "project", "version", "core_version", "core_source_ref")},
             "source_sha": source_sha, "minecraft": mc, "channel": channel, "files": files,
             "tests": test_counts(root / "versions" / mc / "build/test-results/test")}

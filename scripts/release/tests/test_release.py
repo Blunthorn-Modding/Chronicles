@@ -305,6 +305,23 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ReleaseError):
                 notes(text)
 
+    def test_minecraft_specific_notes_keep_a_backport_short(self):
+        config_path = self.workspace.root / ".github/modrinth-release.json"
+        config = json.loads(config_path.read_text())
+        config["changelog"] = "docs/releases/{version}/mc-{minecraft}/CHANGELOG.md"
+        config_path.write_text(json.dumps(config))
+        expected = {"1.21.1": "Backport station and ecology fixes to Fabric 1.21.1.\n",
+                    "1.21.10": "- Add source Region selection in the editor.\n"}
+        for mc, text in expected.items():
+            path = self.workspace.changelog.parent / ("mc-" + mc) / "CHANGELOG.md"
+            path.parent.mkdir(); path.write_text(text)
+        self.workspace.git("add", "."); self.workspace.git("commit", "-m", "Target-specific public notes")
+        self.workspace.sha = self.workspace.git("rev-parse", "HEAD")
+        plans = self.workspace.plans()
+        self.assertEqual(expected, {p["minecraft"]: p["changelog"] for p in plans})
+        with self.assertRaisesRegex(ReleaseError, "relative-link wrapper"):
+            notes("See the [shared changelog](../CHANGELOG.md).")
+
 
 class ApiTests(unittest.TestCase):
     def test_get_retries_rate_limit_with_bounded_wait(self):
