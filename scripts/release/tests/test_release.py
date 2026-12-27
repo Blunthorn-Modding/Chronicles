@@ -276,6 +276,19 @@ class ReleaseTests(unittest.TestCase):
                 publish_all(api, plans)
             self.assertEqual([], api.created)
 
+    def test_journey_project_override_cannot_publish_into_core(self):
+        with tempfile.TemporaryDirectory() as root:
+            workspace = Workspace(root, "Blunthorn-Modding/Chronicles-Journey")
+            plans = workspace.plans(); api = FakeApi(plans)
+            api.target.update(id=CORE_PROJECT, slug="chronicles")
+            # Even an owner token with access to both projects cannot use the wrong destination.
+            for plan in plans:
+                plan["project"] = CORE_PROJECT
+            api.projects[CORE_PROJECT] = api.target
+            with self.assertRaisesRegex(ReleaseError, "cross-project"):
+                publish_all(api, plans)
+            self.assertEqual([], api.created)
+
     def test_core_release_has_no_companion_or_core_dependency_upload(self):
         with tempfile.TemporaryDirectory() as root:
             workspace = Workspace(root, CORE_REPOSITORY)

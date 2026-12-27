@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from release_lib import CORE_PROJECT, TARGETS, ReleaseError, require
+from release_lib import CORE_PROJECT, PROJECTS, TARGETS, ReleaseError, require
 
 FABRIC_API = "P7dR8mSH"
 
@@ -163,6 +163,9 @@ def publish_all(api, plans, sleep=time.sleep):
     require(len({(p["repository"], p["version"], p["project"], p["source_sha"], p["channel"]) for p in plans}) == 1,
             "Target artifacts do not belong to one coherent repository release.")
     target = project(api, plans[0]["project"])
+    expected_id, expected_slug = PROJECTS[plans[0]["repository"]][2:]
+    require(target["id"] == expected_id if expected_id else target["slug"] == expected_slug,
+            "Resolved Modrinth project does not belong to this repository; no cross-project release is allowed.")
     voice = project(api, "simple-voice-chat")
     prepared = []
     # Preflight every target and dependency before the first non-transactional upload.
