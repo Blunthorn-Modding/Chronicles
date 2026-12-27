@@ -1,0 +1,187 @@
+name: Reusable independent Modrinth release
+
+on:
+  workflow_call:
+    inputs:
+      source_ref:
+        type: string
+        required: true
+      automation_ref:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        default: false
+      channel:
+        type: string
+        default: beta
+      project_override:
+        type: string
+        default: ''
+    secrets:
+      MODRINTH_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      source_sha: ${{ steps.context.outputs.source_sha }}
+      minecraft: ${{ steps.context.outputs.minecraft }}
+      version: ${{ steps.context.outputs.version }}
+      project: ${{ steps.context.outputs.project }}
+      core_version: ${{ steps.context.outputs.core_version }}
+      core_source_ref: ${{ steps.context.outputs.core_source_ref }}
+    steps:
+      - name: Require immutable automation
+        env:
+          AUTOMATION_REF: ${{ inputs.automation_ref }}
+        run: '[[ "$AUTOMATION_REF" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Blunthorn-Modding/Chronicles
+          ref: ${{ inputs.automation_ref }}
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source_ref }}
+          path: project
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test release logic without publication credentials
+        run: python3 -m unittest discover -s automation/scripts/release/tests -v
+      - name: Validate source, version notes and publication intent
+        id: context
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+          PUBLISH: ${{ inputs.publish }}
+          PROJECT_OVERRIDE: ${{ inputs.project_override }}
+        run: >-
+          python3 automation/scripts/release/release.py context --root project
+          --repository "$REPOSITORY" --ref "$SOURCE_REF" --publish "$PUBLISH"
+          --project "$PROJECT_OVERRIDE"
+
+  build:
+    needs: context
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        minecraft: ${{ fromJSON(needs.context.outputs.minecraft) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MINECRAFT: ${{ matrix.minecraft }}
+      CORE_VERSION: ${{ needs.context.outputs.core_version }}
+      CORE_SOURCE_REF: ${{ needs.context.outputs.core_source_ref }}
+    steps:
+      - name: Use a temporary dependency repository
+        run: printf 'ORG_GRADLE_PROJECT_chronicle_maven_url=file://%s/chronicle-maven/\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Blunthorn-Modding/Chronicles
+          ref: ${{ inputs.automation_ref }}
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.context.outputs.source_sha }}
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.context.outputs.core_source_ref != ''
+        with:
+          repository: Blunthorn-Modding/Chronicles
+          ref: ${{ needs.context.outputs.core_source_ref }}
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          dependency-graph: disabled
+          build-scan-publish: false
+      - name: Compile the pinned Core dependency only
+        if: needs.context.outputs.core_source_ref != ''
+        run: |
+          python3 automation/scripts/release/release.py verify-core --root core --version "$CORE_VERSION" --ref "$CORE_SOURCE_REF"
+          bash core/gradlew -p core --no-daemon --no-parallel --max-workers=1 -Dorg.gradle.jvmargs=-Xmx2G ":$MINECRAFT:publishMavenJavaPublicationToWorkspaceRepository"
+      - name: Build and test this mod
+        run: |
+          python3 project/scripts/verify_source_tracking.py
+          bash project/gradlew -p project --no-daemon --no-parallel --max-workers=1 -Dorg.gradle.jvmargs=-Xmx2G ":$MINECRAFT:build"
+      - name: Prepare validated target artifacts
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ needs.context.outputs.source_sha }}
+          PROJECT: ${{ needs.context.outputs.project }}
+          CHANNEL: ${{ inputs.channel }}
+        run: >-
+          python3 automation/scripts/release/release.py plan --root project
+          --repository "$REPOSITORY" --source-sha "$SOURCE_SHA"
+          --minecraft "$MINECRAFT" --channel "$CHANNEL" --project "$PROJECT"
+          --output "dist/$MINECRAFT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modrinth-${{ matrix.minecraft }}
+          path: dist/${{ matrix.minecraft }}/
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: java-test-results-${{ matrix.minecraft }}
+          path: project/versions/${{ matrix.minecraft }}/build/reports/tests/
+          retention-days: 14
+
+  publish:
+    if: inputs.publish
+    needs: [context, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: modrinth-publish-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Blunthorn-Modding/Chronicles
+          ref: ${{ inputs.automation_ref }}
+          path: automation
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: modrinth-*
+          path: bundles
+      - name: Publish this repository's two Minecraft versions
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ needs.context.outputs.source_sha }}
+          VERSION: ${{ needs.context.outputs.version }}
+          CORE_VERSION: ${{ needs.context.outputs.core_version }}
+          PROJECT: ${{ needs.context.outputs.project }}
+          CHANNEL: ${{ inputs.channel }}
+        run: >-
+          python3 automation/scripts/release/release.py publish --artifacts bundles
+          --repository "$REPOSITORY" --source-sha "$SOURCE_SHA" --version "$VERSION"
+          --core-version "$CORE_VERSION" --project "$PROJECT" --channel "$CHANNEL"
+          --output receipts/modrinth.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modrinth-publication-receipts
+          path: receipts/
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true

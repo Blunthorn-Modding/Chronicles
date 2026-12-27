@@ -20,6 +20,8 @@ The public character card's optional pronouns appear below the player's nameplat
 
 Companion repositories: [The Last Council](https://github.com/Blunthorn-Modding/Chronicles-The-Last-Council), [The Quiet Below](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below), and [Journey](https://github.com/Blunthorn-Modding/Chronicles-Journey). Historical design and migration notes are indexed in [`docs/README.md`](docs/README.md).
 
+[Automated releases](docs/AUTOMATED_RELEASES.md): publish this mod independently for both Minecraft targets. [Release-note guidelines](docs/RELEASE_NOTES.md).
+
 [Contribution workflow](CONTRIBUTING.md): use pull requests into `main` and delete merged branches.
 
 ## Multi-version development
