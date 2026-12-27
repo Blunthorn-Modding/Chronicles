@@ -111,11 +111,12 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
           dependency-graph: disabled
           build-scan-publish: false
-      - name: Compile the pinned Core dependency only
+      - name: Stage both pinned Core dependency targets
         if: needs.context.outputs.core_source_ref != ''
         run: |
           python3 automation/scripts/release/release.py verify-core --root core --version "$CORE_VERSION" --ref "$CORE_SOURCE_REF"
-          bash core/gradlew -p core --no-daemon --no-parallel --max-workers=1 -Dorg.gradle.jvmargs=-Xmx2G ":$MINECRAFT:publishMavenJavaPublicationToWorkspaceRepository"
+          # Loom configures both subprojects even when the companion builds one target.
+          bash core/gradlew -p core --no-daemon --no-parallel --max-workers=1 -Dorg.gradle.jvmargs=-Xmx2G publishMavenJavaPublicationToWorkspaceRepository
       - name: Build and test this mod
         run: |
           python3 project/scripts/verify_source_tracking.py
