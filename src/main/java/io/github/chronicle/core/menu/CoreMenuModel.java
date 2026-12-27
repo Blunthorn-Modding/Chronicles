@@ -32,7 +32,8 @@ public final class CoreMenuModel {
         SESSION_PREPARE_REPLAY,
         // Append-only: network action ordinals are compatibility-sensitive.
         SITE_SUBTYPE_UPDATE, DEATH_POLICY_SET, DEATH_RESTORE,
-        DEATH_RULE_NEW, DEATH_RULE_EDIT, DEATH_RULE_SAVE, DEATH_RULE_MOVE, DEATH_RULE_DELETE
+        DEATH_RULE_NEW, DEATH_RULE_EDIT, DEATH_RULE_SAVE, DEATH_RULE_MOVE, DEATH_RULE_DELETE,
+        MANAGED_SETUP_REVIEW, MANAGED_SETUP_CONFIRM, MANAGED_SETUP_CANCEL
     }
     public record Entry(String id, String label, String description, String kind, String reference, long revision) {
         public Entry { text(id,320);text(label,160);text(description,2048);text(kind,32);text(reference,160);if(revision<0)throw new IllegalArgumentException("Invalid revision"); }

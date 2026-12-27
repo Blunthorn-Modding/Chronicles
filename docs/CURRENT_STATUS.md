@@ -1,13 +1,10 @@
-# Core 0.4.1 status
+# Core 0.4.2 status
 
-## Minecraft 1.21.1 and 1.21.10 targets
+## Minecraft 1.21.1 and 1.21.10
 
-The multi-version build now checks both Fabric targets with one shared mod version. See [the layout and commands](MULTIVERSION.md). The 1.21.10 gameplay classes remain byte-identical to the 22 December release. The 1.21.1 port passed its ordinary Java suite, native synthetic character-card UI, all mixin-target class loads and combined online-mode server startup with each campaign selected. The optional FancyMenu/SpiffyHUD stack also initialized in the native client.
+Core 0.4.2 supplies shared setup checks, single-subtype Region commands, reviewed physical Block-site setup actions, indexing confirmation warnings and room for the shipped combined mechanics profile. Menu protocol v14 requires matching client/server Core builds. The release set is Core/Council 0.4.2, Quiet Below 0.2.2 and Journey 0.1.2 with exact Core 0.4.2 dependencies. Both targets use the same mod version and remain separate artifacts.
 
-The 1.21.1 release record is `reports/mc-1.21.1-2026-12-23/REVIEW.md` in the parent workspace. This verification does not replace full multiplayer campaign, production-map, cross-world travel or live voice acceptance on 1.21.1. Existing detailed gameplay evidence below applies to its recorded Minecraft version.
-
-
-Core is the shared Fabric runtime for Chronicle campaigns. The current source baseline is on `main`; source changes go through pull requests. The matching Modrinth preparation uses Core 0.4.1, Council 0.4.1, Quiet Below 0.2.1 and Journey 0.1.1, with exact Core 0.4.1 requirements on clients and servers.
+The gameplay candidate passed the both-target Java suites and 72 native checks, including Quiet Below map setup and companion compatibility. Final release verification is recorded under `reports/map-setup-release-2026-12-26/` in the parent workspace. No installed world or released artifact is upgraded by merging source. Existing historical verification remains in [VERIFICATION.md](VERIFICATION.md).
 
 ## Implemented shared tools
 
@@ -20,7 +17,14 @@ Core is the shared Fabric runtime for Chronicle campaigns. The current source ba
 - Companion-owned setup screens, Region subtype controls and revision-checked typed chest binding APIs.
 - Optional public pronouns on a separate in-world nameplate line.
 
-## Changes in 0.4.1
+## Changes in 0.4.2
+
+- Opt-in companion checks in Game setup and `/chronicle setup check`.
+- Region subtype commands and reviewed actions on physical Block sites.
+- Campaign-owned confirmation warnings, with existing constructor/API shapes retained.
+- A bounded 32-tool registry for all shipped mechanics together; menu pagination stays unchanged.
+
+## Historical changes in 0.4.1
 
 - [Death](DEATH_AND_RESPAWN.md) adds an ordered rule editor with dynamic damage causes, contextual conditions and run-owned death records. Core retains the ordinary respawn default.
 
@@ -40,4 +44,4 @@ Editable book and loot catalogs can retain entries when the same server configur
 
 Core tools and companion compatibility have automated coverage. Final native UI, information-boundary, multiplayer/voice and production-map acceptance still belongs to each real campaign. Companion geography, narrative content and balance are not missing Core engines. Journey's implementation is owned by its separate repository; historical references calling it future work are superseded.
 
-See [verification](VERIFICATION.md), the [backlog](BACKLOG.md), [release notes](releases/0.4.1/CHANGELOG.md) and [release upload guide](releases/0.4.1/PUBLISHING.md). Older milestone notes are retained as dated history; moved companion documents link to their owning repositories.
+See [verification](VERIFICATION.md), the [backlog](BACKLOG.md), [release notes](releases/0.4.2/CHANGELOG.md) and [release upload guide](releases/0.4.2/PUBLISHING.md). Older milestone notes are retained as dated history; moved companion documents link to their owning repositories.

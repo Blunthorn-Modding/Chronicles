@@ -16,10 +16,13 @@ import java.util.function.Function;
  * Core owns registration, UI transport and guard enforcement; tools own their state and effects.
  */
 public final class GameSetupTools {
-    public static final int MAX_TOOLS = 16;
+    // Core and the three shipped companions together exceed sixteen registrations.
+    // Menu transport remains paginated independently at twelve entries per page.
+    public static final int MAX_TOOLS = 32;
     public static final int MAX_VERBS = 12;
     private static final Map<String, Tool> TOOLS = new LinkedHashMap<>();
     private static final java.util.Set<String> PRESENTED_WITHIN = new java.util.HashSet<>();
+    private static final Map<String, Function<ServerCommandSource, String>> CONFIRMATIONS = new LinkedHashMap<>();
     private static boolean frozen;
     private static boolean finishing;
     private static final java.util.List<Runnable> FINALIZERS=new java.util.ArrayList<>();
@@ -51,6 +54,20 @@ public final class GameSetupTools {
         tool(parent);
         for(String child:children){tool(child);if(child.equals(parent)||PRESENTED_WITHIN.contains(parent))throw new IllegalArgumentException("Invalid consolidated game setup presentation");}
         PRESENTED_WITHIN.addAll(children);
+    }
+    /** Optional warning in the existing confirmation; no change to Tool or Verb constructors. */
+    public static synchronized void registerConfirmation(String toolId, String verbId, Function<ServerCommandSource, String> warning) {
+        if (frozen) throw new IllegalStateException("Game setup registration is frozen.");
+        tool(toolId).verb(verbId);
+        if (CONFIRMATIONS.size() >= MAX_TOOLS * MAX_VERBS || CONFIRMATIONS.putIfAbsent(toolId + "\n" + verbId, Objects.requireNonNull(warning)) != null)
+            throw new IllegalArgumentException("Duplicate or excessive tool confirmation.");
+    }
+    public static String confirmation(ServerCommandSource source, String toolId, String verbId) {
+        requireServerThread(source);
+        var provider = CONFIRMATIONS.get(toolId + "\n" + verbId);
+        String warning = provider == null ? "" : Objects.requireNonNull(provider.apply(source));
+        text(warning, 512, "confirmation warning");
+        return warning;
     }
     public static synchronized Optional<Tool> get(String id) { return Optional.ofNullable(TOOLS.get(id)); }
 

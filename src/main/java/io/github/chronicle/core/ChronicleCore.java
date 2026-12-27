@@ -140,6 +140,12 @@ public final class ChronicleCore implements ModInitializer {
         io.github.chronicle.core.server.EventHistoryTools.register();
         io.github.chronicle.core.server.Departures.register();
         io.github.chronicle.core.server.SiteSubtypes.registerBuiltins();
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            io.github.chronicle.core.server.SetupChecks.freeze();
+            io.github.chronicle.core.server.ManagedBlockSetup.freeze();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(io.github.chronicle.core.server.ManagedBlockSetup::stop);
+        io.github.chronicle.core.server.ServerDisconnects.register((handler, server) -> io.github.chronicle.core.server.ManagedBlockSetup.discard(handler.player.getCommandSource()));
         io.github.chronicle.core.server.RegionAuthoringWorkflow.register();
         io.github.chronicle.core.server.AuthorSelectionTools.register();
         AutomaticPlayerSpawns.register();

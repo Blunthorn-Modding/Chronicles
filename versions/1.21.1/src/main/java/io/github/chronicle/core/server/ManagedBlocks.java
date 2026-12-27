@@ -195,6 +195,16 @@ public final class ManagedBlocks {
         runtime.verifications.addLast(ticket.id());
     }
 
+    /** Presentation of existing policy guards; mutations still recheck at their service boundary. */
+    public static String authoringProblem(MinecraftServer server, String siteId) {
+        requireThread(server);
+        for (PlacementPolicy policy : POLICIES.values()) {
+            String reason = policy.protectsAuthoringSite(server, siteId);
+            if (reason != null) return reason;
+        }
+        return null;
+    }
+
     static void checkAuthoringMutation(MinecraftServer server, AuthoringSite existing, AuthoringSite proposed) {
         String id = existing != null ? existing.id() : proposed == null ? null : proposed.id();
         if (id == null) return;

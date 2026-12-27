@@ -385,6 +385,12 @@ public final class CoreMenuScreen extends Screen {
             }, () -> { client.setScreen(this); request(Action.REFRESH, state.page(), detailId(), "", state.index(), state.filter(), "", false); }));
             return;
         }
+        if(receivedFor==Action.MANAGED_SETUP_REVIEW&&updated.success()){
+            confirmation=new Confirmation("Block setup",updated.message(),updated.token(),
+                    ()->request(Action.MANAGED_SETUP_CONFIRM,state.page(),detailId(),"",state.index(),state.filter(),"",false),
+                    ()->request(Action.MANAGED_SETUP_CANCEL,state.page(),detailId(),"",state.index(),state.filter(),"",false));
+            clearAndInit();return;
+        }
         if(receivedFor==Action.REGION_SAVE_REVIEW&&updated.success()){
             confirmation=new Confirmation("Save changed Region bounds",updated.message(),updated.token(),
                     ()->request(Action.REGION_SAVE,state.page(),detailId(),"",state.index(),state.filter(),"",false));
@@ -569,7 +575,7 @@ public final class CoreMenuScreen extends Screen {
             wrapped(confirmation.body(), layout.content().x(), top + 21, layout.content().width(), 0xFFCCCCCC,
                     Math.max(2, (layout.bodyBottom() - top - 47) / 10));
             int confirmationY = Math.max(top + 42, layout.bodyBottom() - 18);
-            button("Cancel", layout.content().x(), confirmationY, 80, () -> { confirmation = null; if (state.picker() != null) request(Action.REFRESH, state.page(), detailId(), "", state.index(), state.filter(), "", false); else clearAndInit(); }, "Return without applying this change", true);
+            button("Cancel", layout.content().x(), confirmationY, 80, () -> { Confirmation cancelled=confirmation; confirmation = null; cancelled.cancel().run(); if (state.picker() != null) request(Action.REFRESH, state.page(), detailId(), "", state.index(), state.filter(), "", false); else clearAndInit(); }, "Return without applying this change", true);
             button("Confirm: " + confirmation.title(), layout.content().x() + 86, confirmationY, Math.max(1, layout.content().width() - 86), () -> {
                 Confirmation staged = confirmation; confirmation = null;
                 if (staged.token() != state.token()) { notice = "The server state changed. Review the action again."; clearAndInit(); return; }
@@ -984,7 +990,7 @@ public final class CoreMenuScreen extends Screen {
         if (control.action() == Action.SITE_SUBTYPES_OPEN) {
             request(control.action(), state.page(), detailId(), "", state.index(), state.filter(), "", false); return;
         }
-        if (control.action() == Action.SITE_SUBTYPE_UPDATE) {
+        if (control.action() == Action.SITE_SUBTYPE_UPDATE || control.action() == Action.MANAGED_SETUP_REVIEW) {
             request(control.action(), state.page(), detailId(), control.input(), state.index(), state.filter(), "", false); return;
         }
         if (control.action() == Action.DEPARTURE_NEW || control.action() == Action.DEPARTURE_EDIT) {
@@ -1528,7 +1534,7 @@ public final class CoreMenuScreen extends Screen {
             Page page = state.page(); int index = state.index(); String filter = state.filter();
             Runnable send = () -> { if (!GameSetupClientActions.open(this, id, verb)) request(Action.TOOL_ACTION, page, id, verb, index, filter, "", false); };
             if (!control.confirm()) { send.run(); return; }
-            confirmation = new Confirmation(control.label(), "Target: " + blank(state.detail().title(), id) + "\nApply this game setup tool action.", state.token(), send);
+            confirmation = new Confirmation(control.label(), "Target: " + blank(state.detail().title(), id) + "\nApply this game setup tool action." + (control.reason().isBlank()?"":"\n"+control.reason()), state.token(), send);
             clearAndInit();
             return;
         }
@@ -1871,7 +1877,9 @@ public final class CoreMenuScreen extends Screen {
     }
     private static String next(String value, String... values) { for (int i = 0; i < values.length; i++) if (values[i].equals(value)) return values[(i + 1) % values.length]; return values[0]; }
     private static String blank(String value, String fallback) { return value == null || value.isBlank() ? fallback : value; }
-    private record Confirmation(String title, String body, long token, Runnable execute) { }
+    private record Confirmation(String title, String body, long token, Runnable execute, Runnable cancel) {
+        Confirmation(String title,String body,long token,Runnable execute){this(title,body,token,execute,()->{});}
+    }
     private record PendingPicker(Action action, String id, String kind) { }
     private enum LimitDialogStage { NONE, LOADING, CHOOSE, EDIT, STALE, ERROR }
     private String debugLabel() { return "Debug: " + (debug ? "on" : "off"); }
