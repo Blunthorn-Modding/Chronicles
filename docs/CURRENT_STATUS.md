@@ -1,5 +1,7 @@
 # Core 0.4.2 status
 
+Core 0.4.3 combines responsive saved Region operations, character names in Tab, smaller pronoun labels and the Minecraft 1.21.1 Debug shovel fix. Release verification is recorded under `reports/full-release-2026-12-28/` in the parent workspace.
+
 ## Minecraft 1.21.1 and 1.21.10
 
 Core 0.4.2 supplies shared setup checks, single-subtype Region commands, reviewed physical Block-site setup actions, indexing confirmation warnings and room for the shipped combined mechanics profile. Menu protocol v14 requires matching client/server Core builds. The release set is Core/Council 0.4.2, Quiet Below 0.2.2 and Journey 0.1.2 with exact Core 0.4.2 dependencies. Both targets use the same mod version and remain separate artifacts.
