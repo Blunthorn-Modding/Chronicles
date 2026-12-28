@@ -46,6 +46,7 @@
     "VoiceRoomPlayerManagerMixin"
   ],
   "client": [
+    "CharacterPlayerListNameMixin",
     "ExpandedFoodHudMixin",
     "PlayerPronounStateMixin",
     "PlayerPronounRendererMixin",

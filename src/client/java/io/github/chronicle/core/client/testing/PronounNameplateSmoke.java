@@ -20,6 +20,7 @@ import net.minecraft.client.util.ScreenshotRecorder;
 
 /** Opt-in real two-client nameplate probe, restricted to a marked disposable localhost fixture. */
 public final class PronounNameplateSmoke {
+    private static final boolean TAB = System.getenv("CHRONICLE_TAB_NAMES_SMOKE") != null;
     private static PronounNameplateSmoke instance;
     private static final UUID SUBJECT = UUID.nameUUIDFromBytes("OfflinePlayer:PronounSubject".getBytes(StandardCharsets.UTF_8));
     private final Path output;
@@ -27,6 +28,7 @@ public final class PronounNameplateSmoke {
     private final long deadline = System.nanoTime() + 240_000_000_000L;
     private boolean connecting, finished, capturing;
     private String sent = "", completed = "", observedPronouns = "", observedName = "";
+    private String tabObservation = "";
     private boolean observedVisible;
     private int observedFrames, stableTicks;
 
@@ -80,6 +82,7 @@ public final class PronounNameplateSmoke {
             String phase = Files.readString(output.resolve("phase.txt")).strip();
             if (phase.equals("stop")) { finished = true; client.scheduleStop(); return; }
             if (subject) { sendProfile(phase); return; }
+            if (TAB) { tab(client, phase); return; }
             client.options.hudHidden = phase.equals("hud");
             if (phase.equals(completed) || capturing || client.player == null || observedFrames == 0) return;
             String expected = switch (phase) { case "initial" -> "they/them"; case "edit" -> "she/her"; case "clear" -> ""; default -> "he/him"; };
@@ -106,12 +109,51 @@ public final class PronounNameplateSmoke {
         } catch (Exception failure) { fail(client, failure); }
     }
 
+    private void tab(MinecraftClient client, String phase) throws Exception {
+        if (phase.equals(completed) || capturing || client.player == null) return;
+        client.options.playerListKey.setPressed(true);
+        var entry = client.getNetworkHandler().getPlayerListEntry(SUBJECT);
+        var ownEntry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        if (entry == null || ownEntry == null) return;
+        if (phase.equals("custom")) entry.setDisplayName(net.minecraft.text.Text.literal("External list label"));
+        else if (completed.equals("custom")) entry.setDisplayName(null);
+        var label = client.inGameHud.getPlayerListHud().getPlayerName(entry);
+        String base = phase.equals("fallback") ? "PronounSubject" : phase.equals("initial") ? "Rowan Vale" : "Eira North";
+        boolean crew = java.util.Set.of("team", "team_edit", "spectator", "normal", "far").contains(phase);
+        String expected = phase.equals("custom") ? "External list label" : crew ? (phase.equals("team") ? "[Crew] " : "[Captain] ") + base + " *" : base;
+        int expectedColor = crew ? (phase.equals("team") ? net.minecraft.util.Formatting.AQUA : net.minecraft.util.Formatting.GOLD).getColorValue() : -1;
+        int color = label.getStyle().getColor() == null ? -1 : label.getStyle().getColor().getRgb();
+        var result = new JsonObject(); result.addProperty("phase", phase);
+        result.addProperty("tabName", label.getString()); result.addProperty("expected", expected);
+        result.addProperty("cachedName", Profiles.clientDisplayName(SUBJECT, net.minecraft.text.Text.empty()).getString());
+        result.addProperty("color", color); result.addProperty("italic", label.getStyle().isItalic());
+        result.addProperty("entityPresent", client.world.getPlayerByUuid(SUBJECT) != null);
+        String observation = result.toString();
+        if (!observation.equals(tabObservation)) { Files.writeString(output.resolve("tab-observed.json"), observation); tabObservation = observation; }
+        boolean matches = label.getString().equals(expected) && color == expectedColor
+                && label.getStyle().isItalic() == phase.equals("spectator")
+                && client.inGameHud.getPlayerListHud().getPlayerName(ownEntry).getString().equals("PronounObserver")
+                && (!phase.equals("far") || client.world.getPlayerByUuid(SUBJECT) == null);
+        stableTicks = matches ? stableTicks + 1 : 0;
+        if (stableTicks < 15) return;
+        capturing = true;
+        String name = phase + ".png";
+        ScreenshotRecorder.saveScreenshot(output.toFile(), name, client.getFramebuffer(), 1, ignored -> client.execute(() -> {
+            try {
+                if (!Files.isRegularFile(output.resolve("screenshots").resolve(name))) throw new IllegalStateException("Screenshot missing");
+                result.addProperty("result", "PASS");
+                Files.writeString(output.resolve(phase + ".json"), result.toString());
+                completed = phase; stableTicks = 0; capturing = false;
+            } catch (Exception failure) { fail(client, failure); }
+        }));
+    }
+
     private void sendProfile(String phase) {
         if (phase.equals(sent) || !ClientPlayNetworking.canSend(ProfilePayloads.Save.ID)) return;
         int revision = switch (phase) { case "initial" -> 0; case "edit" -> 1; case "clear" -> 2; case "restore" -> 3; default -> -1; };
         if (revision < 0) return;
         String value = switch (phase) { case "initial" -> "they/them"; case "edit" -> "she/her"; case "clear" -> ""; default -> "he/him"; };
-        ClientPlayNetworking.send(new ProfilePayloads.Save(revision, "Rowan Vale", value, "Public nameplate test card."));
+        ClientPlayNetworking.send(new ProfilePayloads.Save(revision, TAB && !phase.equals("initial") ? "Eira North" : "Rowan Vale", value, "Public nameplate test card."));
         sent = phase;
     }
 
