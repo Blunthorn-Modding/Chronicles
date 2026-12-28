@@ -12,12 +12,14 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerPronounRendererMixin {
+    @Unique private static final float chronicle$PRONOUN_SCALE = 30f / 70f;
     @Inject(method = "updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V", at = @At("TAIL"))
     private void chronicle$copyPronouns(PlayerLikeEntity player, PlayerEntityRenderState state, float tickProgress, CallbackInfo ci) {
         ((PronounRenderState) state).chronicle$pronouns(player instanceof PlayerEntity ? Profiles.clientPronouns(player.getUuid()) : "");
@@ -32,7 +34,18 @@ public abstract class PlayerPronounRendererMixin {
         boolean visible = state.displayName != null && state.nameLabelPos != null && !pronouns.isEmpty();
         io.github.chronicle.core.client.testing.PronounNameplateSmoke.observe(state, pronouns, visible);
         if (!visible) return;
-        queue.submitLabel(matrices, state.nameLabelPos.add(0, -9 * 1.15 * 0.025, 0), state.extraEars ? -10 : 0,
-                Text.literal(pronouns).formatted(Formatting.GRAY), !state.sneaking, state.light, state.squaredDistanceToCamera, camera);
+        var anchor = state.nameLabelPos.add(0, -9 * 1.15 * 0.025, 0);
+        matrices.push();
+        try {
+            // Anchor first so shrinking the text cannot move it into the main name.
+            // submitLabel adds its own half-block offset; cancel that after anchoring.
+            matrices.translate(anchor.x, anchor.y + 0.5, anchor.z);
+            matrices.scale(chronicle$PRONOUN_SCALE, chronicle$PRONOUN_SCALE, chronicle$PRONOUN_SCALE);
+            queue.submitLabel(matrices, new net.minecraft.util.math.Vec3d(0, -0.5, 0),
+                    state.extraEars ? Math.round(-10f / chronicle$PRONOUN_SCALE) : 0,
+                    Text.literal(pronouns).formatted(Formatting.GRAY), !state.sneaking, state.light, state.squaredDistanceToCamera, camera);
+        } finally {
+            matrices.pop();
+        }
     }
 }
