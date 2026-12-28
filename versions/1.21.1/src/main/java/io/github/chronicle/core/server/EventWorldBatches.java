@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 public final class EventWorldBatches {
     public static final String HOLD="chronicle_core:event-world";
     private static final String PARENT_HOLD="chronicle_core:events",CONTENT_HOLD="chronicle_core:chests";
-    private static final int BUDGET=256,CHECKPOINT_CELLS=4096;
+    private static final int CHECKPOINT_CELLS=4096;
     private static final long MAX_DECODED=64L*1024*1024;
     private static final Map<MinecraftServer,Runtime> WORLDS=new IdentityHashMap<>();
     private static boolean registered;
@@ -137,13 +137,14 @@ public final class EventWorldBatches {
         return new Preparation(id,actor,targets,eligible,ready,refused,ChestAuthoring.service(server).state().revision(),cells,chunks.size(),decoded);
     }
 
-    private static void tick(MinecraftServer server){Runtime runtime=WORLDS.get(server);if(runtime==null||!runtime.ready)return;try{if(runtime.preparation!=null)prepareTick(server,runtime);else if(runtime.applying!=null)applyTick(server,runtime);}catch(Exception failure){if(runtime.preparation!=null)refusePreparation(server,runtime,failure);else stopApplying(server,runtime,failure);}}
+    private static void tick(MinecraftServer server){Runtime r=WORLDS.get(server);if(r==null||!r.ready||r.preparation==null&&r.applying==null||AreaPerformanceMetrics.suspended)return;long started=AreaPerformanceMetrics.start();String phase=r.preparation!=null?(r.preparation.verifying?"prepareVerify":"captureBefore"):r.applying.entry.step().name();try(var scope=(r.preparation!=null?r.preparation.blockStates:r.applying.blockStates).open(server)){tickWork(server);}finally{AreaPerformanceMetrics.finish(phase,started);}}
+    private static void tickWork(MinecraftServer server){Runtime runtime=WORLDS.get(server);if(runtime==null||!runtime.ready)return;try{if(runtime.preparation!=null)prepareTick(server,runtime);else if(runtime.applying!=null)applyTick(server,runtime);}catch(Exception failure){if(runtime.preparation!=null)refusePreparation(server,runtime,failure);else stopApplying(server,runtime,failure);}}
 
     private static void prepareTick(MinecraftServer server,Runtime runtime)throws Exception{
         Preparation preparation=runtime.preparation;if(!preparation.eligible.getAsBoolean())throw new IllegalStateException("Event conditions changed during Region review.");WorldAreaOperations.closeContainers(server);
         PreparationTarget target=preparation.targets.get(preparation.target);validateTarget(server,target.area,target.change.snapshot());ServerWorld world=WorldAreaOperations.world(server,target.bounds);WorldAreaOperations.loaded(world,target.bounds);WorldAreaOperations.clearOfPlayers(world,target.bounds,Set.of());AreaWorldPolicies.validate(server,target.bounds);
-        int end=Math.min(target.bounds.cells(),preparation.cursor+BUDGET);
-        for(;preparation.cursor<end;preparation.cursor++){
+        preparation.progress.show(server,HOLD,(preparation.verifying?"Rechecking terrain":"Checking terrain")+" (Region "+(preparation.target+1)+"/"+preparation.targets.size()+")",preparation.cursor,target.bounds.cells(),0);var work=AreaWorkBudget.begin();int end=target.bounds.cells();
+        for(;preparation.cursor<end&&work.next();preparation.cursor++){
             BlockPos pos=WorldAreaOperations.position(target.bounds,preparation.cursor);AreaCell live=AreaChanges.captureCell(server,world,pos,target.bounds,false);
             if(preparation.verifying){if(!target.before.cell(preparation.cursor).equals(live))throw new IllegalStateException("Event Region changed during review at "+pos.toShortString()+".");}
             else{AreaCell after=target.after.cell(preparation.cursor);WorldAreaOperations.validateSavedCell(server,world,pos,after);AreaWorldPolicies.validateCell(world,pos,live,after);target.capture(preparation.cursor,live);inspectCell(server,preparation,target,pos,live,after);}
@@ -169,14 +170,14 @@ public final class EventWorldBatches {
         requireAllowedHolds(server);
         WorldAreaOperations.closeContainers(server);
         if(applying.entry.phase()==EventBatchFiles.Phase.TERRAIN_SAVED||applying.entry.step()==EventBatchFiles.Step.COMMIT){commitMetadata(server,runtime,applying);return;}
-        ApplyTarget target=applying.targets.get(applying.entry.target());validateApplyTarget(server,target);int cursor=applying.entry.cursor(),end=Math.min(target.target.bounds().cells(),cursor+BUDGET);EventBatchFiles.Step step=applying.entry.step();
-        for(;cursor<end;cursor++){
+        ApplyTarget target=applying.targets.get(applying.entry.target());validateApplyTarget(server,target);var work=AreaWorkBudget.begin();int previousCursor=applying.entry.cursor(),cursor=previousCursor,end=target.target.bounds().cells();EventBatchFiles.Step step=applying.entry.step();applying.progress.show(server,HOLD,(step==EventBatchFiles.Step.WRITE?"Changing blocks":step==EventBatchFiles.Step.PREVERIFY?"Checking recovery data":"Verifying result")+" (Region "+(applying.entry.target()+1)+"/"+applying.targets.size()+")",cursor,target.target.bounds().cells(),applying.changed);
+        for(;cursor<end&&work.next();cursor++){
             BlockPos pos=WorldAreaOperations.position(target.target.bounds(),cursor);AreaCell live=AreaChanges.captureCell(server,target.world,pos,target.target.bounds(),false);AreaRecovery.CellStatus status=target.classify(cursor,live);
-            if(step==EventBatchFiles.Step.WRITE){if(status==AreaRecovery.CellStatus.CONFLICT)throw new ConflictException("Conflicting Event Region cell at "+pos.toShortString()+"; exact evidence retained.");if(status==AreaRecovery.CellStatus.BEFORE){AreaWorldPolicies.validateCell(target.world,pos,live,target.after.cell(cursor));WorldAreaOperations.writeCell(server,target.world,pos,target.after.cell(cursor));if(!AreaChanges.captureCell(server,target.world,pos,target.target.bounds(),false).equals(target.after.cell(cursor)))throw new ConflictException("Event Region write did not match at "+pos.toShortString()+".");}}
+            if(step==EventBatchFiles.Step.WRITE){if(status==AreaRecovery.CellStatus.CONFLICT)throw new ConflictException("Conflicting Event Region cell at "+pos.toShortString()+"; exact evidence retained.");if(status==AreaRecovery.CellStatus.BEFORE){AreaWorldPolicies.validateCell(target.world,pos,live,target.after.cell(cursor));WorldAreaOperations.writeCell(server,target.world,pos,target.after.cell(cursor));work.wrote();applying.changed++;if(!AreaChanges.captureCell(server,target.world,pos,target.target.bounds(),false).equals(target.after.cell(cursor)))throw new ConflictException("Event Region write did not match at "+pos.toShortString()+".");}}
             else if(status==AreaRecovery.CellStatus.CONFLICT||step!=EventBatchFiles.Step.PREVERIFY&&status!=AreaRecovery.CellStatus.AFTER)throw new ConflictException("Conflicting Event Region cell at "+pos.toShortString()+"; exact evidence retained.");
         }
         applying.entry=new EventBatchFiles.Entry(applying.entry.id(),applying.entry.planSha256(),applying.entry.phase(),step,applying.entry.target(),cursor,applying.entry.detail(),Instant.now().toString());
-        if(cursor<target.target.bounds().cells()){if(cursor%CHECKPOINT_CELLS==0)publish(runtime,applying.entry);return;}
+        if(cursor<target.target.bounds().cells()){if(cursor/CHECKPOINT_CELLS>previousCursor/CHECKPOINT_CELLS)publish(runtime,applying.entry);return;}
         advance(server,runtime,applying);
     }
 
@@ -184,12 +185,12 @@ public final class EventWorldBatches {
         EventBatchFiles.Entry entry=applying.entry;int target=entry.target();
         switch(entry.step()){
             case PREVERIFY->{if(target+1<applying.targets.size())entry=entry.at(EventBatchFiles.Phase.PREPARED,EventBatchFiles.Step.PREVERIFY,target+1,0,"");else entry=entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.WRITE,0,0,"");}
-            case WRITE->entry=entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.VERIFY_TARGET,target,0,"");
-            case VERIFY_TARGET->{AreaWorldPolicies.durable(server,applying.targets.get(target).target.bounds());if(!server.saveAll(true,true,true))throw new IOException("Minecraft did not confirm the Event Region child world save.");entry=target+1<applying.targets.size()?entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.WRITE,target+1,0,""):entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.VERIFY_ALL,0,0,"");}
-            case VERIFY_ALL->{if(target+1<applying.targets.size())entry=entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.VERIFY_ALL,target+1,0,"");else{requireAllowedHolds(server);if(!applying.eligible.getAsBoolean())throw new PausedException("Event conditions changed before the final Region save.");for(ApplyTarget item:applying.targets){validateApplyTarget(server,item);AreaWorldPolicies.durable(server,item.target.bounds());}if(!server.saveAll(true,true,true))throw new IOException("Minecraft did not confirm the final Event Region world save.");entry=entry.at(EventBatchFiles.Phase.TERRAIN_SAVED,EventBatchFiles.Step.COMMIT,applying.targets.size(),0,"");}}
+            case WRITE->{if(target+1==applying.targets.size())AreaPerformanceMetrics.terrainReady();entry=entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.VERIFY_TARGET,target,0,"");}
+            case VERIFY_TARGET->{applying.progress.show(server,HOLD,"Saving Region "+(target+1)+"/"+applying.targets.size(),applying.targets.get(target).target.bounds().cells(),applying.targets.get(target).target.bounds().cells(),applying.changed);AreaWorldPolicies.durable(server,applying.targets.get(target).target.bounds());if(!AreaPerformanceMetrics.save(server))throw new IOException("Minecraft did not confirm the Event Region child world save.");entry=target+1<applying.targets.size()?entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.WRITE,target+1,0,""):entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.VERIFY_ALL,0,0,"");}
+            case VERIFY_ALL->{if(target+1<applying.targets.size())entry=entry.at(EventBatchFiles.Phase.APPLYING,EventBatchFiles.Step.VERIFY_ALL,target+1,0,"");else{applying.progress.show(server,HOLD,"Saving terrain batch",applying.plan.totalCells(),applying.plan.totalCells(),applying.changed);requireAllowedHolds(server);if(!applying.eligible.getAsBoolean())throw new PausedException("Event conditions changed before the final Region save.");for(ApplyTarget item:applying.targets){validateApplyTarget(server,item);AreaWorldPolicies.durable(server,item.target.bounds());}if(!AreaPerformanceMetrics.save(server))throw new IOException("Minecraft did not confirm the final Event Region world save.");entry=entry.at(EventBatchFiles.Phase.TERRAIN_SAVED,EventBatchFiles.Step.COMMIT,applying.targets.size(),0,"");}}
             case COMMIT->throw new IllegalStateException("Event Region metadata commit did not run.");
         }
-        applying.entry=entry;publish(runtime,entry);if(entry.phase()==EventBatchFiles.Phase.TERRAIN_SAVED)commitMetadata(server,runtime,applying);
+        applying.entry=entry;publish(runtime,entry);if(entry.phase()==EventBatchFiles.Phase.TERRAIN_SAVED){if(AreaPerformanceMetrics.ENABLED&&AreaPerformanceMetrics.suspendBeforeCommit)AreaPerformanceMetrics.suspended=true;else commitMetadata(server,runtime,applying);}
     }
 
     private static void commitMetadata(MinecraftServer server,Runtime runtime,Applying applying)throws IOException{
@@ -244,7 +245,7 @@ public final class EventWorldBatches {
     private static String message(Throwable failure){String value=Objects.requireNonNullElse(failure.getMessage(),"Event Region batch failed; inspect the server log.");return value.substring(0,Math.min(480,value.length()));}
 
     private static final class Runtime{final EventBatchFiles.Store store;EventBatchFiles.Journal journal=EventBatchFiles.Journal.empty();Preparation preparation;Applying applying;EventBatchFiles.Plan recoveredPlan;boolean ready;String problem="";Runtime(EventBatchFiles.Store store){this.store=store;}}
-    private static final class Preparation{
+    private static final class Preparation{final AreaBlockStates blockStates=new AreaBlockStates();final AreaProgress progress=new AreaProgress();
         final UUID id,actor;final List<PreparationTarget> targets;final BooleanSupplier eligible;final Consumer<Prepared> ready;final Consumer<String> refused;final long contentRevision;final int totalCells,uniqueChunks;final String createdAt=Instant.now().toString();
         final Set<BlockPosition> managedPositions=new HashSet<>();final List<ManagedAreaReplacementPlan.Placement> placements=new ArrayList<>();final Set<AreaEffectFiles.Book> books=new HashSet<>();long decodedBytes;int target,cursor;boolean verifying;
         Preparation(UUID id,UUID actor,List<PreparationTarget> targets,BooleanSupplier eligible,Consumer<Prepared> ready,Consumer<String> refused,long contentRevision,int totalCells,int uniqueChunks,long afterBytes){this.id=id;this.actor=actor;this.targets=targets;this.eligible=eligible;this.ready=ready;this.refused=refused;this.contentRevision=contentRevision;this.totalCells=totalCells;this.uniqueChunks=uniqueChunks;decodedBytes=afterBytes;}
@@ -256,7 +257,7 @@ public final class EventWorldBatches {
         AreaSnapshot snapshot(){return new AreaSnapshot(bounds,palette,cells,entities);}
     }
     private static final class ApplyTarget{final EventBatchFiles.Target target;final AreaSnapshot before,after;ServerWorld world;ApplyTarget(EventBatchFiles.Target target,AreaSnapshot before,AreaSnapshot after){this.target=target;this.before=before;this.after=after;}AreaRecovery.CellStatus classify(int cell,AreaCell live){if(after.cell(cell).equals(live))return AreaRecovery.CellStatus.AFTER;return before.cell(cell).equals(live)?AreaRecovery.CellStatus.BEFORE:AreaRecovery.CellStatus.CONFLICT;}}
-    private static final class Applying{final EventBatchFiles.Plan plan;final AreaEffectFiles.Effects effects;final List<ApplyTarget> targets;final BooleanSupplier eligible;EventBatchFiles.Entry entry;Applying(EventBatchFiles.Plan plan,AreaEffectFiles.Effects effects,List<ApplyTarget> targets,EventBatchFiles.Entry entry,BooleanSupplier eligible){this.plan=plan;this.effects=effects;this.targets=targets;this.entry=entry;this.eligible=eligible;}}
+    private static final class Applying{final AreaBlockStates blockStates=new AreaBlockStates();final AreaProgress progress=new AreaProgress();final EventBatchFiles.Plan plan;final AreaEffectFiles.Effects effects;final List<ApplyTarget> targets;final BooleanSupplier eligible;EventBatchFiles.Entry entry;int changed;Applying(EventBatchFiles.Plan plan,AreaEffectFiles.Effects effects,List<ApplyTarget> targets,EventBatchFiles.Entry entry,BooleanSupplier eligible){this.plan=plan;this.effects=effects;this.targets=targets;this.entry=entry;this.eligible=eligible;}}
     private static final class ConflictException extends IllegalStateException{ConflictException(String message){super(message);}}
     private static final class PausedException extends IOException{PausedException(String message){super(message);}}
 }

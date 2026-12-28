@@ -29,7 +29,7 @@ public final class AuthorSelectionTools {
         ItemStack tool=new ItemStack(Items.WOODEN_SHOVEL);NbtCompound data=new NbtCompound();data.putString(tag,token.toString());tool.set(DataComponentTypes.CUSTOM_DATA,NbtComponent.of(data));tool.set(DataComponentTypes.CUSTOM_NAME,Text.literal(name));player.getInventory().setStack(slot,tool);player.getInventory().selectedSlot = slot;player.getInventory().markDirty();player.currentScreenHandler.sendContentUpdates();Lease lease=new Lease(token,tag,previous,slot,displaced,original);ACTIVE.computeIfAbsent(player,p->new java.util.HashSet<>()).add(lease);return lease;
     }
     static boolean live(ServerPlayerEntity player,Lease lease){return lease!=null&&ACTIVE.getOrDefault(player,java.util.Set.of()).contains(lease);}
-    static String token(ItemStack stack,String tag){NbtComponent data=stack.get(DataComponentTypes.CUSTOM_DATA);return data==null?null:data.copyNbt().getString(tag);}
+    static String token(ItemStack stack,String tag){NbtComponent data=stack.get(DataComponentTypes.CUSTOM_DATA);if(data==null)return null;NbtCompound nbt=data.copyNbt();return nbt.contains(tag,net.minecraft.nbt.NbtElement.STRING_TYPE)?nbt.getString(tag):null;}
     static void release(ServerPlayerEntity player,Lease lease){
         if(lease==null)return;var active=ACTIVE.get(player);if(active!=null){active.remove(lease);if(active.isEmpty())ACTIVE.remove(player);}
         for(int i=0;i<player.getInventory().size();i++)if(matches(player.getInventory().getStack(i),lease))player.getInventory().setStack(i,ItemStack.EMPTY);

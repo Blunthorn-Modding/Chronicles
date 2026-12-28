@@ -47,7 +47,7 @@ public final class AreaChangesTrial {
         if(!"true".equals(System.getenv("CHRONICLE_AREAS_TRIAL")))return;
         CommandRegistrationCallback.EVENT.register((dispatcher,access,environment)->{
             var root=literal("chronicle_areas_trial").requires(source->source.hasPermissionLevel(2));
-            for(String verb:List.of("prepare","invalid_corner","remember_tool","make_end","target_start","verify_start","target_end","verify_end","make_start2","target_start2","verify_start2","player_refusal","unloaded","lore_begin","lore_verify","seed_cancel","restore_stale","verify_cancel","quota_start","quota_end","quota_refuse","quota_verify","restart","delete_main","verify_delete","delete_quota"))root.then(literal(verb).executes(context->run(context.getSource(),verb)));
+            for(String verb:List.of("prepare","invalid_corner","remember_tool","make_end","target_start","verify_start","target_end","verify_end","make_start2","target_start2","verify_start2","player_refusal","unloaded","lore_begin","lore_verify","seed_cancel","restore_stale","verify_cancel","quota_start","quota_end","quota_clear","quota_refuse","quota_verify","restart","delete_main","verify_delete","delete_quota"))root.then(literal(verb).executes(context->run(context.getSource(),verb)));
             dispatcher.register(root);
         });
     }
@@ -67,7 +67,7 @@ public final class AreaChangesTrial {
                 case "make_end"->setEnd(source.getWorld());
                 case "target_start"->{setTarget(source.getWorld());outside(player,source.getWorld());operation=WorldAreaOperations.apply(source,AREA,AreaState.START,area(source,AREA).revision(),false);}
                 case "verify_start"->{complete(source);verifyStart(source.getWorld(),false);require(binding(source,CHEST_KEEP)&&binding(source,CHEST_REMOVE),"Start apply retired a surviving chest binding");}
-                case "target_end"->{setTarget(source.getWorld());outside(player,source.getWorld());operation=WorldAreaOperations.apply(source,AREA,AreaState.END,area(source,AREA).revision(),false);}
+                case "target_end"->{setTarget(source.getWorld());require(source.getWorld().getEntitiesByClass(ItemEntity.class,new Box(3,63,3,9,66,6),entity->true).isEmpty(),"fixture produced items before End apply");outside(player,source.getWorld());operation=WorldAreaOperations.apply(source,AREA,AreaState.END,area(source,AREA).revision(),false);}
                 case "verify_end"->{complete(source);verifyEnd(source);require(binding(source,CHEST_KEEP),"surviving chest binding was removed");require(!binding(source,CHEST_REMOVE),"replaced chest binding was not retired");}
                 case "make_start2"->setStart(source.getServer(),source.getWorld(),true);
                 case "target_start2"->{setTarget(source.getWorld());outside(player,source.getWorld());operation=WorldAreaOperations.apply(source,AREA,AreaState.START,area(source,AREA).revision(),false);}
@@ -81,6 +81,7 @@ public final class AreaChangesTrial {
                 case "verify_cancel"->verifyCancel(source,player);
                 case "quota_start"->quotaStart(source,player);
                 case "quota_end"->quotaEnd(source);
+                case "quota_clear"->{put(source.getWorld(),QUOTA,Blocks.STONE);outside(player,source.getWorld());}
                 case "quota_refuse"->quotaRefuse(source,player);
                 case "quota_verify"->quotaVerify(source);
                 case "restart"->restart(source,player);
@@ -105,7 +106,7 @@ public final class AreaChangesTrial {
         if(second)put(world,CHEST_REMOVE,Blocks.STONE);else{put(world,CHEST_REMOVE,Blocks.CHEST);ChestBlockEntity remove=chest(world,CHEST_REMOVE);remove.clear();remove.setStack(0,new ItemStack(Items.DIAMOND,2));remove.markDirty();}
         sign(world,SIGN,second?"START TWO":"START");put(world,COLOR,second?Blocks.LIME_WOOL:Blocks.RED_WOOL);
     }
-    private static void setEnd(ServerWorld world){put(world,CHEST_KEEP,Blocks.CHEST);ChestBlockEntity keep=chest(world,CHEST_KEEP);keep.clear();keep.setStack(0,new ItemStack(Items.EMERALD,4));keep.markDirty();put(world,CHEST_REMOVE,Blocks.STONE);sign(world,SIGN,"END");put(world,COLOR,Blocks.BLUE_WOOL);}
+    private static void setEnd(ServerWorld world){put(world,CHEST_KEEP,Blocks.CHEST);ChestBlockEntity keep=chest(world,CHEST_KEEP);keep.clear();keep.setStack(0,new ItemStack(Items.EMERALD,4));keep.markDirty();chest(world,CHEST_REMOVE).clear();put(world,CHEST_REMOVE,Blocks.STONE);sign(world,SIGN,"END");put(world,COLOR,Blocks.BLUE_WOOL);}
     private static void setTarget(ServerWorld world){put(world,CHEST_KEEP,Blocks.CHEST);ChestBlockEntity keep=chest(world,CHEST_KEEP);keep.clear();keep.setStack(0,new ItemStack(Items.NETHERITE_INGOT));keep.markDirty();put(world,CHEST_REMOVE,Blocks.CHEST);ChestBlockEntity remove=chest(world,CHEST_REMOVE);remove.clear();remove.setStack(0,new ItemStack(Items.DIAMOND,7));remove.markDirty();sign(world,SIGN,"TARGET");put(world,COLOR,Blocks.BLACK_WOOL);}
     private static void verifyStart(ServerWorld world,boolean second){require(world.getBlockState(CHEST_KEEP).isOf(Blocks.CHEST),"Start keep chest missing");ItemStack actual=chest(world,CHEST_KEEP).getStack(0);require(second?actual.isOf(Items.GOLD_INGOT)&&actual.getCount()==3:ItemStack.areEqual(actual,ordinaryBook()),"Start container NBT did not restore exactly");if(second)require(world.getBlockState(CHEST_REMOVE).isOf(Blocks.STONE),"recaptured Start block missing");else require(chest(world,CHEST_REMOVE).getStack(0).isOf(Items.DIAMOND)&&chest(world,CHEST_REMOVE).getStack(0).getCount()==2,"Start removed-chest contents did not restore");require(signLine(world).equals(second?"START TWO":"START"),"Start sign NBT did not restore");require(world.getBlockState(COLOR).isOf(second?Blocks.LIME_WOOL:Blocks.RED_WOOL),"Start ordinary block did not restore");}
     private static void verifyEnd(ServerCommandSource source){ServerWorld world=source.getWorld();require(chest(world,CHEST_KEEP).getStack(0).isOf(Items.EMERALD)&&chest(world,CHEST_KEEP).getStack(0).getCount()==4,"End container NBT did not restore");require(world.getBlockState(CHEST_REMOVE).isOf(Blocks.STONE),"End replacement block missing");require(signLine(world).equals("END")&&world.getBlockState(COLOR).isOf(Blocks.BLUE_WOOL),"End sign/block state did not restore");require(world.getEntitiesByClass(ItemEntity.class,new Box(3,63,3,9,66,6),entity->true).isEmpty(),"replacement dropped discarded contents");}

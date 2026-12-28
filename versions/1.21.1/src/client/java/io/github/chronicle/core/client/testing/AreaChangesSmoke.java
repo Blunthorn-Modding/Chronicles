@@ -46,7 +46,7 @@ public final class AreaChangesSmoke {
         if(step==0){command(client,"chronicle_areas_trial prepare");step++;return;}
         if(step==1){if(!passed("prepare"))return;command(client,"chronicle regions create Smoke states start");step++;return;}
         if(step==2){if(!seen("Saved-state Region 'Smoke' started"))return;command(client,"chronicle_areas_trial remember_tool");step++;return;}
-        if(step==3){if(!passed("remember_tool"))return;require(client.interactionManager.attackBlock(FIRST,Direction.UP),"left-click selection packet was refused client-side");wait=4;step++;return;}
+        if(step==3){if(!passed("remember_tool"))return;if(!io.github.chronicle.core.server.AreaChanges.isDebugTool(client.player.getMainHandStack())||client.world.getBlockState(FIRST).isAir())return;require(client.interactionManager.attackBlock(FIRST,Direction.UP),"left-click selection packet was refused client-side");wait=4;step++;return;}
         if(step==4){if(wait-->0)return;var hit=new BlockHitResult(Vec3d.ofCenter(SECOND),Direction.UP,SECOND,false);client.interactionManager.interactBlock(client.player,Hand.MAIN_HAND,hit);wait=4;step++;return;}
         if(step==5){if(wait-->0)return;requirePreview(4,6);client.player.setPitch(40);capture(client,"selection-initial");var third=new BlockPos(7,64,4);client.interactionManager.interactBlock(client.player,Hand.MAIN_HAND,new BlockHitResult(Vec3d.ofCenter(third),Direction.UP,third,false));wait=8;step=501;return;}
         if(step==501){if(wait-->0)return;requirePreview(4,8);capture(client,"selection-extended");require(client.interactionManager.attackBlock(SECOND,Direction.UP),"changed left selection refused");wait=8;step=502;return;}
@@ -59,10 +59,10 @@ public final class AreaChangesSmoke {
         if(step==9){if(count("Saved current area as END for 'Smoke'.")<1)return;command(client,"chronicle_areas_trial target_start");step++;return;}
         if(step==10){if(!passed("target_start"))return;wait=35;step++;return;}
         if(step==11){if(wait-->0)return;command(client,"chronicle_areas_trial verify_start");step++;return;}
-        if(step==12){if(!passed("verify_start"))return;checks.add("Start apply restored exact ordinary-book container and sign NBT");command(client,"chronicle_areas_trial target_end");step++;return;}
+        if(step==12){if(!passed("verify_start"))return;require(client.world.getBlockState(new BlockPos(7,64,4)).isOf(net.minecraft.block.Blocks.RED_WOOL),"client did not receive the applied verify_start block update");checks.add("client received the verify_start terrain update");checks.add("Start apply restored exact ordinary-book container and sign NBT");command(client,"chronicle_areas_trial target_end");step++;return;}
         if(step==13){if(!passed("target_end"))return;wait=35;step++;return;}
         if(step==14){if(wait-->0)return;command(client,"chronicle_areas_trial verify_end");step++;return;}
-        if(step==15){if(!passed("verify_end"))return;checks.add("End apply discarded replaced chest contents without drops and retired only its binding");command(client,"chronicle_areas_trial make_start2");step++;return;}
+        if(step==15){if(!passed("verify_end"))return;require(client.world.getBlockState(new BlockPos(7,64,4)).isOf(net.minecraft.block.Blocks.BLUE_WOOL),"client did not receive the applied verify_end block update");checks.add("client received the verify_end terrain update");checks.add("End apply discarded replaced chest contents without drops and retired only its binding");command(client,"chronicle_areas_trial make_start2");step++;return;}
         if(step==16){if(!passed("make_start2"))return;command(client,"chronicle regions states capture review area_smoke start");command(client,"chronicle regions states capture confirm area_smoke start");step++;return;}
         if(step==17){if(count("Saved current area as START for 'Smoke'.")<1)return;command(client,"chronicle_areas_trial target_start2");step++;return;}
         if(step==18){if(!passed("target_start2"))return;wait=35;step++;return;}
@@ -82,7 +82,9 @@ public final class AreaChangesSmoke {
         if(step==32){if(wait-->0)return;command(client,"chronicle_areas_trial verify_cancel");step++;return;}
         if(step==33){if(!passed("verify_cancel"))return;checks.add("cancel restored private selection and the stale shovel packet stayed inert");command(client,"chronicle_areas_trial quota_start");step++;return;}
         if(step==34){if(!passed("quota_start")||count("Saved Area change 'Managed quota' with its START state.")<1)return;command(client,"chronicle_areas_trial quota_end");step++;return;}
-        if(step==35){if(!passed("quota_end")||count("Saved current area as END for 'Managed quota'.")<1)return;command(client,"chronicle_areas_trial quota_refuse");step++;return;}
+        if(step==35){if(!passed("quota_end")||count("Saved current area as END for 'Managed quota'.")<1)return;command(client,"chronicle_areas_trial quota_clear");step=350;return;}
+        if(step==350){if(!passed("quota_clear"))return;wait=8;step=351;return;}
+        if(step==351){if(wait-->0)return;command(client,"chronicle_areas_trial quota_refuse");step=36;return;}
         if(step==36){if(!passed("quota_refuse"))return;wait=35;step++;return;}
         if(step==37){if(wait-->0)return;require(seen("replacement exceeds its limit"),"quota refusal was not privately explained");command(client,"chronicle_areas_trial quota_verify");step++;return;}
         if(step==38){if(!passed("quota_verify"))return;checks.add("managed-block quota refusal left terrain, ledger and operation journal unchanged");command(client,"chronicle");step++;return;}

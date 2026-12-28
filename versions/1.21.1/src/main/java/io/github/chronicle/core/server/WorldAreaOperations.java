@@ -32,7 +32,6 @@ import java.nio.charset.StandardCharsets;
 public final class WorldAreaOperations {
     public static final String HOLD="chronicle_core:area-apply";
     public static final String HOLD_OWNER=HOLD;
-    private static final int BUDGET=256;
     private static final ThreadLocal<WriteCell> WRITING=new ThreadLocal<>();
     private record WriteCell(ServerWorld world,BlockPos pos){}
     public static boolean writing(ServerWorld world,BlockPos pos){WriteCell cell=WRITING.get();return cell!=null&&cell.world==world&&cell.pos.equals(pos);}
@@ -143,14 +142,15 @@ public final class WorldAreaOperations {
         if(effects.managedPlan()!=null)ManagedBlocks.reinstateAreaReplacement(server,effects.managedPlan());
         reserveContent(server,op,effects);r.applying=new Applying(op,effects,before,after);RuntimeHolds.hold(server,HOLD,"Area change is verifying durable before/after evidence.");r.problem="";
     }
-    private static void tick(MinecraftServer server){Runtime r=WORLDS.get(server);if(r==null)return;
+    private static void tick(MinecraftServer server){Runtime r=WORLDS.get(server);if(r==null||r.preparation==null&&r.applying==null||AreaPerformanceMetrics.suspended)return;long started=AreaPerformanceMetrics.start();String phase=r.preparation!=null?(r.preparation.verifying?"prepareVerify":"captureBefore"):r.applying.verifying?(r.applying.finalVerify?"finalVerify":"preverify"):"write";try(var scope=(r.preparation!=null?r.preparation.blockStates:r.applying.blockStates).open(server)){tickWork(server);}finally{AreaPerformanceMetrics.finish(phase,started);}}
+    private static void tickWork(MinecraftServer server){Runtime r=WORLDS.get(server);if(r==null)return;
         try{if(r.preparation!=null)prepareTick(server,r);else if(r.applying!=null)applyTick(server,r);}catch(Exception e){if(r.preparation!=null){Preparation p=r.preparation;r.preparation=null;r.problem="";RuntimeHolds.release(server,HOLD);p.refused.accept(message(e));}else fail(server,e);}
     }
     private static void prepareTick(MinecraftServer server,Runtime r)throws Exception{
         Preparation p=r.preparation;ServerWorld world=world(server,p.area.bounds());loaded(world,p.area.bounds());closeContainers(server);clearOfPlayers(world,p.area.bounds(),p.exempt);AreaChanges.currentRegion(server,requireArea(server,p.area.id(),p.area.revision()));
         if(p.exempt.isEmpty()){ServerPlayerEntity actor=server.getPlayerManager().getPlayer(p.actor);if(actor==null)throw new IllegalStateException("The Area operator disconnected.");requireOperator(actor.getCommandSource());}
-        AreaWorldPolicies.validate(server,p.area.bounds());int end=Math.min(p.area.bounds().cells(),p.cursor+BUDGET);
-        for(;p.cursor<end;p.cursor++){
+        AreaWorldPolicies.validate(server,p.area.bounds());p.progress.show(server,HOLD,p.verifying?"Rechecking terrain":"Checking terrain",p.cursor,p.area.bounds().cells(),0);var work=AreaWorkBudget.begin();int end=p.area.bounds().cells();
+        for(;p.cursor<end&&work.next();p.cursor++){
             BlockPos pos=position(p.area.bounds(),p.cursor);AreaCell cell=AreaChanges.captureCell(server,world,pos,p.area.bounds(),false);
             if(p.verifying){if(!p.before.cell(p.cursor).equals(cell))throw new IllegalStateException("The target changed during preparation at "+pos.toShortString()+". Review again.");}
             else{validateSavedCell(server,world,pos,p.after.cell(p.cursor));AreaWorldPolicies.validateCell(world,pos,cell,p.after.cell(p.cursor));p.add(cell);inspectCell(server,p,pos,cell,p.after.cell(p.cursor));}
@@ -166,11 +166,11 @@ public final class WorldAreaOperations {
     private static void applyTick(MinecraftServer server,Runtime r)throws Exception{
         if(RuntimeHolds.heldByOthers(server,Set.of(HOLD,"chronicle_core:area-operations","chronicle_core:chests",Departures.HOLD)))throw new IllegalStateException("Another Chronicle operation is holding world changes.");
         Applying a=r.applying;AreaOperation op=a.operation;ServerWorld world=world(server,op.bounds());loaded(world,op.bounds());closeContainers(server);clearOfPlayers(world,op.bounds(),Set.of());AreaChanges.currentRegion(server,requireArea(server,op.areaId(),op.areaRevision()));AreaWorldPolicies.validate(server,op.bounds());
-        int end=Math.min(op.bounds().cells(),a.cursor+BUDGET);
-        for(;a.cursor<end;a.cursor++){
+        a.progress.show(server,HOLD,a.verifying?(a.finalVerify?"Verifying result":"Checking recovery data"):"Changing blocks",a.cursor,op.bounds().cells(),a.changed);var work=AreaWorkBudget.begin();int end=op.bounds().cells();
+        for(;a.cursor<end&&work.next();a.cursor++){
             BlockPos pos=position(op.bounds(),a.cursor);AreaCell live=AreaChanges.captureCell(server,world,pos,op.bounds(),false);AreaRecovery.CellStatus status=a.plan.classify(a.cursor,live);
             if(a.verifying){if(status==AreaRecovery.CellStatus.CONFLICT)throw new IllegalStateException("Conflicting Area cell at "+pos.toShortString()+". Original evidence retained.");if(a.finalVerify&&status!=AreaRecovery.CellStatus.AFTER)throw new IllegalStateException("A previously applied cell changed at "+pos.toShortString());}
-            else if(status==AreaRecovery.CellStatus.BEFORE){AreaWorldPolicies.validateCell(world,pos,live,a.after.cell(a.cursor));writeCell(server,world,pos,a.after.cell(a.cursor));AreaCell observed=AreaChanges.captureCell(server,world,pos,op.bounds(),false);if(!observed.equals(a.after.cell(a.cursor)))throw new IllegalStateException("Area write did not match its saved state at "+pos.toShortString());}
+            else if(status==AreaRecovery.CellStatus.BEFORE){AreaWorldPolicies.validateCell(world,pos,live,a.after.cell(a.cursor));writeCell(server,world,pos,a.after.cell(a.cursor));work.wrote();a.changed++;AreaCell observed=AreaChanges.captureCell(server,world,pos,op.bounds(),false);if(!observed.equals(a.after.cell(a.cursor)))throw new IllegalStateException("Area write did not match its saved state at "+pos.toShortString());}
             else if(status==AreaRecovery.CellStatus.CONFLICT)throw new IllegalStateException("Conflicting Area cell at "+pos.toShortString()+". Original evidence retained.");
         }
         if(a.cursor<op.bounds().cells())return;
@@ -179,8 +179,8 @@ public final class WorldAreaOperations {
             if(op.stage()==AreaOperation.Stage.PREPARED)op=AreaChanges.operations(server).begin(op.operationId());
             a.operation=op;a.verifying=false;a.cursor=0;return;
         }
-        if(!a.verifying){a.verifying=true;a.finalVerify=true;a.cursor=0;return;}
-        AreaWorldPolicies.durable(server,op.bounds());if(!server.saveAll(true,true,true))throw new IOException("Minecraft did not confirm the Area world save.");
+        if(!a.verifying){AreaPerformanceMetrics.terrainReady();a.verifying=true;a.finalVerify=true;a.cursor=0;return;}
+        a.progress.show(server,HOLD,"Saving terrain",op.bounds().cells(),op.bounds().cells(),a.changed);AreaWorldPolicies.durable(server,op.bounds());if(!AreaPerformanceMetrics.save(server))throw new IOException("Minecraft did not confirm the Area world save.");
         if(a.effects.managedPlan()!=null)ManagedBlocks.commitAreaReplacement(server,a.effects.managedPlan());
         commitContent(server,op,a.effects);retireAnchors(server,r,a.effects);
         AreaChanges.operations(server).checkpoint(op.operationId(),op.bounds().cells());AreaOperation done=AreaChanges.operations(server).complete(op.operationId());
@@ -231,19 +231,19 @@ public final class WorldAreaOperations {
         ChronicleCore.managedBlocks().byBlock(newId).ifPresent(d->p.placements.add(new ManagedAreaReplacementPlan.Placement(d.typeId(),at)));
         if(before.blockEntityNbt()!=null)p.books.addAll(bookMarkers(server,StringNbtReader.parse(before.blockEntityNbt())));
     }
+    /** Type/NBT validation only; both callers separately validate the actual live-to-target policy transition. */
     static void validateSavedCell(MinecraftServer server,ServerWorld world,BlockPos pos,AreaCell cell)throws Exception{
         BlockState state=decode(server,cell);if(cell.blockEntityNbt()!=null){NbtCompound nbt=StringNbtReader.parse(cell.blockEntityNbt());if(BlockEntity.createFromNbt(pos,state,nbt,server.getRegistryManager())==null)throw new IllegalStateException("Saved block entity is incompatible at "+pos);}
-        AreaWorldPolicies.validateCell(world,pos,cell,cell);
     }
     static void writeCell(MinecraftServer server,ServerWorld world,BlockPos pos,AreaCell cell)throws Exception{
-        BlockState desired=decode(server,cell);BlockEntity replacement=null;
+        AreaPerformanceMetrics.increment("writes");BlockState desired=decode(server,cell);BlockEntity replacement=null;
         if(cell.blockEntityNbt()!=null){NbtCompound nbt=StringNbtReader.parse(cell.blockEntityNbt());nbt.putInt("x",pos.getX());nbt.putInt("y",pos.getY());nbt.putInt("z",pos.getZ());replacement=BlockEntity.createFromNbt(pos,desired,nbt,server.getRegistryManager());if(replacement==null)throw new IllegalStateException("Cannot reconstruct saved block entity.");}
         world.removeBlockEntity(pos);WRITING.set(new WriteCell(world,pos.toImmutable()));try{world.setBlockState(pos,desired,(Block.FORCE_STATE | Block.SKIP_DROPS | Block.MOVED)|Block.NOTIFY_LISTENERS);}finally{WRITING.remove();}
         if(!world.getBlockState(pos).equals(desired))throw new IllegalStateException("Campaign policy refused Area write at "+pos.toShortString());
         if(replacement!=null){world.addBlockEntity(replacement);replacement.markDirty();world.updateListeners(pos,desired,desired,Block.NOTIFY_LISTENERS);}
         world.getChunk(pos).setNeedsSaving(true);
     }
-    static BlockState decode(MinecraftServer server,AreaCell cell){return BlockState.CODEC.parse(RegistryOps.of(JsonOps.INSTANCE,server.getRegistryManager()),JsonParser.parseString(cell.blockStateJson())).getOrThrow(m->new IllegalArgumentException("Invalid saved Area block: "+m));}
+    static BlockState decode(MinecraftServer server,AreaCell cell){return AreaBlockStates.decode(server,cell.blockStateJson());}
     static String id(BlockState state){return Registries.BLOCK.getId(state.getBlock()).toString();}
     private static void requireOperator(ServerCommandSource source){if(source.getPlayer()==null||!source.hasPermissionLevel(2))throw new IllegalStateException("An operator player is required.");if(ChronicleRuntime.service(source.getServer()).state().phase()!=SessionPhase.ACTIVE&&!AuthoringRuntime.isAuthor(source.getPlayer()))throw new IllegalStateException("Enable Editing, or apply during active play.");}
     private static void idle(MinecraftServer server){Runtime r=runtime(server);if(AreaChanges.operations(server).state().operations().size()>=AreaOperationJournal.MAX_OPERATIONS)throw new IllegalStateException("Area operation history is full; archive this campaign before further changes.");if(!r.problem.isBlank()||busy(server)||AreaChanges.busy(server)||RuntimeHolds.reason(server)!=null||AreaChanges.operations(server).state().operations().values().stream().anyMatch(AreaOperation::unresolved))throw new IllegalStateException("Resolve the current operation before starting another Area change.");}
@@ -261,7 +261,7 @@ public final class WorldAreaOperations {
     private static String message(Exception e){String m=Objects.requireNonNullElse(e.getMessage(),"Area operation failed; inspect server log.");return m.substring(0,Math.min(480,m.length()));}
     private static void fail(MinecraftServer server,Exception failure){Runtime r=runtime(server);r.problem=message(failure);if(r.applying!=null){AreaOperation op=r.applying.operation;try{if(op.stage()==AreaOperation.Stage.APPLYING)AreaChanges.operations(server).conflict(op.operationId(),Math.max(op.cursor(),Math.min(r.applying.cursor,op.bounds().cells()-1)),op.detail());}catch(Exception journalFailure){failure.addSuppressed(journalFailure);}}r.applying=null;RuntimeHolds.hold(server,HOLD,"Area operation stopped: "+r.problem);ChronicleCore.LOGGER.error("Area replacement stopped; original evidence preserved",failure);}
     private static final class Runtime{Preparation preparation;Prepared prepared;Applying applying;String problem="",retiringAnchor;}
-    private static final class Preparation{
+    private static final class Preparation{final AreaBlockStates blockStates=new AreaBlockStates();final AreaProgress progress=new AreaProgress();
         final UUID id,actor;final AreaChange area;final AreaState state;final boolean delete;final Set<UUID> exempt;final Set<String> retiredAnchors;final AreaSnapshot after;final Consumer<Prepared> ready;final Consumer<String> refused;final long contentRevision;
         final Set<BlockPosition> managedPositions=new HashSet<>();final List<ManagedAreaReplacementPlan.Placement> placements=new ArrayList<>();final Set<AreaEffectFiles.Book> books=new HashSet<>();
         final List<String> palette=new ArrayList<>();final Map<String,Integer> paletteMap=new HashMap<>();final Map<Integer,String> entities=new HashMap<>();final int[] cells;long bytes;int cursor;boolean verifying;AreaSnapshot before;
@@ -269,5 +269,5 @@ public final class WorldAreaOperations {
         void add(AreaCell cell){Integer p=paletteMap.get(cell.blockStateJson());if(p==null){p=palette.size();palette.add(cell.blockStateJson());paletteMap.put(cell.blockStateJson(),p);bytes+=cell.blockStateJson().getBytes(StandardCharsets.UTF_8).length;}cells[cursor]=p;if(cell.blockEntityNbt()!=null){entities.put(cursor,cell.blockEntityNbt());bytes+=4L+cell.blockEntityNbt().getBytes(StandardCharsets.UTF_8).length;}if(bytes>AreaSnapshot.MAX_DECODED_BYTES)throw new IllegalStateException("Area target exceeds the 64 MiB snapshot budget.");}
         AreaSnapshot snapshot(){return new AreaSnapshot(area.bounds(),palette,cells,entities);}
     }
-    private static final class Applying{AreaOperation operation;final AreaEffectFiles.Effects effects;final AreaSnapshot before,after;final AreaRecovery.Plan plan;int cursor;boolean verifying=true,finalVerify;Applying(AreaOperation op,AreaEffectFiles.Effects effects,AreaSnapshot before,AreaSnapshot after){operation=op;this.effects=effects;this.before=before;this.after=after;plan=AreaRecovery.plan(op,before,after);}}
+    private static final class Applying{final AreaBlockStates blockStates=new AreaBlockStates();final AreaProgress progress=new AreaProgress();AreaOperation operation;final AreaEffectFiles.Effects effects;final AreaSnapshot before,after;final AreaRecovery.Plan plan;int cursor,changed;boolean verifying=true,finalVerify;Applying(AreaOperation op,AreaEffectFiles.Effects effects,AreaSnapshot before,AreaSnapshot after){operation=op;this.effects=effects;this.before=before;this.after=after;plan=AreaRecovery.plan(op,before,after);}}
 }
