@@ -54,6 +54,12 @@ public final class Profiles {
         return name == null ? fallback : Text.literal(name);
     }
 
+    /** Public name lookup also works for Tab entries whose entity is outside render distance. */
+    public static Text clientDisplayName(UUID owner, Text fallback) {
+        String name = CLIENT_NAMES.get(owner);
+        return name == null ? fallback : Text.literal(name);
+    }
+
     public static void receiveDisplayName(ProfilePayloads.DisplayName update) {
         if (update.name().isEmpty()) CLIENT_NAMES.remove(update.owner());
         else CLIENT_NAMES.put(update.owner(), update.name());

@@ -13,12 +13,14 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerPronounRendererMixin {
+    @Unique private static final float chronicle$PRONOUN_SCALE = 30f / 70f;
     @Inject(method = "render(Lnet/minecraft/client/network/AbstractClientPlayerEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V", at = @At("HEAD"))
     private void chronicle$copyPronouns(AbstractClientPlayerEntity player, float yaw, float tickProgress,
                                         MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
@@ -42,18 +44,20 @@ public abstract class PlayerPronounRendererMixin {
         matrices.push();
         matrices.translate(labelPos.x, labelPos.y + 0.5, labelPos.z);
         matrices.multiply(client.getEntityRenderDispatcher().getRotation());
-        matrices.scale(0.025f, -0.025f, 0.025f);
+        matrices.scale(0.025f * chronicle$PRONOUN_SCALE, -0.025f * chronicle$PRONOUN_SCALE, 0.025f * chronicle$PRONOUN_SCALE);
         var matrix = matrices.peek().getPositionMatrix();
         Text label = Text.literal(pronouns).formatted(Formatting.GRAY);
         TextRenderer renderer = client.textRenderer;
         float x = -renderer.getWidth(label) / 2.0f;
         boolean seeThrough = !player.isSneaky();
         int background = (int) (client.options.getTextBackgroundOpacity(0.25f) * 255.0f) << 24;
-        renderer.draw(label, x, 10.0f, 0x20FFFFFF, false, matrix, vertices,
+        // Keep the baseline below the unchanged main name while reducing glyph size.
+        float y = 10.0f / chronicle$PRONOUN_SCALE;
+        renderer.draw(label, x, y, 0x20FFFFFF, false, matrix, vertices,
                 seeThrough ? TextRenderer.TextLayerType.SEE_THROUGH : TextRenderer.TextLayerType.NORMAL,
                 background, light);
         if (seeThrough) {
-            renderer.draw(label, x, 10.0f, -1, false, matrix, vertices,
+            renderer.draw(label, x, y, -1, false, matrix, vertices,
                     TextRenderer.TextLayerType.NORMAL, 0, light);
         }
         matrices.pop();
