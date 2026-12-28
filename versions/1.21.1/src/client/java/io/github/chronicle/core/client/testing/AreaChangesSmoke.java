@@ -82,7 +82,9 @@ public final class AreaChangesSmoke {
         if(step==32){if(wait-->0)return;command(client,"chronicle_areas_trial verify_cancel");step++;return;}
         if(step==33){if(!passed("verify_cancel"))return;checks.add("cancel restored private selection and the stale shovel packet stayed inert");command(client,"chronicle_areas_trial quota_start");step++;return;}
         if(step==34){if(!passed("quota_start")||count("Saved Area change 'Managed quota' with its START state.")<1)return;command(client,"chronicle_areas_trial quota_end");step++;return;}
-        if(step==35){if(!passed("quota_end")||count("Saved current area as END for 'Managed quota'.")<1)return;command(client,"chronicle_areas_trial quota_refuse");step++;return;}
+        if(step==35){if(!passed("quota_end")||count("Saved current area as END for 'Managed quota'.")<1)return;command(client,"chronicle_areas_trial quota_clear");step=350;return;}
+        if(step==350){if(!passed("quota_clear"))return;wait=8;step=351;return;}
+        if(step==351){if(wait-->0)return;command(client,"chronicle_areas_trial quota_refuse");step=36;return;}
         if(step==36){if(!passed("quota_refuse"))return;wait=35;step++;return;}
         if(step==37){if(wait-->0)return;require(seen("replacement exceeds its limit"),"quota refusal was not privately explained");command(client,"chronicle_areas_trial quota_verify");step++;return;}
         if(step==38){if(!passed("quota_verify"))return;checks.add("managed-block quota refusal left terrain, ledger and operation journal unchanged");command(client,"chronicle");step++;return;}

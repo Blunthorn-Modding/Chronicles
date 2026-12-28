@@ -47,7 +47,7 @@ public final class AreaChangesTrial {
         if(!"true".equals(System.getenv("CHRONICLE_AREAS_TRIAL")))return;
         CommandRegistrationCallback.EVENT.register((dispatcher,access,environment)->{
             var root=literal("chronicle_areas_trial").requires(source->source.hasPermissionLevel(2));
-            for(String verb:List.of("prepare","invalid_corner","remember_tool","make_end","target_start","verify_start","target_end","verify_end","make_start2","target_start2","verify_start2","player_refusal","unloaded","lore_begin","lore_verify","seed_cancel","restore_stale","verify_cancel","quota_start","quota_end","quota_refuse","quota_verify","restart","delete_main","verify_delete","delete_quota"))root.then(literal(verb).executes(context->run(context.getSource(),verb)));
+            for(String verb:List.of("prepare","invalid_corner","remember_tool","make_end","target_start","verify_start","target_end","verify_end","make_start2","target_start2","verify_start2","player_refusal","unloaded","lore_begin","lore_verify","seed_cancel","restore_stale","verify_cancel","quota_start","quota_end","quota_clear","quota_refuse","quota_verify","restart","delete_main","verify_delete","delete_quota"))root.then(literal(verb).executes(context->run(context.getSource(),verb)));
             dispatcher.register(root);
         });
     }
@@ -81,6 +81,7 @@ public final class AreaChangesTrial {
                 case "verify_cancel"->verifyCancel(source,player);
                 case "quota_start"->quotaStart(source,player);
                 case "quota_end"->quotaEnd(source);
+                case "quota_clear"->{put(source.getWorld(),QUOTA,Blocks.STONE);outside(player,source.getWorld());}
                 case "quota_refuse"->quotaRefuse(source,player);
                 case "quota_verify"->quotaVerify(source);
                 case "restart"->restart(source,player);
