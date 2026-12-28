@@ -20,6 +20,7 @@ import io.github.chronicle.core.areas.AreaOperationStore;
 import io.github.chronicle.core.areas.AreaSnapshot;
 import io.github.chronicle.core.areas.AreaSnapshotStore;
 import io.github.chronicle.core.areas.AreaState;
+import io.github.chronicle.core.areas.AreaWorkBudget;
 import io.github.chronicle.core.areas.SnapshotRef;
 import io.github.chronicle.core.authoring.AuthoringSite;
 import io.github.chronicle.core.authoring.BlockPosition;
@@ -91,7 +92,6 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 /** Native CF21a selection and loaded-only capture. Applying saved terrain is deliberately separate. */
 public final class AreaChanges {
-    private static final int CELLS_PER_TICK=512;
     private static final String CAPTURE_HOLD="chronicle_core:area-capture";
     private static final String OPERATION_HOLD="chronicle_core:area-operations";
     private static final String TOOL_TAG="chronicle_area_draft";
@@ -159,7 +159,7 @@ public final class AreaChanges {
         runtime(server);if(world==null||world.getServer()!=server||pos==null||bounds==null)throw new IllegalArgumentException("Server world, position and Area bounds are required.");
         if(!world.getRegistryKey().getValue().toString().equals(bounds.dimension()))throw new IllegalArgumentException("Area cell world does not match its pinned dimension.");if(!contains(bounds,pos))throw new IllegalArgumentException("Area cell is outside its pinned bounds: "+pos);
         checkPosition(world,toPosition(pos));if(!world.getChunkManager().isChunkLoaded(Math.floorDiv(pos.getX(),16),Math.floorDiv(pos.getZ(),16)))throw new IllegalStateException("Area cell is in an unloaded chunk; no chunk was forced: "+pos);
-        return readCell(server,world,bounds,cellIndex(bounds,pos),templateSource);
+        return readCell(server,world,bounds,pos,templateSource);
     }
     /** Retires only from durable completed deletion evidence; operation history is retained. */
     public static void retire(MinecraftServer server,AreaOperation completedDelete)throws IOException{
@@ -266,11 +266,11 @@ public final class AreaChanges {
     }
 
     private static void processJob(MinecraftServer server,Runtime runtime){CaptureJob job=runtime.job;
-        try{
+        try(var scope=job.blockStates.open(server)){
             ServerWorld world=resolveWorld(server,job.bounds);preflightLoaded(world,job.bounds);validateJobPins(server,runtime,job);
-            int limit=Math.min(job.bounds.cells(),job.cursor+CELLS_PER_TICK);
-            if(job.stage==JobStage.CAPTURE){for(;job.cursor<limit;job.cursor++)job.capture(readCell(server,world,job.bounds,job.cursor,true));if(job.cursor==job.bounds.cells()){job.snapshot=job.snapshot();job.cursor=0;job.stage=JobStage.VERIFY;}}
-            else{for(;job.cursor<limit;job.cursor++){AreaCell live=readCell(server,world,job.bounds,job.cursor,true);if(!live.equals(job.snapshot.cell(job.cursor)))throw new IllegalStateException("Area changed during capture at cell "+job.cursor+"; no snapshot was published.");}if(job.cursor==job.bounds.cells())finishJob(server,runtime,job);}
+            job.progress.show(server,CAPTURE_HOLD,job.stage==JobStage.CAPTURE?"Capturing saved state":"Verifying saved state",job.cursor,job.bounds.cells(),0);var work=AreaWorkBudget.begin();int limit=job.bounds.cells();
+            if(job.stage==JobStage.CAPTURE){for(;job.cursor<limit&&work.next();job.cursor++)job.capture(readCell(server,world,job.bounds,job.cursor,true));if(job.cursor==job.bounds.cells()){job.snapshot=job.snapshot();job.cursor=0;job.stage=JobStage.VERIFY;}}
+            else{for(;job.cursor<limit&&work.next();job.cursor++){AreaCell live=readCell(server,world,job.bounds,job.cursor,true);if(!live.equals(job.snapshot.cell(job.cursor)))throw new IllegalStateException("Area changed during capture at cell "+job.cursor+"; no snapshot was published.");}if(job.cursor==job.bounds.cells())finishJob(server,runtime,job);}
         }catch(Exception exception){runtime.job=null;if(!runtime.intents.containsKey(job.operationId))RuntimeHolds.release(server,CAPTURE_HOLD);notify(server,job.player,"Area change capture failed: "+safe(exception.getMessage())+" The prior saved state is unchanged.");ChronicleCore.LOGGER.error("Area capture {} failed",job.operationId,exception);}
     }
 
@@ -300,10 +300,11 @@ public final class AreaChanges {
     private static void validateJobPins(MinecraftServer server,Runtime runtime,CaptureJob job){if(job.initial){if(AuthoringRuntime.get(server).service().state().revision()!=job.expectedAuthoringRevision)throw new IllegalStateException("Authoring registry changed while the Area capture was running");Draft draft=runtime.drafts.get(job.player);if(draft==null||!draft.id.equals(job.areaId)||!draft.token.equals(job.draftToken))throw new IllegalStateException("Area draft is no longer current");}else{AreaChange area=runtime.catalog.state().areas().get(job.areaId);if(area==null||area.revision()!=job.expectedAreaRevision||!area.bounds().regionId().equals(job.bounds.regionId()))throw new IllegalStateException("Area change changed while capture was running");if(AuthoringRuntime.get(server).service().state().revision()!=job.expectedAuthoringRevision)throw new IllegalStateException("Core Region registry changed while capture was running");resolveRegion(server,job.bounds);if(!area.bounds().equals(job.bounds)&&(!runtime.drafts.isEmpty()||runtime.operations.state().operations().values().stream().anyMatch(o->o.unresolved()&&o.bounds().regionId().equals(job.bounds.regionId()))||WorldAreaOperations.busy(server)||!WorldAreaOperations.problem(server).isBlank()))throw new IllegalStateException("Revised Region bounds are pinned by an Area draft or operation");}}
     private static void requirePublishingActor(MinecraftServer server,CaptureJob job){ServerPlayerEntity actor=server.getPlayerManager().getPlayer(job.player);if(actor==null||!actor.getCommandSource().hasPermissionLevel(2))throw new IllegalStateException("The Area capture operator must remain online and an operator until publication.");if(job.initial&&!AuthoringRuntime.isAuthor(actor))throw new IllegalStateException("Initial Area publication still requires non-active Editing.");}
 
-    private static AreaCell readCell(MinecraftServer server,ServerWorld world,AreaBounds bounds,int index,boolean templateSource){BlockPos pos=position(bounds,index);BlockState state=world.getBlockState(pos);Identifier blockId=Registries.BLOCK.getId(state.getBlock());String stateJson=BlockState.CODEC.encodeStart(RegistryOps.of(JsonOps.INSTANCE,server.getRegistryManager()),templateSource?AreaWorldPolicies.templateState(world,pos,state):state).getOrThrow(message->new IllegalArgumentException("Unable to encode block state at "+pos+": "+message)).toString();BlockEntity entity=world.getBlockEntity(pos);String nbt;
+    private static AreaCell readCell(MinecraftServer server,ServerWorld world,AreaBounds bounds,int index,boolean templateSource){return readCell(server,world,bounds,position(bounds,index),templateSource);}
+    private static AreaCell readCell(MinecraftServer server,ServerWorld world,AreaBounds bounds,BlockPos pos,boolean templateSource){AreaPerformanceMetrics.increment("reads");BlockState state=world.getBlockState(pos);Identifier blockId=Registries.BLOCK.getId(state.getBlock());String stateJson=AreaBlockStates.encode(server,templateSource?AreaWorldPolicies.templateState(world,pos,state):state);BlockEntity entity=world.getBlockEntity(pos);String nbt;
         CaptureAdapter adapter=BLOCK_ADAPTERS.getOrDefault(blockId.toString(),ADAPTERS.get(blockId.getNamespace()));if(adapter!=null){CaptureData data=adapter.capture(server,world,pos,state,entity);if(data==null)throw new IllegalStateException("Capture adapter refused "+blockId+" at "+pos);nbt=templateSource?data.blockEntityNbt():rawBlockEntity(server,entity);}
         else{if(!blockId.getNamespace().equals("minecraft"))throw new IllegalStateException("Custom block "+blockId+" requires an audited Area capture adapter.");validateStructure(bounds,pos,state);nbt=vanillaBlockEntity(server,pos,entity,templateSource);}
-        return new AreaCell(stateJson,nbt);
+        return AreaBlockStates.evidence(server,stateJson,nbt);
     }
 
     private static String vanillaBlockEntity(MinecraftServer server,BlockPos pos,BlockEntity entity,boolean templateSource){if(entity==null)return null;
@@ -366,7 +367,7 @@ public final class AreaChanges {
         CaptureIntent withStage(IntentStage value){return new CaptureIntent(operationId,player,areaId,areaName,state,bounds,snapshot,expectedCatalogRevision,expectedAuthoringRevision,value,createdAt);}}
     private record NbtNode(NbtElement value,int depth){}
 
-    private static final class CaptureJob{final UUID operationId=UUID.randomUUID(),player;final String areaId,areaName;final AreaState state;final AreaBounds bounds;final boolean initial;final long expectedCatalogRevision,expectedAuthoringRevision,expectedAreaRevision;final UUID draftToken;final List<String>palette=new ArrayList<>();final Map<String,Integer>paletteLookup=new HashMap<>();final int[]indices;final Map<Integer,String>entities=new HashMap<>();long decodedBytes;int cursor;JobStage stage=JobStage.CAPTURE;AreaSnapshot snapshot;
+    private static final class CaptureJob{final AreaBlockStates blockStates=new AreaBlockStates();final AreaProgress progress=new AreaProgress();final UUID operationId=UUID.randomUUID(),player;final String areaId,areaName;final AreaState state;final AreaBounds bounds;final boolean initial;final long expectedCatalogRevision,expectedAuthoringRevision,expectedAreaRevision;final UUID draftToken;final List<String>palette=new ArrayList<>();final Map<String,Integer>paletteLookup=new HashMap<>();final int[]indices;final Map<Integer,String>entities=new HashMap<>();long decodedBytes;int cursor;JobStage stage=JobStage.CAPTURE;AreaSnapshot snapshot;
         private CaptureJob(UUID player,String id,String name,AreaState state,AreaBounds bounds,boolean initial,long catalogRevision,long authoringRevision,long areaRevision,UUID draftToken){this.player=player;areaId=id;areaName=name;this.state=state;this.bounds=bounds;this.initial=initial;expectedCatalogRevision=catalogRevision;expectedAuthoringRevision=authoringRevision;expectedAreaRevision=areaRevision;this.draftToken=draftToken;indices=new int[bounds.cells()];decodedBytes=(long)bounds.cells()*Integer.BYTES;}
         static CaptureJob initial(UUID player,Draft draft,AreaBounds bounds,long catalogRevision,long authoringRevision){return new CaptureJob(player,draft.id,draft.name,draft.state,bounds,true,catalogRevision,authoringRevision,0,draft.token);}
         static CaptureJob recapture(UUID player,AreaChange area,AreaState state,AreaBounds bounds,long authoringRevision){return new CaptureJob(player,area.id(),area.name(),state,bounds,false,0,authoringRevision,area.revision(),null);}

@@ -16,6 +16,8 @@ public final class AreaSnapshot {
     private final List<String> palette;
     private final int[] paletteIndices;
     private final Map<Integer, String> blockEntities;
+    private final List<AreaCell> ordinaryCells;
+    private final Map<Integer, AreaCell> entityCells;
 
     public AreaSnapshot(AreaBounds bounds, List<String> palette, int[] paletteIndices, Map<Integer, String> blockEntities) {
         this.bounds = Objects.requireNonNull(bounds, "bounds are required");
@@ -47,6 +49,10 @@ public final class AreaSnapshot {
         if (decodedBytes > MAX_DECODED_BYTES) throw new IllegalArgumentException("decoded snapshot exceeds 64 MiB");
         this.palette = List.copyOf(checkedPalette);
         this.blockEntities = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(checkedEntities));
+        this.ordinaryCells = this.palette.stream().map(state -> new AreaCell(state, null)).toList();
+        Map<Integer, AreaCell> evidence = new LinkedHashMap<>();
+        checkedEntities.forEach((index, nbt) -> evidence.put(index, new AreaCell(this.palette.get(this.paletteIndices[index]), nbt)));
+        this.entityCells = Map.copyOf(evidence);
     }
 
     public AreaBounds bounds() { return bounds; }
@@ -56,7 +62,8 @@ public final class AreaSnapshot {
     public int cells() { return paletteIndices.length; }
     public AreaCell cell(int index) {
         if (index < 0 || index >= cells()) throw new IndexOutOfBoundsException(index);
-        return new AreaCell(palette.get(paletteIndices[index]), blockEntities.get(index));
+        AreaCell entity = entityCells.get(index);
+        return entity == null ? ordinaryCells.get(paletteIndices[index]) : entity;
     }
 
     @Override public boolean equals(Object other) {
