@@ -1,0 +1,5 @@
+- Saved Region capture and Start/End switching are substantially faster, including events that change multiple Regions. Existing saved states remain compatible and do not need recapturing.
+- Region operations show their current phase and progress while checking, changing, verifying and saving terrain.
+- The Tab list displays public character names and follows live name edits while retaining team styling and spectator italics.
+- Pronouns appear as a smaller line below the unchanged main name, using a 70:30 name-to-pronoun text-size ratio.
+- Fix saved-state Debug shovel selection on Minecraft 1.21.1.
